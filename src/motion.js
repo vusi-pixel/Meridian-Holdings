@@ -229,7 +229,8 @@ function setUpHero(delay) {
     .from(split.lines, { yPercent: 110, duration: 1.2, stagger: .12, ease: 'power4.out' }, .25)
     .fromTo('[data-hero-item]', { y: 28 }, { y: 0, opacity: 1, duration: 1, stagger: .12, ease: 'power3.out' }, .6)
     .from(all('[data-file]', hero), { y: 130, duration: 1.2, stagger: .13, ease: 'power3.out', clearProps: 'transform' }, .8);
-  gsap.to(video, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  // The film drifts as the page scrolls; on touch screens it stays put, where that drift would judder
+  if (matchMedia('(pointer: fine)').matches) gsap.to(video, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
   gsap.to('[data-bob]', { y: 5, duration: .9, repeat: -1, yoyo: true, ease: 'sine.inOut' });
 }
 

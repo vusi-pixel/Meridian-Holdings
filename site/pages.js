@@ -115,7 +115,7 @@ const partnerStrip = () => `
 // ---------- pages ----------
 const home = () => `
 <section data-hero class="dark relative flex h-[calc(100svh-var(--strip))] min-h-168 flex-col md:min-h-160 justify-end overflow-hidden bg-navy text-white">
-  <video data-hero-video class="absolute inset-0 size-full object-cover" poster="/media/hero.webp" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="/media/hero.mp4" type="video/mp4"></video>
+  <video data-hero-video class="absolute inset-0 size-full object-cover" poster="/media/hero.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="absolute inset-0 bg-linear-to-t from-navy via-navy/45 to-navy/5"></div>
   <div class="wrap relative w-full pb-10 md:pb-14">
     <h1 data-hero-title class="display max-w-4xl">Strategy, capital and space under one roof</h1>
