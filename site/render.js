@@ -14,11 +14,14 @@ const FILMS = {
 const film = ({ slug, name }) => `<div id="splash" class="fixed inset-0 z-50" style="background:${FILMS[slug].backdrop}" role="img" aria-label="${name}">
   <video muted playsinline preload="none" tabindex="-1" data-film="/media/splash/${slug}" data-open="${FILMS[slug].open}"></video>
   <script>
-    // Starts loading at once, but only when the film is going to play
+    // Starts downloading the whole film at once, but only when it is going to play (see src/film.js)
     if (document.documentElement.classList.contains('splashing')) {
       const v = document.currentScript.previousElementSibling, name = v.dataset.film += innerWidth < innerHeight * ${FILMS[slug].upright} ? '-phone' : '';
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.poster = name + '.webp';
-      else { v.preload = 'auto'; v.src = name + '.mp4'; }
+      else {
+        window.splashFilm = fetch(name + '.mp4').then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+        window.splashFilm.catch(() => {});   // a film that fails is handled in src/film.js; this keeps the console quiet
+      }
     }
   </script></div>`;
 

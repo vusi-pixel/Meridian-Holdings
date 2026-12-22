@@ -2,11 +2,12 @@ import gsap from 'gsap';
 
 /*
  * Plays the film of the page, then lifts away while the last frame is still on screen.
- * The film starts once enough of it has arrived to play without stopping. When it cannot play
+ * The whole film is downloaded first (it is 1-4 MB) and played from memory, so it cannot stop halfway:
+ * phones, iPhones above all, buffer very little of a video that is waiting to play. When it cannot play
  * (slow connection, blocked or missing), the finished logo is shown for a moment instead.
  * The films are made by the code in brand/source.
  */
-const PATIENCE = 3000;     // milliseconds a slow connection gets to load enough of the film
+const PATIENCE = 4000;     // milliseconds a slow connection gets to download the film
 const STALL = 1500;        // milliseconds the picture may freeze before the page opens anyway
 const HOLD = 1200;         // milliseconds the finished logo stays when there is no film
 
@@ -18,6 +19,9 @@ export function playFilm() {
   const openAt = Number(video.dataset.open);   // seconds into the film: the logo has been still for a moment
   let gone = false, replaced = false;
 
+  let memory;
+  const forget = () => { video.removeAttribute('src'); video.load(); if (memory) URL.revokeObjectURL(memory); };
+
   const leave = () => {
     if (gone) return;
     gone = true;
@@ -25,7 +29,7 @@ export function playFilm() {
     splash.inert = true;
     gsap.to(splash, {
       ...(calm ? { autoAlpha: 0, duration: .3 } : { yPercent: -114, duration: 1, ease: 'power3.inOut' }),
-      onComplete: () => { root.classList.remove('splashing'); video.removeAttribute('src'); video.load(); },
+      onComplete: () => { root.classList.remove('splashing'); forget(); },
     });
   };
 
@@ -39,8 +43,7 @@ export function playFilm() {
     logo.onerror = leave;
     logo.onload = () => {
       if (gone) return;
-      video.removeAttribute('src');
-      video.load();
+      forget();
       video.poster = logo.src;
       gsap.from(video, { opacity: 0, duration: .5, ease: 'power1.out' });
       setTimeout(leave, HOLD + 500);
@@ -57,16 +60,11 @@ export function playFilm() {
   };
 
   const late = setTimeout(showLogo, PATIENCE);
-  const enough = () => video.readyState === 4 || (video.buffered.length && video.buffered.end(video.buffered.length - 1) >= openAt);
-  const start = () => {
-    if (gone || replaced) return;
-    if (!enough()) return setTimeout(start, 50);
-    clearTimeout(late);
-    video.play().then(() => requestAnimationFrame(watch), showLogo);
-  };
-
-  // Asking the film to play is what makes every browser load it, iPhones included.
-  // Its first frame is empty, so it can wait there until enough has arrived.
   video.addEventListener('error', showLogo, { once: true });
-  video.play().then(() => { if (!enough()) video.pause(); start(); }, showLogo);
+  (window.splashFilm ?? Promise.reject(new Error('no film'))).then(film => {
+    if (gone || replaced) return;
+    clearTimeout(late);
+    video.src = memory = URL.createObjectURL(film);
+    return video.play().then(() => requestAnimationFrame(watch));
+  }).catch(showLogo);
 }
