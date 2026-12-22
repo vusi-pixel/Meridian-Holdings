@@ -1,0 +1,245 @@
+// All the words on the site live here. Edit this file to change what the pages say.
+
+export const site = {
+  name: 'Meridian Holdings',
+  // Leave a value empty and the site hides that line.
+  contact: { email: '', phone: '', address: '' },
+  social: { linkedin: '', x: '', instagram: '' },
+  riskNote: 'Nothing on this site is investment advice or an offer to buy or sell any asset. Digital assets are high risk and you can lose all the money you put in.',
+};
+
+export const companies = [
+  {
+    slug: 'novaxis',
+    name: 'NovAxis Holdings',
+    field: 'Consulting',
+    verb: 'Advise',
+    line: 'Strategy and operations advice for companies at a turning point.',
+    tags: ['Strategy', 'Operations', 'Market entry'],
+    summary: 'NovAxis works with leadership teams when a decision is too large to get wrong: entering a market, restructuring the business, or getting it ready for outside capital.',
+    cover: 'roof',
+    image: 'meeting',
+    card: 'tower',
+    points: ['Scope agreed before work starts', 'Advice you can act on the same week', 'A clean handover at the end'],
+    cta: 'Bring us the decision you keep postponing.',
+    expect: 'You will know what we think and why. If the answer is that you do not need us, we will tell you in the first conversation.',
+    sections: [
+      { h: 'What NovAxis does', p: ['Most advice fails between the presentation and the Monday after it. NovAxis is set up to close that gap. We study the business, agree the decision that matters most, and stay until the plan is running.', 'The work usually begins with one question from the leadership team. We answer that question first, then look at what it changes elsewhere.'] },
+      { h: 'Where we help', p: ['Engagements tend to fall into one of these areas.'], list: ['Corporate and growth strategy', 'Operating model and cost structure', 'Entering a new market or sector', 'Preparing for investment or sale', 'Governance for founder-led companies'] },
+      { h: 'How an engagement runs', p: ['We start with a short diagnostic and a written scope. From there the team works alongside yours, with a fixed point each week to review progress and change course if the facts have changed.'] },
+    ],
+  },
+  {
+    slug: 'vxcapital',
+    name: 'VXCapital',
+    field: 'Investment and blockchain',
+    verb: 'Invest',
+    line: 'Capital and engineering for digital assets and the companies building on them.',
+    tags: ['Digital assets', 'Tokenisation', 'Venture'],
+    summary: 'VXCapital invests in blockchain infrastructure and the companies that depend on it. It also builds: the same team that assesses a protocol can help put an asset on one.',
+    cover: 'citylights',
+    image: 'circuit',
+    card: 'cables',
+    points: ['Technical review before any commitment', 'Custody and controls considered first', 'Risks written down in plain language'],
+    cta: 'Show us what you are building.',
+    expect: 'Every conversation includes the ways it could go wrong. We would rather lose a deal than have someone surprised by the risk.',
+    risk: true,
+    sections: [
+      { h: 'What VXCapital does', p: ['Blockchains are useful when several parties need to rely on the same record and none of them should own it. VXCapital looks for places where that is true and the rest of the business still makes sense without the word blockchain in it.', 'We read the code as well as the pitch. An investment case that ignores how a system works, or how it could fail, is not finished.'] },
+      { h: 'Where we focus', p: ['Our interest sits in four areas.'], list: ['Settlement and payment infrastructure', 'Tokenised real-world assets', 'Security, custody and compliance tools', 'Early-stage companies building on open networks'] },
+      { h: 'How we decide', p: ['Each opportunity goes through a technical review, a legal and regulatory review, and a plain test of whether customers would pay for it. All three have to pass.'] },
+    ],
+  },
+  {
+    slug: 'neon',
+    name: 'Neon',
+    field: 'Space',
+    verb: 'Explore',
+    line: 'Making orbit practical for the organisations that could use it.',
+    tags: ['Small satellites', 'Mission design', 'Earth observation'],
+    summary: 'Neon is the space company of the group. It works on small satellites, the missions that carry them and the data they send home.',
+    cover: 'earthnight',
+    image: 'cubesat',
+    card: 'solar',
+    points: ['Begins with the question, not the hardware', 'Designed for a full life, including disposal', 'Data you can use without a space team'],
+    cta: 'Tell us what you need to see from up there.',
+    expect: 'We start with what you need to know, then ask whether a satellite is the right way to learn it. Sometimes existing data is enough.',
+    sections: [
+      { h: 'What Neon does', p: ['Small satellites have brought orbit within reach of organisations that are not space agencies. What remains hard is everything around the spacecraft: choosing the orbit, securing a launch, meeting licence conditions and turning raw data into an answer. That is the work Neon takes on.'] },
+      { h: 'Where we work', p: ['Neon covers a mission from the first sketch to the last pass.'], list: ['Mission concept and feasibility', 'Small satellite design and integration', 'Launch planning and licensing support', 'Earth observation data and analysis'] },
+      { h: 'Responsible by design', p: ['Low Earth orbit is shared and increasingly busy. Every mission is planned with the end in mind, so that nothing we put up is left behind longer than it needs to be.'] },
+    ],
+  },
+];
+
+// The logos in the "Our Partners" strip on the home page, in this order. The files are in public/media/partners; sizes are in pixels on a large screen.
+// They come from the companies' own websites (Mercedes: Wikimedia Commons, the same shapes as the team's own file).
+// Before the site goes public, every company shown here must have agreed to it in writing.
+export const partners = [
+  { name: 'NVIDIA', logo: 'nvidia.svg', size: [152, 29] },
+  { name: 'New York Stock Exchange', logo: 'nyse.svg', size: [96, 47] },
+  { name: 'SpaceX', logo: 'spacex.svg', size: [172, 26] },
+  { name: 'Liquid Intelligent Technologies', logo: 'liquid.webp', size: [140, 41] },
+  { name: 'Cloudmania', logo: 'cloudmania.svg', size: [80, 55] },
+  { name: 'Aston Martin', logo: 'aston-martin.svg', size: [168, 38] },
+  { name: 'Mercedes-AMG PETRONAS Formula 1 Team', logo: 'mercedes-f1.svg', size: [62, 68] },
+  { name: 'J.P. Morgan', logo: 'jpmorgan.svg', size: [148, 35] },
+];
+
+export const work = [
+  {
+    slug: 'entering-a-new-market', title: 'Entering a new market', company: 'novaxis', tags: ['Strategy', 'Market entry'], cover: 'city', image: 'traffic',
+    summary: 'Choosing where to expand, what to take with you and what to leave at home, before the first lease is signed.',
+    facts: { 'Led by': 'NovAxis', 'Suited to': 'Growing companies', 'Starts with': 'A market shortlist' },
+    intro: 'Expansion rarely fails because the market was wrong. It fails because the company arrived with assumptions that only held at home.',
+    sections: [
+      { h: 'The problem', p: ['A company that has done well in one place wants to grow in another. It has a budget, a deadline and several opinions about which market comes first. What it does not have is a shared way to compare them.'] },
+      { h: 'How we approach it', p: ['We build a short list using demand, competition, regulation and cost to serve, then test the top two with real customers before recommending either.'], list: ['Agree what success looks like in year two', 'Compare markets on the same four measures', 'Run small tests with real buyers', 'Plan the first hundred days'] },
+      { h: 'What you are left with', p: ['One recommended market, the evidence behind it, an entry plan with costs, and a clear list of conditions that should make you stop.'] },
+    ],
+  },
+  {
+    slug: 'bringing-real-assets-on-chain', title: 'Bringing real assets on chain', company: 'vxcapital', tags: ['Tokenisation', 'Compliance'], cover: 'datacentre', image: 'cables',
+    summary: 'Turning ownership of a physical or financial asset into a record that can be transferred, audited and trusted.',
+    facts: { 'Led by': 'VXCapital', 'Suited to': 'Asset owners', 'Starts with': 'A legal review' },
+    intro: 'Putting an asset on a blockchain is the easy part. Making the token mean something in law is the real work.',
+    sections: [
+      { h: 'The problem', p: ['Ownership of property, funds and receivables is often recorded in several places that do not agree. Transfers are slow and checking them is expensive.'] },
+      { h: 'How we approach it', p: ['We begin with the legal claim a holder would have, then choose technology that can represent it. If the claim is unclear, the project waits until it is not.'], list: ['Define the right the token represents', 'Confirm how it is regulated', 'Design issuance, transfer and recovery', 'Have the contracts independently audited'] },
+      { h: 'What you are left with', p: ['A structure your lawyers recognise, a system your auditors can check, and a documented answer to what happens when a key is lost.'] },
+    ],
+  },
+  {
+    slug: 'planning-a-first-satellite', title: 'Planning a first satellite', company: 'neon', tags: ['Mission design', 'Feasibility'], cover: 'solar', image: 'cubesat',
+    summary: 'Working out whether a small satellite is the right answer, and what it would take to fly one.',
+    facts: { 'Led by': 'Neon', 'Suited to': 'First-time operators', 'Starts with': 'A feasibility study' },
+    intro: 'The first decision in a satellite mission is whether to have one at all.',
+    sections: [
+      { h: 'The problem', p: ['An organisation needs to see or measure something from orbit. It has been quoted for hardware, but nobody has asked whether data that already exists would do the job.'] },
+      { h: 'How we approach it', p: ['We start from the measurement you need: how sharp, how often and how quickly. Orbit, instrument and spacecraft follow from that.'], list: ['Write down the question to be answered', 'Check existing data sources first', 'Size the spacecraft and choose an orbit', 'Map launch, licensing and end of life'] },
+      { h: 'What you are left with', p: ['A feasibility report with a clear recommendation, a mission outline and cost range if it makes sense to go ahead, and an alternative if it does not.'] },
+    ],
+  },
+  {
+    slug: 'funding-a-space-venture', title: 'Funding a space venture', company: 'group', tags: ['Venture', 'Space'], cover: 'aurora', image: 'launch',
+    summary: 'Where the three companies meet: a business plan, the capital to carry it and the engineering to back it up.',
+    facts: { 'Led by': 'All three companies', 'Suited to': 'Space founders', 'Starts with': 'A joint review' },
+    intro: 'Space companies need patient money and honest engineering, usually before they have revenue to show for either.',
+    sections: [
+      { h: 'The problem', p: ['A founder has a credible idea and a prototype. Investors find the engineering hard to judge, and engineers find the business case thin.'] },
+      { h: 'How we approach it', p: ['Neon reviews the technology, NovAxis tests the business model and VXCapital looks at the funding structure. The founder gets one combined view in place of three separate ones.'], list: ['Technical review by Neon', 'Business model review by NovAxis', 'Funding structure by VXCapital', 'One shared set of milestones'] },
+      { h: 'What you are left with', p: ['A plan where the engineering milestones and the funding milestones are the same milestones.'] },
+    ],
+  },
+];
+
+export const insights = [
+  {
+    slug: 'what-a-holding-company-does', title: 'What a holding company actually does', tag: 'Group', date: '2026-12-15', cover: 'roof', image: 'arch',
+    summary: 'It owns companies, but ownership is the least interesting part. A short explanation of why we are built this way.',
+    body: [
+      { p: 'A holding company owns other companies. On its own, that says very little. The useful question is what the parent does that the companies could not do for themselves.' },
+      { h: 'Separate companies, shared backbone', p: 'Consulting, investment and space have little in common day to day. They hire different people and carry different risks. Keeping them as separate companies lets each one work the way its field demands, and helps keep trouble in one from spreading to the others.' },
+      { p: 'What they share sits in the parent:', list: ['Long-term ownership and direction', 'Governance and oversight', 'Finance, legal and administration', 'Introductions between the companies'] },
+      { image: true },
+      { h: 'When it works', p: 'The structure earns its keep when a problem crosses a boundary. A space founder needs a business plan and funding as much as a spacecraft. In a group, that is one conversation.' },
+      { quote: 'The parent should make each company better, and otherwise stay out of its way.' },
+      { h: 'When it does not', p: 'A holding company that adds meetings without adding anything else is a cost. The test we apply is simple: would this company choose to be part of the group if it had the option to leave?' },
+    ],
+  },
+  {
+    slug: 'how-to-read-a-token', title: 'How to read a token before you buy it', tag: 'Digital assets', date: '2026-12-10', cover: 'citylights', image: 'circuit',
+    summary: 'Five plain questions that tell you more than a price chart. If nobody can answer them, that is an answer too.',
+    body: [
+      { p: 'A token is a record on a shared ledger. What that record entitles you to varies enormously, and the name rarely tells you. These questions help.' },
+      { h: 'What does it entitle me to?', p: 'It may be a claim on an asset, a vote, access to a service, or nothing beyond the hope that someone will pay more later. Ask for the document that says so.' },
+      { h: 'Who can change the rules?', p: 'Many contracts can be upgraded. Find out who holds that power, how many people must agree, and whether holders get any notice.' },
+      { image: true },
+      { h: 'How is supply decided?', p: 'Look at how many tokens exist, how many can be created, and when early holders are allowed to sell.' },
+      { h: 'Has the code been audited?', p: 'An audit reduces risk without removing it. Read the findings and check that they were fixed.' },
+      { h: 'What happens if I lose access?', p: 'With self-custody there may be no one to call. Know the recovery process before you need it.' },
+      { quote: 'If the only answer to a question is that the price is going up, you have learned something important.' },
+      { p: 'This article is general information and not investment advice.' },
+    ],
+  },
+  {
+    slug: 'small-satellites-explained', title: 'Small satellites, explained', tag: 'Space', date: '2026-12-05', cover: 'earthnight', image: 'cubesat',
+    summary: 'How a ten-centimetre cube changed who gets to use space, and what it still cannot do.',
+    body: [
+      { p: 'For decades a satellite was a machine the size of a vehicle, built over many years by a government or a very large company. Small satellites changed that by making the spacecraft simple enough to standardise.' },
+      { h: 'The cube', p: 'The best-known format is the CubeSat. One unit, or 1U, is a cube ten centimetres on each side. Units combine, so a 3U satellite is about the size of a loaf of bread. The standard came out of California Polytechnic State University and Stanford University in 1999, as a way for students to build something that could fly.' },
+      { image: true },
+      { h: 'Why a standard mattered', p: 'Because every CubeSat has the same outline, it fits the same dispenser. Launch providers can add one to a rocket that is already going up, and several small missions can share the cost of one launch.' },
+      { h: 'The limits', p: 'Physics does not shrink. A small satellite has less power, a smaller antenna and a smaller lens, so it cannot match the detail of a large one. Its strength is number: several small satellites can pass over the same place far more often than one big one.' },
+      { quote: 'One large satellite sees more. Several small ones see it sooner.' },
+      { h: 'Leaving orbit', p: 'Every mission also has to plan its own ending. In low orbits, drag brings a satellite down to burn up in the atmosphere. Higher up, it needs a way to come down on purpose.' },
+    ],
+  },
+  {
+    slug: 'before-you-enter-a-new-market', title: 'Five questions to ask before entering a new market', tag: 'Strategy', date: '2026-11-28', cover: 'city', image: 'traffic',
+    summary: 'The questions we ask first, because they are the cheapest ones to answer.',
+    body: [
+      { p: 'Expansion plans tend to begin with the size of the market. Size is easy to find and says almost nothing about whether you will win any of it. We start elsewhere.' },
+      { list: ['Who there is already solving this problem, and how?', 'What would make a customer switch to us?', 'Which part of our success depends on being known at home?', 'What has to be true about cost for this to work?', 'What would make us leave?'], ordered: true },
+      { h: 'Why the last one matters most', p: 'Deciding in advance what failure looks like is uncomfortable, and it is far easier to do before money and reputations are committed.' },
+      { image: true },
+      { h: 'Test small, then decide', p: 'Ten real conversations with buyers will usually change the plan more than another month of desk research. Budget for them, and be willing to act on what you hear.' },
+      { quote: 'Write down the conditions for leaving before you arrive.' },
+    ],
+  },
+];
+
+export const steps = [
+  { icon: 'search', h: 'Understand the question', p: 'We start with the decision in front of you and the facts behind it.' },
+  { icon: 'link', h: 'Bring the right company', p: 'The group points you to the team that fits. Where a problem spans two, they work together.' },
+  { icon: 'flag', h: 'Stay until it works', p: 'We agree what done looks like at the start, and we are there when you reach it.' },
+];
+
+export const values = [
+  { icon: 'eye', image: 'limb', h: 'Say what we know', p: 'We are clear about what is proven, what is a judgement and what is a guess.' },
+  { icon: 'shield', image: 'bridge', h: 'Carry the risk honestly', p: 'We explain how things could go wrong before we explain how they go right.' },
+  { icon: 'clock', image: 'arch', h: 'Think in decades', p: 'We own companies to build them. That makes patience practical.' },
+];
+
+export const faqs = [
+  ['What is Meridian Holdings?', 'Meridian Holdings is the parent company of three businesses: NovAxis Holdings in consulting, VXCapital in investment and blockchain, and Neon in space.'],
+  ['Are the three companies run separately?', 'Yes. Each has its own field and its own way of working. Meridian provides ownership, direction and shared services.'],
+  ['Which company should I contact?', 'If you know, choose it on the contact form. If you are unsure, choose Meridian Holdings and we will pass your message to the right team.'],
+  ['Can I work with more than one company at once?', 'Yes. Some problems cross boundaries, such as a space venture that needs both a business plan and funding. In those cases the companies work as one team.'],
+  ['Does this site offer investments?', 'No. Nothing here is an offer or investment advice. Anything VXCapital does is subject to separate documents and to the rules that apply where you live.'],
+  ['How do I send a proposal or an idea?', 'Use the contact form and tell us what you are working on in a few sentences. Please leave out anything confidential until we have spoken.'],
+];
+
+// Real client quotes go here once you have permission to publish them:
+// { name: '', role: '', quote: '', image: '' }   (image is a file name in public/media, without .webp)
+export const reviews = [];
+
+// Leadership goes here: { name: '', role: '', image: '' }. The section appears on the About page once filled.
+export const team = [];
+
+export const legal = {
+  privacy: {
+    title: 'Privacy policy', updated: '19 December 2026',
+    summary: 'What we collect when you use this site, why, and what you can ask us to do about it.',
+    body: [
+      ['What we collect', 'If you send the contact form we receive the name, email, phone number and message you enter, and which company you chose. If you join the newsletter we receive your email address.'],
+      ['Why we collect it', 'We use contact details to reply to you, and newsletter addresses to send the newsletter. We do not sell personal information.'],
+      ['Sharing', 'Your message may be passed between Meridian Holdings, NovAxis Holdings, VXCapital and Neon so that the right team can answer it.'],
+      ['Cookies', 'This site does not use advertising or tracking cookies.'],
+      ['How long we keep it', 'We keep messages for as long as we need them to deal with your enquiry, and newsletter addresses until you unsubscribe.'],
+      ['Your choices', 'You can ask to see, correct or delete the information we hold about you by sending a message through the contact form.'],
+    ],
+  },
+  terms: {
+    title: 'Terms of use', updated: '19 December 2026',
+    summary: 'The basis on which this site is provided.',
+    body: [
+      ['Using this site', 'You may read and share the pages of this site for lawful purposes. Please do not try to disrupt it or gain access to parts that are not public.'],
+      ['General information only', 'The content describes our companies and our views. It is not legal, financial, investment or technical advice, and you should not rely on it as such.'],
+      ['Investments and digital assets', 'Nothing on this site is an offer, or an invitation to buy or sell any security, token or other asset. Digital assets are high risk and you can lose all the money you put in.'],
+      ['Our content', 'The Meridian Holdings name, logo and original text belong to us. Some photographs and video are in the public domain, including material from NASA. Their use does not suggest that NASA endorses us.'],
+      ['Links', 'We are not responsible for the content of other sites we link to.'],
+      ['Changes', 'We may update these terms. The date at the top shows when they last changed.'],
+    ],
+  },
+};

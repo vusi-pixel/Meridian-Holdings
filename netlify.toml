@@ -1,0 +1,13 @@
+# Netlify builds the site and publishes the static copy in dist/site
+[build]
+  command = "npm run build"
+  publish = "dist/site"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Files in /assets have a content hash in their name, so they can be cached for good
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

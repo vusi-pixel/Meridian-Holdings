@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a172b">
+  <title><!--title--></title>
+  <meta name="description" content="<!--description-->">
+  <link rel="icon" href="/meridian-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script>
+    // Runs before the first paint. "js" hides elements that will animate in;
+    // if the main script never starts, everything is shown again.
+    (root => {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        root.classList.add('js');
+        setTimeout(() => window.siteReady || root.classList.remove('js', 'splashing'), 6000);
+      }
+      // The group's splash plays when the site is opened or refreshed, not when someone returns to Home from another page.
+      // A company's film plays the first time its page is opened in a visit, and again on refresh.
+      const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+      const internal = document.referrer.startsWith(location.origin + '/');
+      const company = /^\/companies\/(novaxis|vxcapital|neon)\/?$/.exec(location.pathname)?.[1];
+      let seen = false;
+      try {
+        seen = company && sessionStorage.getItem(`film:${company}`);
+        if (company) sessionStorage.setItem(`film:${company}`, '1');
+      } catch {}
+      if (reload || (company ? !seen : location.pathname === '/' && !internal)) {
+        if (company || location.pathname === '/') root.classList.add('splashing');
+      }
+    })(document.documentElement);
+  </script>
+</head>
+<body class="bg-paper text-navy antialiased">
+  <!--app-->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

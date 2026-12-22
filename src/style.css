@@ -1,0 +1,211 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@source "../site";
+@source not "../brand";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Navy and blue are sampled from the Meridian logo; the rest are built around them */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-navy: #0a172b;
+  --color-orbit: #1c4fc6;
+  --color-sky: #9db9ff;
+  --color-paper: #ffffff;
+  --color-mist: #f0f4fb;
+  --color-line: #d9e0ec;
+  --color-slate: #4b5872;
+}
+
+/* Logo parts that change between light and dark sections. The white and navy parts follow the text colour. */
+:root, .light {
+  --logo-soft: #4b5a6c; --neon-cyan: #22c5d8;
+  --vx-left: #4a4bde; --vx-mid: #3936a6; --vx-dark: #262a73; --vx-right: #393bac; --vx-x: #3d3cc3;
+}
+.dark {
+  --logo-soft: #c3cede; --neon-cyan: #72fbfd;
+  --vx-left: #7a7cff; --vx-mid: #5a58dc; --vx-dark: #4347b4; --vx-right: #5f61e6; --vx-x: #6664f2;
+}
+
+/* Height of the partner strip. The hero leaves exactly this much room, so the strip closes the first screen */
+:root { --strip: 8.5rem; }
+@media (width >= 48rem) { :root { --strip: 7rem; } }
+
+@view-transition { navigation: auto; }
+
+@layer base {
+  html.splashing { overflow: hidden; }
+  /* The page still scrolls with the wheel, keys and touch; only the bar is hidden */
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  html:not(.splashing) #splash { display: none; }
+  #splash { box-shadow: 0 1.5rem 5rem rgb(10 23 43 / .22); }   /* seen only while it lifts away, so a white film still has an edge */
+  #splash video { @apply block size-full object-cover; }
+  /* A grain too fine to notice: it keeps the films' dark gradients free of visible steps */
+  #splash:has(video)::after { content: ""; position: absolute; inset: 0; background: url("/media/splash/grain.png"); pointer-events: none; }
+  body { @apply leading-relaxed; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-orbit); outline-offset: 3px; }
+  .dark :focus-visible { outline-color: var(--color-sky); }
+  .light :focus-visible { outline-color: var(--color-orbit); }
+
+  /* Waiting to animate in (see src/motion.js) */
+  .js :is([data-rise], [data-hero-item]) { opacity: 0; }
+  .js :is([data-lines], [data-hero-title]) { visibility: hidden; }
+}
+
+@layer components {
+  /* Room for letters that hang below the line while headings animate */
+  .split-line-mask { padding-bottom: .16em; margin-bottom: -.16em; }
+
+  .wrap { @apply mx-auto w-full max-w-[1344px] px-6; }
+  .display { @apply text-[clamp(2.75rem,6vw,5.25rem)] leading-[1.04] font-medium tracking-[-0.035em]; }
+  .h1 { @apply text-[clamp(2.5rem,5vw,4.25rem)] leading-[1.06] font-medium tracking-[-0.035em]; }
+  .h2 { @apply text-[clamp(2rem,3.4vw,3rem)] leading-[1.14] font-medium tracking-[-0.03em]; }
+  .h3 { @apply text-2xl leading-tight font-medium tracking-[-0.02em] md:text-[2rem]; }
+  .lead { @apply text-lg text-slate; }
+  .company-logo { @apply block w-auto max-w-full; }
+  .fill-ring { fill: var(--color-orbit); }
+  .dark .fill-ring { fill: #6f97ff; }
+  .link { @apply underline decoration-orbit/40 underline-offset-4 transition-colors hover:text-orbit; }
+  .foot-link { @apply text-white/85 transition-colors hover:text-sky aria-[current]:text-sky; }
+
+  .btn { @apply inline-flex cursor-pointer items-stretch bg-orbit p-1 font-medium text-white; }
+  .btn-label { @apply px-4 py-2.5; }
+  .btn-tile { @apply relative grid w-11 place-items-center overflow-hidden bg-navy; }
+  .btn-tile svg { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .btn-tile svg + svg { position: absolute; transform: translateX(-250%); }
+  .btn:hover .btn-tile svg { transform: translateX(250%); }
+  .btn:hover .btn-tile svg + svg { transform: none; }
+  .dark .btn-tile { @apply bg-white text-navy; }
+
+  /* The label stays where it is; the logos glide past and fade out before they reach it */
+  .partners { @apply relative grid content-center gap-4 overflow-hidden border-b border-line bg-white text-[13px]; min-height: var(--strip); box-shadow: 0 -.4rem 1.2rem rgb(0 0 0 / .35); }   /* the small files stand behind it */
+  .partners h2 { @apply text-center text-base font-medium text-navy; }
+  .partners-track { @apply flex overflow-hidden; --fade: 3rem; mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+  .partners ul { @apply flex min-w-full shrink-0 items-center justify-around; }
+  .partners li { @apply px-[1.75em]; }
+  .partners img { @apply h-auto max-w-none select-none; }
+  @media (width >= 48rem) {
+    .partners { @apply items-center gap-0 text-base; grid-template-columns: auto minmax(0, 1fr); padding-left: max(1.5rem, calc(50% - 40.5rem)); }
+    .partners h2 { @apply border-r border-line py-3 pr-9 text-lg; }
+    .partners-track { --fade: 5rem; }
+    .partners li { @apply px-[2.25em]; }
+  }
+
+  .hover-zoom { position: relative; }
+  .hover-zoom img { transition: scale .9s cubic-bezier(.2, .8, .2, 1); }
+  .group:hover .hover-zoom img { scale: 1.05; }
+
+  .site-header { @apply fixed inset-x-0 top-0 z-40 border-b border-line bg-white text-navy; transition: translate .5s cubic-bezier(.2, .8, .2, 1), background-color .3s, border-color .3s, color .3s; }
+  .site-header.is-hidden { translate: 0 -100%; }
+  .site-header.is-overlay { @apply border-transparent bg-transparent text-white; }
+  .nav-link { @apply relative py-2; }
+  .nav-link::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor; scale: 0 1; transform-origin: right; transition: scale .4s cubic-bezier(.2, .8, .2, 1); }
+  .nav-link:is(:hover, [aria-current])::after { scale: 1 1; transform-origin: left; }
+
+  .menu-button { @apply relative size-11 cursor-pointer; }
+  .menu-button i { position: absolute; left: 10px; right: 10px; top: 21px; height: 2px; background: currentColor; translate: 0 -4px; transition: translate .3s, rotate .3s; }
+  .menu-button i + i { translate: 0 4px; }
+  .menu-button[aria-expanded="true"] i { translate: 0 0; rotate: 45deg; }
+  .menu-button[aria-expanded="true"] i + i { rotate: -45deg; }
+  .menu { @apply fixed inset-0 z-30 bg-navy text-white; clip-path: inset(0 0 100%); visibility: hidden; transition: clip-path .6s cubic-bezier(.76, 0, .18, 1), visibility 0s .6s; }
+  .menu.is-open { clip-path: inset(0); visibility: visible; transition-delay: 0s; }
+
+  .slide-button { @apply absolute top-[30%] sm:top-1/2 grid size-12 -translate-y-1/2 cursor-pointer place-items-center bg-white/20 backdrop-blur-sm transition-colors hover:bg-orbit; }
+  [data-dots] i { @apply h-1 w-6 bg-white/40 transition-colors duration-500; }
+  [data-dots] i.is-active { @apply bg-white; }
+
+  /* The companies as files in a drawer. Each stands in front of the one before it, and they part to show the selected one */
+  .files { --tab: 2.75rem; --peek: 3.75rem; --open: 28rem; --shoulder: 1.25rem; --tab-width: 37%; --sheet: .3rem; position: relative; height: calc(var(--tab) + 3 * var(--peek) + var(--open)); clip-path: inset(-3rem -3rem 0); }
+  .file { position: absolute; inset: calc(var(--tab) + var(--i) * var(--peek)) 0 auto; height: calc(var(--peek) + var(--open)); color: var(--color-navy); filter: drop-shadow(0 -.4rem 1rem rgb(10 23 43 / .16)); transition: translate .85s cubic-bezier(.3, .85, .2, 1); }
+  .file.dark { color: #fff; }
+  .file.is-selected ~ .file { translate: 0 var(--open); }
+  .file-novaxis { --file: #0b1526; --accent: #cfa765; }
+  .file-vxcapital { --file: #dedffb; --accent: #3d3cc3; }
+  .file-neon { --file: #05212c; --accent: #72fbfd; }
+  /* Two sheets of paper show above the edge, and rise when the file is selected */
+  .file::before, .file::after { content: ""; position: absolute; z-index: -1; height: 1.5rem; background: #fff; transition: translate .6s cubic-bezier(.3, .85, .2, 1); }
+  .file::before { inset: calc(-1 * var(--sheet)) .75rem auto; }
+  .file::after { inset: calc(-2 * var(--sheet)) 1.25rem auto; background: #cfd8e8; z-index: -2; }
+  .file.is-selected::before { translate: 0 -.25rem; }
+  .file.is-selected::after { translate: 0 -.55rem; }
+
+  .file-tab { position: absolute; bottom: calc(100% - 1px); left: calc(var(--shoulder) + var(--i) * (100% - 2 * var(--shoulder) - var(--tab-width)) / 2); width: var(--tab-width); height: var(--tab); background: var(--file); }
+  .file-tab::before, .file-tab::after { content: ""; position: absolute; inset-block: 0; right: calc(100% - 1px); width: var(--shoulder); background: inherit; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 56' preserveAspectRatio='none'%3E%3Cpath d='M0 56C15 56 11 0 28 0V56Z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+  .file-tab::after { right: auto; left: calc(100% - 1px); scale: -1 1; }
+  .file-tab a { @apply relative flex h-full items-center justify-center gap-2.5 text-[15px] font-medium whitespace-nowrap md:gap-3.5 md:text-lg; transition: opacity .4s; }
+  .file-tab a::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--accent); scale: 0 1; transition: scale .6s cubic-bezier(.3, .85, .2, 1); }
+  .file.is-selected .file-tab a::before { scale: 1 1; }
+
+  .file-page { @apply relative h-full overflow-hidden px-5 md:px-10; background: var(--file); }
+  .file-field { @apply flex h-(--peek) items-center opacity-0; transition: opacity .4s; }
+  .file.is-selected .file-field { opacity: 1; }
+  .file-inside { @apply relative space-y-4 pt-1 md:w-1/2 md:space-y-7 md:pt-4; }
+  .file-tag { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  .file-arrow { @apply absolute right-5 grid size-11 place-items-center md:right-10 md:size-12; top: calc((var(--peek) - 2.75rem) / 2 + .5rem); background: var(--accent); color: var(--file); opacity: 0; translate: -1rem 0; transition: opacity .4s, translate .6s cubic-bezier(.3, .85, .2, 1); }
+  .file.is-selected .file-arrow { opacity: 1; translate: 0; transition-delay: .25s; }
+  .file-picture { @apply absolute inset-x-0 bottom-0 h-[35%] w-full object-cover; clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%); scale: 1.14; transition: scale 1.3s cubic-bezier(.2, .8, .2, 1); }
+  .file.is-selected .file-picture { scale: 1; }
+  .file-inside > * { opacity: 0; translate: 0 1.5rem; transition: opacity .3s, translate .3s; }
+  .file.is-selected .file-inside > * { opacity: 1; translate: 0; transition: opacity .6s .16s, translate .8s .16s cubic-bezier(.2, .8, .2, 1); }
+  .file.is-selected .file-inside > :nth-child(2) { transition-delay: .24s; }
+  .file.is-selected .file-inside > :nth-child(3) { transition-delay: .32s; }
+  @media (width >= 48rem) {
+    .files { --tab: 3.75rem; --peek: 5.25rem; --open: 21rem; --shoulder: 2.25rem; --tab-width: calc((100% - 8.5rem) / 3); }
+    .file-field { opacity: 1; }
+    .file-picture { left: auto; width: 52%; height: 100%; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); transform-origin: right; }
+  }
+
+  /* The same drawer, small and closed, at the foot of the hero. The selected file is pulled up, along with those behind it */
+  .files-closed { --tab: 2.625rem; --peek: .75rem; --open: 12.5rem; --shoulder: .875rem; --tab-width: calc((100% - 3rem) / 3); --sheet: .2rem; width: 100%; height: calc(var(--tab) + 3 * var(--peek)); clip-path: none; }
+  .files-closed .file { height: calc(3 * var(--peek) + var(--open)); filter: drop-shadow(0 -.25rem .7rem rgb(5 12 26 / .32)); }
+  .files-closed .file.is-selected ~ .file { translate: 0; }
+  .files-closed .file:is(.is-selected, .is-behind) { translate: 0 calc(-1 * var(--open)); }
+  .files-closed .file-novaxis { --file: #1b2d50; }
+  .files-closed .file-neon { --file: #0b4454; }
+  .files-closed .file-tab a { @apply gap-1.5 text-[13px] md:gap-3 md:text-base; }
+  .files-closed .file-page { @apply px-4 md:px-7; }
+  .files-closed .file-field { @apply h-auto pt-3 text-xs md:pt-4 md:text-sm; }
+  .files-closed .file-inside { @apply w-[56%] space-y-2 pt-2 text-[13px] leading-snug md:w-[52%] md:space-y-3 md:text-base; }
+  .files-closed .file-arrow { @apply top-3 right-3 size-9 md:top-4 md:right-4 md:size-11; }
+  .files-closed .file-picture { left: auto; width: 46%; height: 100%; clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%); transform-origin: right; translate: 100% 0; transition: translate .85s cubic-bezier(.3, .85, .2, 1), scale 1.3s cubic-bezier(.2, .8, .2, 1); }
+  .files-closed .is-selected .file-picture { translate: 0; }
+  @media (width >= 48rem) { .files-closed { --tab: 3rem; --peek: .8rem; --open: 13.5rem; --shoulder: 1.5rem; --tab-width: calc((100% - 6rem) / 3); } }
+  @media (width >= 64rem) { .files-closed { width: 44rem; } }
+  @media (width >= 80rem) { .files-closed { width: min(44rem, 100% - 37.5rem); } }   /* leaves the hero text its full width */
+  /* On smaller screens the files rise over the hero text, which makes way for them */
+  .hero-text { transition: opacity .4s; }
+  @media (width < 80rem) { [data-hero]:has(.is-open) .hero-text { opacity: 0; } }
+
+  .faq summary { @apply flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-medium; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary svg { transition: rotate .4s cubic-bezier(.2, .8, .2, 1); }
+  .faq[open] summary svg { rotate: 45deg; }
+  .faq p { @apply max-w-xl pb-6 text-slate; }
+  .faq { interpolate-size: allow-keywords; }
+  .faq::details-content { height: 0; overflow: clip; transition: height .45s cubic-bezier(.2, .8, .2, 1), content-visibility .45s allow-discrete; }
+  .faq[open]::details-content { height: auto; }
+
+  .field { @apply w-full border border-line bg-white px-4 py-3 outline-none focus:border-orbit; }
+  .field:user-invalid { border-color: #c0392b; }
+
+  .prose > h2 { @apply mt-12 mb-5 text-3xl leading-tight font-medium tracking-[-0.025em] first:mt-0; }
+  .prose > p { @apply mb-5 text-lg text-slate; }
+  .prose > :is(ul, ol) { @apply mb-6 space-y-2 pl-6 text-lg text-slate; }
+  .prose > ul { list-style: square; }
+  .prose > ol { list-style: decimal; }
+  .prose li::marker { color: var(--color-orbit); }
+
+  .skip-link { @apply fixed top-3 left-3 z-60 -translate-y-20 bg-navy px-4 py-2 text-white focus:translate-y-0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  /* Nothing glides, so all the logos are laid out at once */
+  .partners { padding-block: 1.5rem; }
+  .partners-track { mask-image: none; }
+  .partners ul { flex: 0 1 100%; flex-wrap: wrap; row-gap: 1.25em; }
+  .partners ul + ul { display: none; }
+  *, ::before, ::after, ::details-content { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}

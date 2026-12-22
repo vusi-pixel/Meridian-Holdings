@@ -1,0 +1,15 @@
+{
+  "name": "company-films",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "make": "node film/make.mjs",
+    "sheet": "node film/render.mjs sheet"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "puppeteer-core": "^26.3.0",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
+  }
+}
