@@ -198,6 +198,93 @@
   .prose li::marker { color: var(--color-orbit); }
 
   .skip-link { @apply fixed top-3 left-3 z-60 -translate-y-20 bg-navy px-4 py-2 text-white focus:translate-y-0; }
+
+  /* ---------- company pages. Each company brings its own night colour and accent ---------- */
+  .co-novaxis { --co-bg: #0b1526; --co-accent: #cfa765; }
+  .co-vxcapital { --co-bg: #05061a; --co-accent: #7a7cff; }
+  .co-neon { --co-bg: #03080d; --co-accent: #72fbfd; }
+  .co-dark, .co-hero { background-color: var(--co-bg); }
+  .co-hero-shade { background: linear-gradient(to top, var(--co-bg), color-mix(in srgb, var(--co-bg) 70%, transparent) 32%, transparent 68%), linear-gradient(100deg, color-mix(in srgb, var(--co-bg) 70%, transparent), transparent 62%); }
+  .co-credit { @apply absolute top-22 right-6 text-xs text-white/50 md:top-auto md:bottom-5; }
+  .co-band-shade { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--co-bg) 50%, transparent), color-mix(in srgb, var(--co-bg) 90%, transparent)); }
+
+  /* Cards that catch the light under the pointer: a glow inside and a bright edge */
+  .co-card { @apply relative isolate flex min-h-64 flex-col overflow-hidden bg-white p-6 md:p-7; transition: translate .6s cubic-bezier(.2, .8, .2, 1); }
+  .co-card:hover { translate: 0 -.25rem; }
+  .co-card-number { @apply text-sm text-slate tabular-nums; }
+  .co-card-text { @apply text-slate; }
+  .co-card::before, .co-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  .co-card::after { z-index: -1; background: radial-gradient(24rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--co-accent) 20%, transparent), transparent 70%); }
+  .co-card::before { padding: 1px; background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), var(--co-accent), transparent 72%); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; -webkit-mask-composite: xor; }
+  .co-card:hover::before, .co-card:hover::after { opacity: 1; }
+  .dark .co-card { background: rgb(255 255 255 / .035); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09); }
+  .dark :is(.co-card-number, .co-card-text) { color: rgb(255 255 255 / .62); }
+
+  /* Steps on a line that fills with the scroll: down the side on phones, across on wider screens */
+  .track { --p: 1; --dot: 2.75rem; --gap: 2rem; --track-bg: #fff; position: relative; }
+  .dark .track { --track-bg: var(--co-bg, var(--color-navy)); }
+  .track-steps { @apply grid gap-11; }
+  .track-step { position: relative; padding-left: calc(var(--dot) + 1.25rem); }
+  .track-dot { @apply absolute top-[-.6rem] left-0 grid place-items-center rounded-full text-[13px] tabular-nums; width: var(--dot); height: var(--dot); background: var(--track-bg); border: 1px solid color-mix(in srgb, currentColor 24%, transparent); transition: background-color .5s, border-color .5s, color .5s, scale .6s cubic-bezier(.2, .8, .2, 1); }
+  .track-step.is-on .track-dot { background: var(--co-accent, var(--color-orbit)); border-color: var(--co-accent, var(--color-orbit)); color: var(--co-bg, #fff); scale: 1.08; }
+  .track-text { @apply text-slate; }
+  .dark .track-text { color: rgb(255 255 255 / .68); }
+  .js .track-step > :not(.track-dot) { opacity: .4; transition: opacity .6s; }
+  .js .track-step.is-on > :not(.track-dot) { opacity: 1; }
+  .track-line { position: absolute; left: calc(var(--dot) / 2); top: calc(var(--dot) / 2 - .6rem); bottom: 3rem; width: 1px; background: color-mix(in srgb, currentColor 16%, transparent); }
+  .track-line i { position: absolute; inset: 0; background: var(--co-accent, var(--color-orbit)); transform-origin: top; transform: scaleY(var(--p)); }
+  @media (width >= 48rem) {
+    .track-steps { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap); }
+    .track-step { padding: calc(var(--dot) + 1.75rem) 1rem 0 0; }
+    .track-dot { top: 0; }
+    .track-line { top: calc(var(--dot) / 2); bottom: auto; width: auto; height: 1px; right: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) - var(--dot) / 2); }
+    .track-line i { transform-origin: left; transform: scaleX(var(--p)); }
+  }
+
+  /* Neon: the launch. Without motion it is one tall picture; with it, the picture holds still while the scroll flies the rocket */
+  .liftoff { position: relative; background: #000; }
+  .liftoff-stage { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; }
+  .liftoff.is-live { height: 330svh; }
+  .liftoff.is-live .liftoff-stage { position: sticky; top: 0; }
+  .liftoff-shade { background: linear-gradient(rgb(0 0 0 / .7), transparent 34%, transparent 44%, rgb(0 0 0 / .92)); }
+  .liftoff p { text-shadow: 0 1px 14px rgb(0 0 0 / .7); }
+  .liftoff-readout { @apply flex gap-8 md:gap-10; text-shadow: 0 1px 14px rgb(0 0 0 / .7); }
+  .liftoff-readout dt { @apply text-xs tracking-[0.18em] text-white/55 uppercase; }
+  .liftoff-readout dd { @apply mt-1.5 text-[clamp(1.35rem,3.6vw,2.75rem)] leading-none font-medium tracking-[-0.02em] tabular-nums; }
+  .liftoff-readout div + div dd { color: var(--co-accent); }
+  .liftoff-bar { @apply mt-7 block h-0.5 bg-white/15; }
+  .liftoff-bar i { @apply block h-full origin-left; background: var(--co-accent); transform: scaleX(0); }
+  .liftoff:not(.is-live) .liftoff-bar { display: none; }
+
+  /* Neon: chapters. Each one is a full screen; with motion they stack, and the one underneath sinks back */
+  .chapters { background: #000; }
+  .chapter { position: relative; height: 100svh; min-height: 34rem; overflow: hidden; background: #000; }
+  .chapters.is-live .chapter { position: sticky; top: 0; }
+  .chapter-shade { background: linear-gradient(to top, rgb(0 0 0 / .88), rgb(0 0 0 / .1) 55%, rgb(0 0 0 / .4)), linear-gradient(to right, rgb(0 0 0 / .6), transparent 62%); }
+
+  /* VXCapital: the ledger. Without motion the steps are a list beside the whole picture; with it they take turns */
+  .ledger-stage { @apply grid items-center gap-10 py-24; }
+  .ledger-art { @apply h-auto w-full; max-height: 72svh; font-family: inherit; }
+  .ledger-steps { @apply mt-8 grid gap-7; }
+  .ledger-step-number { @apply text-[13px] tracking-[0.14em] tabular-nums; color: var(--co-accent); }
+  .ledger-step-number span { @apply text-white/40; }
+  .ledger-bar { display: none; }
+  .ledger:not(.is-live) :is([data-packet], [data-pulses]) { display: none; }
+  .ledger.is-live { height: 420svh; }
+  .ledger.is-live .ledger-stage { position: sticky; top: 0; height: 100svh; min-height: 38rem; padding-block: 5.5rem 2rem; align-content: center; gap: 1.5rem; }
+  .ledger.is-live .ledger-steps { grid-template-areas: "step"; margin-top: 1.5rem; }
+  .ledger.is-live [data-ledger-step] { grid-area: step; opacity: 0; translate: 0 1.25rem; transition: opacity .45s, translate .7s cubic-bezier(.2, .8, .2, 1); }
+  .ledger.is-live [data-ledger-step].is-active { opacity: 1; translate: 0; }
+  .ledger.is-live .ledger-bar { @apply mt-7 block h-0.5 max-w-md bg-white/12; }
+  .ledger-bar i { @apply block h-full origin-left; background: var(--co-accent); transform: scaleX(0); }
+  @media (width >= 64rem) {
+    .ledger-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4rem; }
+    .ledger.is-live .ledger-stage { gap: 4rem; }
+  }
+  @media (width < 64rem) {
+    .ledger.is-live .ledger-copy h2 { font-size: 1.75rem; }
+    .ledger.is-live .ledger-art { max-height: 40svh; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -115,7 +115,7 @@ const partnerStrip = () => `
 // ---------- pages ----------
 const home = () => `
 <section data-hero class="dark relative flex h-[calc(100svh-var(--strip))] min-h-168 flex-col md:min-h-160 justify-end overflow-hidden bg-navy text-white">
-  <video data-hero-video class="absolute inset-0 size-full object-cover" poster="/media/hero.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <video data-hero-video data-src="/media/hero" class="absolute inset-0 size-full object-cover" poster="/media/hero.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
   <div class="absolute inset-0 bg-linear-to-t from-navy via-navy/45 to-navy/5"></div>
   <div class="wrap relative w-full pb-10 md:pb-14">
     <h1 data-hero-title class="display max-w-4xl">Strategy, capital and space under one roof</h1>
@@ -250,16 +250,166 @@ const prose = (sections, img) => list(sections, (s, i) => `
   ${s.list ? `<ul data-rise>${bullets(s.list)}</ul>` : ''}
   ${i === 0 ? image(img, { cls: 'my-10 aspect-video' }) : ''}`);
 
-const companyPage = c => `
-<div class="wrap pt-32 pb-10 md:pt-40 md:pb-14">${eyebrow(c.field)}<h1 data-rise class="mt-7">${companyLogo(c, 'h-28 md:h-40')}</h1><p data-rise class="lead mt-8 max-w-2xl">${c.line}</p></div>
-<div class="wrap">${image(c.cover, { cls: 'aspect-4/3 md:aspect-2/1', motion: 'load' })}</div>
-${sidebarLayout(`
+// ---------- company pages ----------
+// A film behind a section: a still first, then the film once it is near the screen. Upright screens get the upright cut (see src/films.js)
+const film = (name, cls, attr = 'data-bg-film') =>
+  `<video ${attr} data-src="/media/${name}" class="${cls}" poster="/media/${name}.webp" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`;
+const two = i => String(i + 1).padStart(2, '0');
+const COLUMNS = { 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' };
+
+const coHero = (c, s) => `
+<section data-hero class="co-hero dark relative flex h-svh min-h-160 flex-col justify-end overflow-hidden text-white">
+  ${film(s.film, 'absolute inset-0 size-full object-cover', 'data-hero-video')}
+  <div class="co-hero-shade absolute inset-0"></div>
+  <div class="wrap relative pb-12 md:pb-16">
+    ${eyebrow(c.field, false, 'data-hero-item')}
+    <h1 data-hero-item class="mt-6 mb-7 md:mb-9">${companyLogo(c, 'h-16 md:h-24')}</h1>
+    <p data-hero-title class="display max-w-4xl">${s.title}</p>
+    <div class="mt-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
+      <p data-hero-item class="max-w-xl text-lg text-white/80">${c.summary}</p>
+      <div data-hero-item class="flex items-center gap-7">${button(`/contact?company=${c.slug}`, 'Contact us')}<a href="#story" class="hidden items-center gap-3 sm:flex">Scroll <span data-bob>${icon('down', 'size-4')}</span></a></div>
+    </div>
+  </div>
+  ${s.credit ? `<p data-hero-item class="co-credit">${s.credit.split('.')[0]}</p>` : ''}
+</section>`;
+
+const coStatement = (c, s, dark) => `
+<section id="story" class="${dark ? 'dark co-dark text-white' : ''}"><div class="wrap grid gap-6 py-24 md:grid-cols-[1fr_2.6fr] md:gap-16 md:py-36">
+  <div>${eyebrow(`About ${c.name}`)}</div>
+  <p data-fill class="h2">${s.statement}</p>
+</div></section>`;
+
+const coCards = (s, dark) => `
+<section class="${dark ? 'dark co-dark text-white' : 'bg-mist'} py-24 md:py-32"><div class="wrap">
+  ${sectionHead(...s.capabilitiesHead)}
+  <div data-glow class="grid gap-4 sm:grid-cols-2 ${COLUMNS[s.capabilities.length]}">
+    ${list(s.capabilities, (k, i) => `<article data-rise class="co-card"><span class="co-card-number">${two(i)}</span><h3 class="mt-12 text-xl leading-snug font-medium md:mt-20">${k.h}</h3><p class="co-card-text mt-3">${k.p}</p></article>`)}
+  </div>
+</div></section>`;
+
+// Steps along a line that fills as the page scrolls
+const coTrack = (s, dark) => `
+<section class="${dark ? 'dark co-dark text-white' : ''} py-24 md:py-32"><div class="wrap">
+  ${sectionHead(...s.stepsHead)}
+  <div data-track class="track" style="--n:${s.steps.length}">
+    <span class="track-line" aria-hidden="true"><i></i></span>
+    <ol class="track-steps">${list(s.steps, (st, i) => `<li data-track-step class="track-step"><span class="track-dot">${two(i)}</span><h3 class="text-xl font-medium">${st.h}</h3><p class="track-text mt-3">${st.p}</p></li>`)}</ol>
+  </div>
+</div></section>`;
+
+// Closes the story on the film it opened with
+const coBand = (c, s) => `
+<section class="co-band dark relative isolate overflow-hidden text-white">
+  ${film(s.film, 'absolute inset-0 -z-10 size-full object-cover')}
+  <div class="co-band-shade absolute inset-0 -z-10"></div>
+  <div class="wrap grid min-h-[75svh] place-items-center py-24 text-center"><div>
+    <h2 data-lines class="h1 mx-auto max-w-3xl">${c.cta}</h2>
+    <div data-rise class="mt-9">${button(`/contact?company=${c.slug}`, 'Contact us')}</div>
+  </div></div>
+</section>`;
+
+// Neon: a real launch that lifts off as the page scrolls. Without motion it is a single picture
+const coLiftoff = s => `
+<section data-liftoff data-frames="${s.liftoff.frames}" data-fps="${s.liftoff.fps}" data-zero="${s.liftoff.zero}" class="liftoff dark text-white">
+  <div class="liftoff-stage">
+    <picture><source media="(orientation: portrait)" srcset="/media/neon/liftoff-phone/001.webp"><img src="/media/neon/liftoff/001.webp" alt="" class="absolute inset-0 size-full object-cover" loading="lazy" decoding="async"></picture>
+    <canvas data-liftoff-canvas class="absolute inset-0 size-full" aria-hidden="true"></canvas>
+    <div class="liftoff-shade absolute inset-0"></div>
+    <div class="wrap relative flex h-full flex-col justify-between pt-28 pb-10 md:pt-32 md:pb-14">
+      <div class="max-w-xl">${eyebrow('Launch')}<h2 data-lines class="h2">Minutes of flight, years of planning</h2></div>
+      <div><div class="grid gap-5 md:grid-cols-[auto_1fr] md:items-end md:gap-16">
+        <dl class="liftoff-readout"><div><dt>Clock</dt><dd data-clock>T−00:03</dd></div><div><dt>Status</dt><dd data-phase>Final checks</dd></div></dl>
+        <p class="max-w-md text-white/75 md:justify-self-end">A real launch, filmed by NASA at Launch Complex 39A in Florida in March 2019: the first, uncrewed flight of SpaceX's Crew Dragon. Scroll to fly it.</p>
+      </div>
+      <span class="liftoff-bar" aria-hidden="true"><i></i></span></div>
+    </div>
+  </div>
+</section>`;
+
+// Neon: chapters that stack, each one sliding up over the last while its film plays
+const coChapters = s => `
+<div data-chapters class="chapters dark text-white">
+  ${list(s.chapters, (ch, i) => `
+  <section data-chapter class="chapter">
+    ${film(ch.film, 'chapter-film absolute inset-0 size-full object-cover', 'data-bg-film="chapter"')}
+    <div class="chapter-shade absolute inset-0"></div>
+    <div class="chapter-copy wrap relative flex h-full flex-col justify-end pb-16 md:justify-center md:pb-0">
+      <p class="mb-5 flex items-center gap-3 text-sm tracking-[0.18em] text-(--co-accent) uppercase"><span class="tabular-nums">${two(i)} / ${two(s.chapters.length - 1)}</span>${ch.kicker}</p>
+      <h2 class="h1 max-w-2xl">${ch.h}</h2>
+      <p class="mt-6 max-w-lg text-lg text-white/80">${ch.p}</p>
+    </div>
+  </section>`)}
+</div>`;
+
+// VXCapital: how one transfer becomes part of the shared record, drawn and played by scrolling
+const NODES = [0, 1, 2, 3, 4, 5, 6].map(i => { const a = -Math.PI / 2 + i * 2 * Math.PI / 7; return [Math.round(450 + 118 * Math.cos(a)), Math.round(196 + 118 * Math.sin(a))]; });
+const ledgerArt = `
+<svg class="ledger-art" viewBox="0 0 640 470" role="img" aria-label="A signed transfer is shared with the network, agreed by its computers and added to a chain of blocks">
+  <defs>
+    <radialGradient id="lg-glow"><stop offset="0" stop-color="#7a7cff" stop-opacity=".45"/><stop offset="1" stop-color="#7a7cff" stop-opacity="0"/></radialGradient>
+    <pattern id="lg-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" fill-opacity=".07"/></pattern>
+  </defs>
+  <rect width="640" height="470" fill="url(#lg-dots)"/>
+  <circle cx="450" cy="196" r="190" fill="url(#lg-glow)" data-glow-orb/>
+  <g stroke="#fff" stroke-opacity=".09">${list(NODES, ([x, y], i) => { const [x2, y2] = NODES[(i + 1) % 7], [x3, y3] = NODES[(i + 3) % 7]; return `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}"/><line x1="${x}" y1="${y}" x2="${x3}" y2="${y3}"/>`; })}</g>
+  <g data-spokes stroke="#9ea0ff" stroke-width="1.4">${list(NODES, ([x, y]) => `<line x1="450" y1="196" x2="${x}" y2="${y}" pathLength="1"/>`)}</g>
+  <circle data-quorum cx="450" cy="196" r="160" fill="none" stroke="#7a7cff" stroke-width="2" pathLength="1" transform="rotate(-90 450 196)"/>
+  ${list(NODES, ([x, y]) => `<g data-node transform="translate(${x} ${y})"><circle r="17" fill="#0b0d2a" stroke="#fff" stroke-opacity=".22"/><circle data-core r="6" fill="#4a4bde"/></g>`)}
+  <circle data-packet cx="450" cy="196" r="8" fill="#c9caff"/>
+  <g data-pulses fill="#fff">${list(NODES, () => '<circle r="3.2" cx="450" cy="196"/>')}</g>
+  <text data-agreed x="450" y="201" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Agreed</text>
+  <g data-card transform="translate(28 96)">
+    <rect width="250" height="196" rx="14" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".16"/>
+    <text x="20" y="34" font-size="13" fill="#c9caff" letter-spacing=".14em">TRANSFER</text>
+    ${list([['From', '0x7a3f…c91e'], ['To', '0x3f9b…a2e4'], ['Asset', 'Fund unit'], ['Amount', '250.00']], ([k, v], i) => `<text x="20" y="${66 + i * 24}" font-size="13" fill="#fff" fill-opacity=".55">${k}</text><text x="230" y="${66 + i * 24}" font-size="13" fill="#fff" text-anchor="end">${v}</text>`)}
+    <path data-sign d="M22 170c10-14 18-20 22-12s-6 18 2 16 14-24 22-18-4 16 4 14 12-12 18-10 4 8 12 6 10-6 16-4" fill="none" stroke="#9ea0ff" stroke-width="2" stroke-linecap="round" pathLength="1"/>
+    <g data-signed transform="translate(176 160)"><rect width="56" height="22" rx="11" fill="#4a4bde"/><text x="28" y="15" font-size="11" font-weight="600" fill="#fff" text-anchor="middle">Signed</text></g>
+  </g>
+  <g data-chain>
+    ${list([0, 1, 2], i => `<g transform="translate(${36 + i * 146} 384)"><rect width="122" height="56" rx="10" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".16"/><text x="16" y="25" font-size="12" fill="#fff" fill-opacity=".5">Block</text><text x="16" y="43" font-size="14" fill="#fff">#${1041 + i}</text></g>${i < 2 ? `<line x1="${158 + i * 146}" y1="412" x2="${182 + i * 146}" y2="412" stroke="#fff" stroke-opacity=".3"/>` : ''}`)}
+    <line data-link x1="450" y1="412" x2="474" y2="412" stroke="#9ea0ff" stroke-width="2" pathLength="1"/>
+    <g data-block transform="translate(474 384)"><rect width="122" height="56" rx="10" fill="#4a4bde" fill-opacity=".35" stroke="#9ea0ff"/><text x="16" y="25" font-size="12" fill="#c9caff">Block</text><text x="16" y="43" font-size="14" font-weight="600" fill="#fff">#1044</text></g>
+  </g>
+</svg>`;
+
+const coLedger = s => `
+<section data-ledger class="ledger dark co-dark text-white">
+  <div class="ledger-stage wrap">
+    <div class="ledger-copy">
+      ${eyebrow(s.ledgerHead[0])}
+      <h2 data-lines class="h2 max-w-md">${s.ledgerHead[1]}</h2>
+      <ol class="ledger-steps">${list(s.ledger, (st, i) => `<li data-ledger-step><p class="ledger-step-number">${two(i)} <span>/ ${two(s.ledger.length - 1)}</span></p><h3 class="mt-2 text-2xl font-medium">${st.h}</h3><p class="mt-3 max-w-md text-white/70">${st.p}</p></li>`)}</ol>
+      <span class="ledger-bar" aria-hidden="true"><i></i></span>
+    </div>
+    ${ledgerArt}
+  </div>
+</section>`;
+
+const coDetails = c => sidebarLayout(`
   <div data-rise class="bg-mist p-6">
     <h2 class="text-xl font-medium">What to expect</h2>
     <ul class="mt-5 space-y-3">${list(c.points, p => `<li class="flex gap-3">${icon('check', 'size-5 mt-0.5 shrink-0 text-orbit')}${p}</li>`)}</ul>
     <div class="mt-7 bg-white p-5"><p class="mb-5 text-lg font-medium">${c.cta}</p>${button(`/contact?company=${c.slug}`, 'Contact us')}</div>
-  </div>`, prose(c.sections, c.image) + (c.risk ? `<p data-rise class="border-l-2 border-orbit pl-5 text-base!">${site.riskNote}</p>` : ''))}
+  </div>`, prose(c.sections.filter(x => !x.list), c.image)
+  + (c.risk ? `<p data-rise class="border-l-2 border-orbit pl-5 text-base!">${site.riskNote}</p>` : '')
+  + (c.story.credit?.includes('SpaceX') ? `<p data-rise class="mt-10 text-sm! text-slate">${c.story.credit}</p>` : ''));
+
+const companyPage = c => {
+  const s = c.story, dark = c.slug !== 'novaxis';
+  const middle = {
+    novaxis: () => coCards(s) + coTrack(s, true),
+    vxcapital: () => coLedger(s) + coCards(s, true) + coTrack(s, true),
+    neon: () => coLiftoff(s) + coChapters(s) + coTrack(s, true) + coCards(s),
+  }[c.slug]();
+  return `<div class="co co-${c.slug}">
+${coHero(c, s)}
+${coStatement(c, s, dark)}
+${middle}
+${coBand(c, s)}
+</div>
+${coDetails(c)}
 <section class="wrap pb-24 md:pb-32">${sectionHead('Also in the group', 'The other companies')}<div class="grid gap-8">${list(others(companies, c.slug, 2), companyRow)}</div></section>`;
+};
 
 const workPage = () => `
 ${pageHead('Our work', 'The problems people bring us', 'These pages explain how we approach each kind of work. Client case studies will join them as we are able to share them.')}

@@ -1,4 +1,5 @@
 import { initControls, initMotion } from './motion.js';
+import { startHero, watchFilms } from './films.js';
 
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6,15 +7,14 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 initControls(calm);
 window.siteReady = true;
 
-// The hero film is only fetched once the splash has gone, so the two never compete for a phone's connection.
-// Upright screens get a lighter, upright cut of it.
-const heroFilm = document.querySelector('[data-hero-video]');
-const playHero = () => {
-  if (!heroFilm || heroFilm.src) return;
-  heroFilm.src = `/media/hero${innerWidth < innerHeight ? '-phone' : ''}.mp4`;
-  heroFilm.play().catch(() => {});   // if it cannot play, the still picture stays
+// The films are only fetched once the splash has gone, so they never compete with it for a phone's connection.
+// With reduced motion the section films keep their stills.
+const start = heroDelay => {
+  startHero();
+  if (calm) return;
+  watchFilms();
+  initMotion({ heroDelay });
 };
-const start = heroDelay => { playHero(); if (!calm) initMotion({ heroDelay }); };
 
 if (root.classList.contains('splashing')) {
   // Until the splash lifts away, the keyboard cannot reach the page behind it. Then the page begins to move.

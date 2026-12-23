@@ -214,6 +214,9 @@ export async function initMotion({ heroDelay = 0 } = {}) {
   gsap.set(letters, { y: 110 });
   whenSeen(all('[data-wordmark]'), () => gsap.to(letters, { y: 0, duration: 1.3, stagger: .06, ease: 'power4.out' }));
 
+  // The company pages have their own scenes, loaded only there
+  if (document.querySelector('.co')) (await import('./company.js')).setUpCompany();
+
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 }
 
@@ -222,6 +225,7 @@ function setUpHero(delay) {
   if (!hero) return;
   const title = hero.querySelector('[data-hero-title]');
   const video = hero.querySelector('[data-hero-video]');
+  if (!title) return;
   const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
   gsap.set(title, { visibility: 'visible' });
   gsap.timeline({ delay, onComplete: () => split.revert() })

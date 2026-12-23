@@ -46,8 +46,8 @@ export const markAndName = (c, cls = 'h-5') =>
   `<span class="inline-flex items-center gap-2.5"><span class="grid w-6 shrink-0 place-items-center">${companyMark(c, cls)}</span>${c.name}</span>`;
 
 // ---------- building blocks ----------
-export const eyebrow = (text, center) =>
-  `<p data-rise class="mb-4 flex items-center gap-2 text-[15px] ${center ? 'justify-center' : ''}"><svg class="h-3 w-3.5 fill-ring" viewBox="0 0 14 12" aria-hidden="true"><path d="M7 0l7 12h-3.5L7 5.5 3.5 12H0z"/></svg>${text}</p>`;
+export const eyebrow = (text, center, attr = 'data-rise') =>
+  `<p ${attr} class="mb-4 flex items-center gap-2 text-[15px] ${center ? 'justify-center' : ''}"><svg class="h-3 w-3.5 fill-ring" viewBox="0 0 14 12" aria-hidden="true"><path d="M7 0l7 12h-3.5L7 5.5 3.5 12H0z"/></svg>${text}</p>`;
 
 export const button = (href, label) =>
   `<a href="${href}" class="btn"><span class="btn-label">${label}</span><span class="btn-tile">${icon('arrow', 'size-4')}${icon('arrow', 'size-4')}</span></a>`;
@@ -75,7 +75,7 @@ const current = (href, path) =>
 
 export const header = path => `
 <a href="#site" class="skip-link">Skip to content</a>
-<header data-header class="site-header ${path === '/' ? 'is-overlay dark' : ''}">
+<header data-header class="site-header ${path === '/' || /^\/companies\/[^/]+$/.test(path) ? 'is-overlay dark' : ''}">
   <div class="wrap flex h-20 items-center justify-between">
     <a href="/" aria-label="Meridian Holdings, home">${logo('h-9 w-auto')}</a>
     <nav aria-label="Main" class="hidden items-center gap-8 lg:flex">

@@ -28,6 +28,27 @@ export const companies = [
       { h: 'Where we help', p: ['Engagements tend to fall into one of these areas.'], list: ['Corporate and growth strategy', 'Operating model and cost structure', 'Entering a new market or sector', 'Preparing for investment or sale', 'Governance for founder-led companies'] },
       { h: 'How an engagement runs', p: ['We start with a short diagnostic and a written scope. From there the team works alongside yours, with a fixed point each week to review progress and change course if the facts have changed.'] },
     ],
+    // The longer company page. film: a file in public/media without its ending (each has a -phone version and a .webp still)
+    story: {
+      film: 'novaxis/ridge',
+      title: 'Advice that survives the Monday after',
+      statement: 'Most advice fails between the presentation and the Monday after it. NovAxis is set up to close that gap, and to stay until the plan is running.',
+      capabilitiesHead: ['Where we help', 'Five kinds of turning point'],
+      capabilities: [
+        { h: 'Corporate and growth strategy', p: 'Where to compete, how to win and what to stop doing, written so the whole team can act on it.' },
+        { h: 'Operating model and cost structure', p: 'How the work is organised, what it costs and where the effort goes, rebuilt around the decisions that matter.' },
+        { h: 'Entering a new market or sector', p: 'A shortlist compared on the same measures and tested with real buyers before anything is signed.' },
+        { h: 'Preparing for investment or sale', p: 'The numbers, the story and the governance an outside investor will ask about, in order before they ask.' },
+        { h: 'Governance for founder-led companies', p: 'Boards, roles and reporting that let a growing company keep its pace without losing control.' },
+      ],
+      stepsHead: ['How an engagement runs', 'Four steps, one decision at a time'],
+      steps: [
+        { h: 'Diagnose', p: 'A short look at the business as it really runs, and a written scope you can hold us to.' },
+        { h: 'Decide', p: 'We agree the one decision that matters most, and answer that first.' },
+        { h: 'Work alongside', p: 'Our team works with yours, with a fixed point each week to review progress and change course.' },
+        { h: 'Hand over', p: 'We stay until the plan is running, then hand over cleanly, with nothing only we understand.' },
+      ],
+    },
   },
   {
     slug: 'vxcapital',
@@ -49,6 +70,33 @@ export const companies = [
       { h: 'Where we focus', p: ['Our interest sits in four areas.'], list: ['Settlement and payment infrastructure', 'Tokenised real-world assets', 'Security, custody and compliance tools', 'Early-stage companies building on open networks'] },
       { h: 'How we decide', p: ['Each opportunity goes through a technical review, a legal and regulatory review, and a plain test of whether customers would pay for it. All three have to pass.'] },
     ],
+    story: {
+      film: 'vxcapital/globe',
+      credit: 'Night lights: NASA Earth Observatory',
+      title: 'Capital and code for open networks',
+      statement: 'Blockchains are useful when several parties need to rely on the same record and none of them should own it. We look for the places where that is true.',
+      // The four stages of the settlement explainer, in order
+      ledgerHead: ['How a transfer settles', 'From signature to settlement'],
+      ledger: [
+        { h: 'Signed', p: 'A holder approves the transfer with their private key. Nothing has moved yet: the instruction only counts if the signature matches the key that holds the asset.' },
+        { h: 'Shared', p: 'The signed transfer is passed to the computers that keep the ledger. Each one checks it for itself.' },
+        { h: 'Agreed', p: 'The network follows fixed rules to agree which transfers count and in what order. No single party decides.' },
+        { h: 'Recorded', p: 'The transfer joins a block that points to the one before it. Changing it later would mean redoing everything that came after.' },
+      ],
+      capabilitiesHead: ['Where we focus', 'Four places we look'],
+      capabilities: [
+        { h: 'Settlement and payment infrastructure', p: 'Systems that move value and confirm it has moved, with a record both sides can check.' },
+        { h: 'Tokenised real-world assets', p: 'Funds, property and receivables recorded on a ledger, with the legal claim worked out first.' },
+        { h: 'Security, custody and compliance tools', p: 'The controls that keep keys safe, transfers lawful and audits possible.' },
+        { h: 'Early-stage companies on open networks', p: 'Founders whose product would still make sense if nobody mentioned the technology.' },
+      ],
+      stepsHead: ['How we decide', 'Three reviews, and all three must pass'],
+      steps: [
+        { h: 'Technical review', p: 'We read the code and the design, and ask how the system could fail.' },
+        { h: 'Legal and regulatory review', p: 'We confirm what the asset is in law and which rules apply where it is sold.' },
+        { h: 'Customer test', p: 'We check that people would pay for it if the word blockchain never came up.' },
+      ],
+    },
   },
   {
     slug: 'neon',
@@ -69,6 +117,35 @@ export const companies = [
       { h: 'Where we work', p: ['Neon covers a mission from the first sketch to the last pass.'], list: ['Mission concept and feasibility', 'Small satellite design and integration', 'Launch planning and licensing support', 'Earth observation data and analysis'] },
       { h: 'Responsible by design', p: ['Low Earth orbit is shared and increasingly busy. Every mission is planned with the end in mind, so that nothing we put up is left behind longer than it needs to be.'] },
     ],
+    story: {
+      film: 'neon/orbit',
+      credit: 'Footage: NASA. SpaceX vehicles are shown for illustration; this does not suggest endorsement by NASA or SpaceX.',
+      title: 'Making orbit practical',
+      statement: 'Small satellites have brought orbit within reach of organisations that are not space agencies. What remains hard is everything around the spacecraft, and that is the work Neon takes on.',
+      // The launch that plays as the page scrolls: 84 frames, 8 a second, liftoff on frame 28
+      liftoff: { frames: 84, fps: 8, zero: 28 },
+      chapters: [
+        { film: 'neon/pad', kicker: 'Before launch', h: 'Months of preparation for minutes of flight', p: 'Neon books the ride, prepares the licence applications and makes sure the spacecraft is ready for the shaking and the cold.' },
+        { film: 'neon/ascent', kicker: 'Launch', h: 'A shared ride to orbit', p: 'Rockets that land and fly again have made launches far more frequent. Small satellites can now share a ride instead of waiting years for one of their own.' },
+        { film: 'neon/dragon', kicker: 'In orbit', h: 'Precision, hundreds of kilometres up', p: 'Once released, a spacecraft has a job to do and a limited life to do it in. We plan its work and its ending together.' },
+        { film: 'hero', kicker: 'Back on Earth', h: 'Data you can use', p: 'What comes down is raw. Neon turns it into an answer that people without a space team can act on.' },
+      ],
+      stepsHead: ['A mission, end to end', 'From the first question to the last pass'],
+      steps: [
+        { h: 'Question', p: 'What do you need to know, how sharply and how often? Sometimes existing data already answers it.' },
+        { h: 'Design', p: 'Orbit, instrument and spacecraft follow from the question, sized to do the job and no more.' },
+        { h: 'Launch', p: 'A seat on a suitable rocket, the licences to fly and a spacecraft tested for the ride.' },
+        { h: 'Operate', p: 'Passes planned, data brought down and turned into answers you can use.' },
+        { h: 'Retire', p: 'A planned ending, so nothing stays in orbit longer than it needs to.' },
+      ],
+      capabilitiesHead: ['Where we work', 'Four parts of a mission'],
+      capabilities: [
+        { h: 'Mission concept and feasibility', p: 'Whether a satellite is the right answer at all, and what it would take to fly one.' },
+        { h: 'Small satellite design and integration', p: 'Spacecraft sized to the measurement, built from proven parts and tested before they fly.' },
+        { h: 'Launch planning and licensing support', p: 'Choosing a ride, meeting the conditions of a licence and planning the end of life from the start.' },
+        { h: 'Earth observation data and analysis', p: 'Turning what a satellite sees into answers for people who will never touch a spacecraft.' },
+      ],
+    },
   },
 ];
 
