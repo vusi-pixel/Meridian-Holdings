@@ -549,19 +549,35 @@
   .vp-portfolio { --ln: var(--vp-bronze); --ln-strong: var(--vp-ink); --vp-muted: #57524a; background: var(--vp-stone); color: var(--vp-ink); }
   .vp-portfolio .vp-label { color: var(--vp-bronze); }
   .vp-portfolio .vp-chapter-num { color: var(--vp-bronze); }
-  .vp-portfolio-head { padding-top: 3rem; }
-  @media (width >= 48rem) { .vp-portfolio-head { grid-column: 1 / -1; } }
-  .vp-track { display: grid; gap: 4rem; padding: 3.5rem 1.5rem 6rem; max-width: 1344px; margin-inline: auto; }
-  @media (width >= 48rem) { .vp-track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem 3rem; } }
-  .vp-place-plate { padding: 1.5rem; border: 1px solid rgb(138 106 54 / .25); background: rgb(255 255 255 / .35); }
+  .vp-portfolio-head { padding-block: 7rem 3rem; }
   .vp-look li { position: relative; padding: .55rem 0 .55rem 1.5rem; border-top: 1px solid rgb(14 13 11 / .12); font-size: .9375rem; line-height: 1.5; }
   .vp-look li::before { content: ""; position: absolute; left: 0; top: 1.15rem; width: .75rem; height: 1px; background: var(--vp-bronze); }
+  /* without motion: each place in turn, its photograph above its words */
+  .vp-places { display: grid; gap: 4.5rem; padding-bottom: 6rem; }
+  .vp-place-photo { position: relative; aspect-ratio: 4 / 3; padding: .4rem; background: #fbf8f1; box-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 1.5rem 3rem -1.25rem rgb(40 30 15 / .38), 0 .25rem .75rem rgb(40 30 15 / .12); }
+  .vp-place-pic { position: relative; display: block; height: 100%; overflow: hidden; background: #d9d2c5; }   /* the picture inside its white border, like a print */
+  .vp-place-photo img { width: 100%; height: 100%; object-fit: cover; }
+  @media (width >= 48rem) { .vp-place-photo { padding: .55rem; } }
+  .vp-place-photo::after { content: ""; position: absolute; inset: 0; background: rgb(14 13 11 / var(--shade, 0)); pointer-events: none; }   /* prints lower in the pile sit in shadow */
+  .vp-place-photo figcaption { position: absolute; inset: auto .4rem .4rem; padding: 2.75rem 1rem .9rem; background: linear-gradient(to top, rgb(10 9 8 / .55), transparent); display: flex; gap: .7rem; font-size: .66rem; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / .45); }
+  .vp-place-photo figcaption span { color: var(--vp-brass); }
+  .vp-place-text { margin-top: 2rem; max-width: 34rem; }
+  @media (width >= 64rem) { .vp-place { display: grid; grid-template-columns: 7fr 5fr; gap: 4rem; align-items: center; } .vp-place-text { margin: 0; } }
+
+  /* live: one stage holds the screen; the photographs pile up as you scroll and the words beside them change */
+  .vp-live .vp-portfolio::after { content: ""; display: block; height: calc(var(--n) * 85svh - 40svh); }
+  .vp-live .vp-portfolio > .vp-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .vp-live .vp-places { position: relative; display: block; height: 100%; padding: 0; }
+  .vp-live .vp-place { position: absolute; inset: 0 1.5rem; display: grid; grid-template-rows: auto auto; align-content: center; gap: 1.75rem; padding: 4.5rem 0 2.5rem; pointer-events: none; }
+  .vp-live .vp-place-photo { width: min(100%, 52svh * 4 / 3); justify-self: center; will-change: transform; }
+  .vp-live .vp-place-photo img { will-change: transform; }
+  .vp-live .vp-place-text { margin: 0; }
+  .vp-live .vp-place.is-active { pointer-events: auto; }
+  @media (width < 48rem) { .vp-live .vp-place .vp-look { display: none; } .vp-live .vp-place .vp-body { font-size: .95rem; line-height: 1.6; } }
   @media (width >= 64rem) {
-    .vp-live .vp-portfolio > .vp-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; align-items: center; }
-    .vp-live .vp-portfolio-head { width: 22rem; flex: none; align-self: center; padding: 0; }
-    .vp-live .vp-track { display: flex; gap: 4.5rem; width: max-content; max-width: none; margin: 0; align-items: center; padding: 4rem max(1.5rem, (100vw - 1344px) / 2 + 1.5rem) 2rem; will-change: transform; }
-    .vp-live .vp-place { width: min(27rem, 32vw); }
-    .vp-live .vp-place .vp-body { font-size: 1rem; line-height: 1.6; }
+    .vp-live .vp-place { grid-template-columns: 7fr 5fr; grid-template-rows: none; align-items: center; gap: 5rem; padding: 4rem 0; }
+    .vp-live .vp-place-photo { width: min(100%, 70svh * 4 / 3); }
+    .vp-live .vp-place .vp-body { font-size: 1rem; line-height: 1.65; }
   }
 
   /* The cost plan */

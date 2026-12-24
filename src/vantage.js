@@ -1,7 +1,7 @@
 // Vantage Properties: the immersive page. Every scene holds the screen while it plays, and scrolling drives it:
 // the statement lights up word by word, five drawings build one after another over the project films,
 // the topping-out film opens from a narrow slot, ten current projects play their build and their interior in turn,
-// the portfolio travels sideways and the cost plan fills part by part.
+// the portfolio photographs pile up one on another and the cost plan fills part by part.
 // Scrolling back runs everything in reverse. Without motion the page reads top to bottom with every drawing complete.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -215,36 +215,42 @@ function setUpTopping() {
     .to({}, { duration: .25 });
 }
 
-// Wide screens: the stage holds while the portfolio travels sideways, each drawing building as its card comes in.
-// Narrower screens: the cards stack, and each drawing builds as it rises up the screen.
+// Four places as a pile of photographs: each slides up onto the pile and settles at its own small tilt, the prints beneath
+// fan out a little and sink back into shadow, and the words beside the top print change with it. Scrolling back lifts them off.
 function setUpPortfolio() {
   const section = one('[data-vp-portfolio]');
   if (!section) return;
-  const track = one('[data-vp-track]', section);
-  const places = all('[data-vp-place]', section);
-  const card = (place, trigger) => {
-    blank(place);
-    const words = all(':scope > :not(.vp-place-plate)', place);
-    const tl = gsap.timeline({ scrollTrigger: trigger });
-    build(tl, one('.vp-place-plate', place), 0, 1)
-      .fromTo(words, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: .3, stagger: .08, ease: 'power2.out' }, .35);
-  };
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 64rem)', () => {
-    const distance = () => Math.max(0, track.scrollWidth - innerWidth);
-    const size = () => { section.style.height = `${distance() + innerHeight}px`; };
-    size();
-    ScrollTrigger.addEventListener('refreshInit', size);
-    const travel = gsap.to(track, {
-      x: () => -distance(), ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true },
-    });
-    places.forEach(place => card(place, { trigger: place, containerAnimation: travel, start: 'left 92%', end: 'left 40%', scrub: .6 }));
-    return () => { ScrollTrigger.removeEventListener('refreshInit', size); section.style.height = ''; };
-  });
-  mm.add('(max-width: 63.99rem)', () => {
-    places.forEach(place => card(place, { trigger: place, start: 'top 88%', end: 'top 30%', scrub: .6 }));
-  });
+  const stage = one('.vp-stage', section), places = all('[data-vp-place]', section);
+  const photos = places.map(p => one('.vp-place-photo', p)), pics = photos.map(f => one('img', f)), words = places.map(p => [...one('.vp-place-text', p).children]);
+  const n = places.length;
+  let active = -1;
+  const mark = k => { if (k === active) return; active = k; places.forEach((p, j) => p.classList.toggle('is-active', j === k)); };
+
+  const tilt = places.map(p => parseFloat(p.style.getPropertyValue('--tilt')) || 0);
+  // Where print j rests when it lies d prints down the pile
+  const under = (j, d) => ({ x: (j % 2 ? 1 : -1) * Math.min(d, 2) * 10, y: -12 * Math.min(d, 2), scale: 1 - .035 * d, rotation: tilt[j], '--shade': Math.min(.42, .15 * d) });
+
+  gsap.set(words.flat(), { autoAlpha: 0 });
+  gsap.set(photos.slice(1), { y: () => innerHeight, rotation: 0 });
+  // The first print is laid down as the stage arrives
+  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: stage, start: 'top 85%', end: 'top top', scrub: .6 } })
+    .fromTo(photos[0], { y: () => innerHeight * .35, rotation: tilt[0] - 7, scale: .92 }, { y: 0, rotation: tilt[0], scale: 1, duration: 1, ease: 'power2.out' }, 0)
+    .fromTo(pics[0], { scale: 1.2 }, { scale: 1.04, duration: 1, ease: 'power2.out' }, 0)
+    .fromTo(words[0], { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: .45, stagger: .06, ease: 'power2.out' }, .5);
+  mark(0);
+
+  // Then one print after another, each step a screen of scroll
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: () => mark(Math.min(n - 1, Math.round(tl.time() + .15))) });
+  for (let i = 1; i < n; i++) {
+    const at = i - 1;
+    tl.fromTo(words[i - 1], { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -20, duration: .14, stagger: .03, ease: 'power2.in', immediateRender: false }, at)
+      .fromTo(photos[i], { y: () => innerHeight * .95, x: 0, rotation: tilt[i] + (i % 2 ? 9 : -9) }, { y: 0, rotation: tilt[i], duration: .62, ease: 'power3.out' }, at)
+      .fromTo(pics[i], { scale: 1.22 }, { scale: 1.04, duration: .8, ease: 'power2.out' }, at)
+      .fromTo(words[i], { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: .22, stagger: .04, ease: 'power2.out' }, at + .36);
+    for (let j = 0; j < i; j++) tl.fromTo(photos[j], under(j, i - j - 1), { ...under(j, i - j), duration: .62, ease: 'power3.out', immediateRender: false }, at);
+  }
+  tl.to({}, { duration: .35 }, n - 1);   // the last print rests before the stage lets go
+  ScrollTrigger.create({ trigger: stage, start: 'top top', endTrigger: section, end: 'bottom bottom', scrub: .6, animation: tl, invalidateOnRefresh: true });
 }
 
 // The cost plan fills part by part, each part named as it lands, and then the three promises

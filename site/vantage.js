@@ -96,32 +96,6 @@ list([[306, 404, 330, 450], [324, 386, 360, 424], [342, 368, 380, 384], [360, 35
 
 const PLATES = { site: sitePlan, design: elevation, build: frame, finish: floorPlan, handover };
 
-// ---------- portfolio drawings (400 x 260) ----------
-const small = body => `<svg class="vp-plate vp-plate-small" viewBox="0 0 400 260" aria-hidden="true">${body}</svg>`;
-const DRAWINGS = {
-  estate: () => small([
-    ln('M0 222C100 200 300 232 400 212', 'vp-soft'), ln('M90 212V160H300V212', 'vp-strong'), ln('M78 160H312', 'vp-strong'),
-    ln('M110 172H200V206H110ZM216 172H284V206H216Z', 'vp-soft'), ring(338, 168, 30, 'vp-soft'), ring(374, 190, 18, 'vp-soft'), ring(46, 184, 22, 'vp-soft'),
-    ln('M200 260C210 240 190 226 196 214', 'vp-dash'),
-  ].join('')),
-  residence: () => small([
-    ln('M30 222H370', 'vp-soft'), ln('M150 222V66H262V222', 'vp-strong'), ln('M142 66H270', 'vp-strong'),
-    ln('M70 222V104H150M262 120H340V222', 'vp-soft'),
-    ln('M170 90H198V126H170ZM214 90H242V126H214ZM170 144H198V180H170ZM214 144H242V180H214Z', 'vp-soft'), ln('M192 222V194H220V222'),
-  ].join('')),
-  development: () => small([
-    ln('M20 222H380', 'vp-soft'), ln('M40 222V120H360V222', 'vp-strong'), ln('M40 120L120 98H200L280 98L360 120', 'vp-soft'),
-    ln('M120 120V222M200 120V222M280 120V222', 'vp-strong'),
-    ln('M60 140H100V170H60ZM140 140H180V170H140ZM220 140H260V170H220ZM300 140H340V170H300Z', 'vp-soft'),
-    ln('M70 222V192H90V222M150 222V192H170V222M230 222V192H250V222M310 222V192H330V222'),
-  ].join('')),
-  restoration: () => small([
-    ln('M60 222H340', 'vp-soft'), ln('M110 222H290V212H110Z', 'vp-strong'), ln('M118 110L200 58L282 110Z', 'vp-strong'), ln('M110 110H290V120H110Z'),
-    ln('M138 120V212M170 120V212M230 120V212M262 120V212', 'vp-strong'),
-    ln('M186 212V176A14 14 0 0 1 214 176V212', 'vp-gold'), ring(200, 92, 9, 'vp-soft'),
-  ].join('')),
-};
-
 // ---------- scenes ----------
 const hero = (c, s) => `
 <section data-hero class="vp-hero dark relative flex h-svh min-h-160 flex-col overflow-hidden text-white">
@@ -236,23 +210,31 @@ const projects = s => {
 </section>`;
 };
 
-// Four kinds of place. Wide screens travel sideways through them; each drawing builds as it comes in
+// Four kinds of place, as a stack of photographs. Live, the stage holds the screen and each photograph slides up onto the pile
+// as you scroll, tilted a little like a print laid on the others, while the words beside it change. Without motion each place
+// reads in turn with its photograph.
+const TILT = [-2.2, 1.8, -1.2, 2.4];
 const portfolio = s => `
-<section data-vp-portfolio class="vp-portfolio">
+<section data-vp-portfolio class="vp-portfolio" style="--n:${s.focus.length}">
+  <div class="wrap vp-portfolio-head">
+    <p class="vp-label">${s.focusHead[0]}</p>
+    <h2 data-lines class="vp-h2 mt-5 max-w-[16ch]">${s.focusHead[1]}</h2>
+    <p data-rise class="vp-body mt-5 max-w-xl">${s.focusIntro}</p>
+  </div>
   <div class="vp-stage">
-    <div data-vp-track class="vp-track">
-      <div class="vp-portfolio-head">
-        <p class="vp-label">${s.focusHead[0]}</p>
-        <h2 data-lines class="vp-h2 mt-5">${s.focusHead[1]}</h2>
-        <p class="vp-body mt-5 max-w-md">${s.focusIntro}</p>
-      </div>
+    <div class="wrap vp-places">
       ${list(s.focus, (k, i) => `
-      <article data-vp-place class="vp-place">
-        <div class="vp-place-plate">${DRAWINGS[k.drawing]()}</div>
-        <p class="vp-chapter-num mt-8">${two(i)}</p>
-        <h3 class="vp-h3 mt-3">${k.h}</h3>
-        <p class="vp-body mt-4">${k.p}</p>
-        <ul class="vp-look mt-6">${list(k.look, l => `<li>${l}</li>`)}</ul>
+      <article data-vp-place class="vp-place" style="--tilt:${TILT[i % TILT.length]}deg">
+        <figure class="vp-place-photo">
+          <span class="vp-place-pic"><img src="/media/vantage/portfolio-${k.drawing}.webp" srcset="/media/vantage/portfolio-${k.drawing}-sm.webp 1000w, /media/vantage/portfolio-${k.drawing}.webp 2000w" sizes="(min-width: 64rem) 50vw, 92vw" alt="${k.alt}" loading="lazy" decoding="async" width="2000" height="1500"></span>
+          <figcaption><span>${two(i)}</span>${k.h}</figcaption>
+        </figure>
+        <div class="vp-place-text">
+          <p class="vp-chapter-num">${two(i)} / ${two(s.focus.length - 1)}</p>
+          <h3 class="vp-h3 mt-3">${k.h}</h3>
+          <p class="vp-body mt-4">${k.p}</p>
+          <ul class="vp-look mt-6">${list(k.look, l => `<li>${l}</li>`)}</ul>
+        </div>
       </article>`)}
     </div>
   </div>
