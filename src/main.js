@@ -6,8 +6,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 initControls(calm);
 window.siteReady = true;
-// The NovAxis page's motion is fetched while its splash plays, so it is ready the moment the splash lifts
+// The NovAxis and Vantage pages' motion is fetched while its splash plays, so it is ready the moment the splash lifts
 if (!calm && document.querySelector('.nx')) import('./novaxis.js').catch(() => {});
+if (!calm && document.querySelector('.vp-x')) import('./vantage.js').catch(() => {});
 
 // The films are only fetched once the splash has gone, so they never compete with it for a phone's connection.
 // With reduced motion the section films keep their stills.

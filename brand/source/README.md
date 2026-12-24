@@ -9,6 +9,7 @@ Code for the four splash films. Each film is drawn frame by frame in Google Chro
 | `film/novaxis.js` | NovAxis: two axes of light turn into the gold X |
 | `film/vxcapital.js` | VXCapital: a folded crystal opens into the mark |
 | `film/neon.js` | Neon: a sunrise becomes the circle of the logo |
+| `film/vantage.js` | Vantage Properties: "topping out": the V is drawn as a blueprint, built floor by floor in brass, and completed by its spire |
 | `film/engine.js`, `film/kit.js` | Camera, light, materials and the parts the films share |
 | `film/points.json` | How the moments of one frame are spread over the lens, so blur stays smooth. `node film/points.mjs` makes it again |
 | `film/logos.json`, `film/type.json` | Outlines of the logos and of the small line of text under them |

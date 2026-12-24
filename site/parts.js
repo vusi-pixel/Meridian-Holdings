@@ -37,9 +37,9 @@ const bigWordmark = `<svg class="block w-full" viewBox="279 118 506 100" aria-hi
 const shapes = parts => list(parts, ([fill, d]) => `<path fill="${fill}" d="${d}"/>`);
 export const logoLibrary = `<svg class="absolute size-0" aria-hidden="true"><defs>${list(Object.entries(COMPANY_LOGOS), ([slug, l]) => `<g id="${slug}-mark">${shapes(l.mark)}</g><g id="${slug}-word">${shapes(l.word)}</g>`)}</defs></svg>`;
 
-// All three full logos share one frame, so they line up at the same size
+// The full logos share one frame, so they line up at the same size; a wider logo (Vantage) brings its own
 export const companyLogo = (c, cls = 'h-14') =>
-  `<svg class="company-logo ${cls}" viewBox="1046 706 1748 620" role="img" aria-label="${c.name}"><use href="#${c.slug}-mark"/><use href="#${c.slug}-word"/></svg>`;
+  `<svg class="company-logo ${cls}" viewBox="${COMPANY_LOGOS[c.slug].box ?? '1046 706 1748 620'}" role="img" aria-label="${c.name}"><use href="#${c.slug}-mark"/><use href="#${c.slug}-word"/></svg>`;
 export const companyMark = (c, cls = 'h-6') =>
   `<svg class="company-logo ${cls}" viewBox="${COMPANY_LOGOS[c.slug].markBox}" aria-hidden="true"><use href="#${c.slug}-mark"/></svg>`;
 export const markAndName = (c, cls = 'h-5') =>
@@ -105,7 +105,7 @@ export const footer = path => {
       ${column('Resources', [['/faq', 'Questions'], ['/reviews', 'Client stories'], ['/privacy', 'Privacy'], ['/terms', 'Terms']], path)}
       <div class="sm:col-span-3 lg:col-span-1 lg:border-l lg:border-white/15 lg:pl-12">
         <h2 class="mb-3 text-xl">Hear from the group</h2>
-        <p class="mb-6 max-w-md text-white/75">New articles and news from the three companies, sent now and then.</p>
+        <p class="mb-6 max-w-md text-white/75">New articles and news from the group, sent now and then.</p>
         <form data-form="/api/newsletter" class="max-w-md">
           <div class="flex border border-white/40 focus-within:border-sky">
             <label class="sr-only" for="news-email">Email address</label>

@@ -7,14 +7,14 @@ import ffmpeg from 'ffmpeg-static';
 import sharp from 'sharp';
 
 const here = path.dirname(path.dirname(fileURLToPath(import.meta.url))), project = path.join(here, '../..');
-const SECONDS = { meridian: 6.2, novaxis: 6, vxcapital: 6, neon: 6.2 };
+const SECONDS = { meridian: 6.2, novaxis: 6, vxcapital: 6, neon: 6.2, vantage: 6 };
 const VERSIONS = {
   web: { size: [1920, 1080], samples: 18, piece: 60, corners: 0, crf: 19, out: f => `public/media/splash/${f}.mp4` },
   phone: { size: [1080, 1920], samples: 18, piece: 60, corners: 0, crf: 19, out: f => `public/media/splash/${f}-phone.mp4` },
   '4k': { size: [3840, 2160], samples: 14, piece: 30, corners: 1, crf: 15, out: f => `brand/${f}-splash.mp4` },
 };
 const [film, only] = process.argv.slice(2);
-if (!SECONDS[film] || (only && !VERSIONS[only])) { console.log('node film/make.mjs <meridian|novaxis|vxcapital|neon> [web|phone|4k]'); process.exit(1); }
+if (!SECONDS[film] || (only && !VERSIONS[only])) { console.log('node film/make.mjs <meridian|novaxis|vxcapital|neon|vantage> [web|phone|4k]'); process.exit(1); }
 const run = (cmd, args, o = {}) => { const r = spawnSync(cmd, args, { encoding: 'utf8', cwd: here, maxBuffer: 1 << 29, ...o }); return { ok: r.status === 0, text: `${r.stdout}${r.stderr}`, raw: r.stdout }; };
 const must = r => { if (!r.ok) throw new Error(r.text.slice(-600)); return r; };
 

@@ -198,6 +198,88 @@ export const companies = [
       ],
     },
   },
+  {
+    slug: 'vantage',
+    name: 'Vantage Properties',
+    field: 'Real estate',
+    verb: 'Build',
+    line: 'Architectural estates and private residences, from the first site visit to the keys.',
+    tags: ['Development', 'Private residences', 'Estate management'],
+    summary: 'Vantage Properties acquires land, develops architectural estates and private residences, and looks after them once they are lived in. One team carries each project from the first site visit to the handover of the keys.',
+    cover: 'cranes',
+    image: 'livingroom',
+    card: 'skyframe',
+    points: ['A fixed brief and budget before design begins', 'Independent inspection at every stage', 'One point of contact from site to keys'],
+    cta: 'Tell us about the site, or the home you have in mind.',
+    expect: 'You will see the numbers behind every decision: land, construction, fees and contingency, set out before the first drawing is commissioned.',
+    sections: [
+      { h: 'What Vantage does', p: ['A building is judged twice: on the day the keys are handed over, and twenty years later. Vantage Properties designs, builds and manages for the second judgement.', 'We acquire land and buildings where the setting, the access and the planning position can support an exceptional home, then commission architecture that suits the place rather than the season.'] },
+      { h: 'Where we work', p: ['Our projects fall into four kinds.'], list: ['Architectural estates', 'Private residences', 'Small residential developments', 'Restoration of buildings of character'] },
+      { h: 'How a project runs', p: ['Every scheme starts with a written brief, a cost plan and a programme. The same team then stays with it through design, construction and handover, and afterwards if the owner wishes.'] },
+    ],
+    // Vantage has its own immersive page (site/vantage.js, with its motion in src/vantage.js).
+    // Films and stills: Mixkit, Free License. The splash film is drawn in brand/source/film/vantage.js
+    story: {
+      film: 'vantage/dusk',
+      wideFilm: 'vantage/topping',
+      bandFilm: 'vantage/residence',
+      title: 'Architecture that holds its value',
+      introLabel: 'About Vantage',
+      heroLink: 'How a project runs',
+      statement: 'A building is judged twice: on the day the keys are handed over, and twenty years later. Vantage Properties designs, builds and manages for the second judgement.',
+      intro: [
+        'We acquire land and buildings where the setting, the access and the planning position can support an exceptional home, then commission architecture that suits the place rather than the season. Every scheme begins with a written brief, a cost plan and a programme, agreed before design starts.',
+        'The same team stays with a project from the first site visit to the handover, and afterwards if the owner wishes. That continuity is the point: decisions made at the drawing board are still understood on site, and still on file when the building needs care.',
+      ],
+      facts: [
+        ['Focus', 'Architectural estates, private residences and selected residential schemes'],
+        ['Approach', 'Acquisition, design, construction and management under one team'],
+        ['Standard', 'Independent inspection at every stage, and a full building record with the keys'],
+      ],
+      focusHead: ['Portfolio', 'Four kinds of place'],
+      focusIntro: 'Each is held to the same test: the building must suit its site, the people who live in it, and the people who will live in it next.',
+      focus: [
+        { drawing: 'estate', h: 'Architectural estates', p: 'Homes on substantial grounds, where the house, the landscape and the approach are designed as one composition. Privacy, outlook and the way the light moves through the day are fixed at the start, because they cannot be added later.', look: ['Sites with lasting privacy and outlook', 'Landscape designed with the building, not after it', 'Services and access planned for decades of use'] },
+        { drawing: 'residence', h: 'Private residences', p: 'Individual homes in established neighbourhoods, built to a brief written room by room with the people who will live in them. The brief, the budget and the programme are signed off together, so none of them is quietly traded away for another.', look: ['A brief agreed room by room', 'Materials chosen for how they age', 'Energy performance set as a target from the outset'] },
+        { drawing: 'development', h: 'Residential developments', p: 'Small collections of homes and apartments, where the shared spaces, the service charges and the management are planned before a single unit is offered for sale. Buyers should know what living there will cost in year ten as well as on day one.', look: ['Light and proportion that hold across every unit', 'Clear service charges and management from day one', 'Phasing that protects early buyers'] },
+        { drawing: 'restoration', h: 'Restoration and repositioning', p: 'Buildings of character brought back into use. We record what is there before we change it, secure the consents that protected fabric requires, and fit modern services without harming what made the building worth saving.', look: ['A full condition survey before any design', 'A consent strategy for listed or protected fabric', 'Modern services fitted with care for the original'] },
+      ],
+      // The immersive page (site/vantage.js): the statement lights up along a line from handover to twenty years on
+      prologue: { label: 'The second judgement', marks: ['The day the keys are handed over', 'Twenty years later'] },
+      topping: {
+        label: 'Topping out',
+        title: 'The highest point, set in place',
+        p: 'Topping out is the moment a structure reaches its full height. It is where our mark comes from: a frame, completed by its spire. Everything we build is measured against that moment, and against the decades that follow it.',
+      },
+      ledger: {
+        label: 'Before the first drawing',
+        title: 'One cost plan, agreed first',
+        parts: [['Land', 30], ['Construction', 52], ['Fees', 10], ['Contingency', 8]],
+        note: 'Proportions shown for illustration. Every project has its own cost plan.',
+      },
+      stepsHead: ['How a project runs', 'From the first site visit to the keys'],
+      steps: [
+        { h: 'Site and acquisition', p: 'We test title, access, ground conditions and planning history, and walk the site at different hours before an offer is made. If the numbers only work on optimistic assumptions, we walk away.', film: 'vantage/step-site', drawing: 'site', notes: ['Title', 'Access', 'Ground', 'Planning history', 'Light through the day'] },
+        { h: 'Design and approvals', p: 'Architects, engineers and landscape designers are briefed together. The scheme, the cost plan and the planning strategy develop side by side, so the design that is approved is one that can be built for the budget.', film: 'vantage/step-design', drawing: 'design', notes: ['Brief', 'Cost plan', 'Planning strategy'] },
+        { h: 'Construction', p: 'Contractors are appointed on their record as well as their price. An independent inspector reviews the work at each stage, and owners receive a written report on progress, cost and programme every week.', film: 'vantage/step-build', drawing: 'build', notes: ['Foundations', 'Frame', 'Envelope', 'Topping out'] },
+        { h: 'Finishing and commissioning', p: 'Joinery, stone and services are completed and tested room by room. We carry out our own snagging inspection before the owner is asked to carry out theirs.', film: 'vantage/step-finish', drawing: 'finish', notes: ['Joinery', 'Stone', 'Services', 'Snagging'] },
+        { h: 'Handover and care', p: 'The keys come with the drawings, warranties, manuals and a maintenance plan. Where owners wish, our management team looks after the property from the first day.', film: 'vantage/step-handover', drawing: 'handover', notes: ['Drawings', 'Warranties', 'Manuals', 'Maintenance', 'The keys'] },
+      ],
+      expectLabel: 'What to expect',
+      expectTitle: 'Clarity at every stage',
+      expectImage: 'vantage/pool',
+      expect: [
+        { h: 'A fixed brief and budget before design begins', p: 'Land, construction, fees and contingency set out in one cost plan, agreed before the first drawing is commissioned.' },
+        { h: 'Independent inspection at every stage', p: 'The work is checked by an inspector who reports to the owner, not to the contractor.' },
+        { h: 'One point of contact from site to keys', p: 'A named project director who knows every decision on the project and the reason it was made.' },
+      ],
+      reading: [
+        ['work', 'building-a-private-residence'],
+        ['insight', 'before-you-buy-a-plot'],
+        ['insight', 'what-a-holding-company-does'],
+      ],
+    },
+  },
 ];
 
 // The logos in the "Our Partners" strip on the home page, in this order. The files are in public/media/partners; sizes are in pixels on a large screen.
@@ -250,8 +332,8 @@ export const work = [
   },
   {
     slug: 'funding-a-space-venture', title: 'Funding a space venture', company: 'group', tags: ['Venture', 'Space'], cover: 'aurora', image: 'launch',
-    summary: 'Where the three companies meet: a business plan, the capital to carry it and the engineering to back it up.',
-    facts: { 'Led by': 'All three companies', 'Suited to': 'Space founders', 'Starts with': 'A joint review' },
+    summary: 'Where three of the companies meet: a business plan, the capital to carry it and the engineering to back it up.',
+    facts: { 'Led by': 'Three companies together', 'Suited to': 'Space founders', 'Starts with': 'A joint review' },
     intro: 'Space companies need patient money and honest engineering, usually before they have revenue to show for either.',
     sections: [
       { h: 'The problem', p: ['A founder has a credible idea and a prototype. Investors find the engineering hard to judge, and engineers find the business case thin.'] },
@@ -259,9 +341,33 @@ export const work = [
       { h: 'What you are left with', p: ['A plan where the engineering milestones and the funding milestones are the same milestones.'] },
     ],
   },
+  {
+    slug: 'building-a-private-residence', title: 'Building a private residence', company: 'vantage', tags: ['Development', 'Private residences'], cover: 'vantage/topping', image: 'livingroom',
+    summary: 'From a plot of land to a finished home, with one team answerable for the design, the build and the record of both.',
+    facts: { 'Led by': 'Vantage Properties', 'Suited to': 'Private clients', 'Starts with': 'A site appraisal' },
+    intro: 'Most building projects go wrong long before construction starts, in a brief that was never written down or a budget that was never tested.',
+    sections: [
+      { h: 'The problem', p: ['A family has found a site and an architect whose work they admire. The drawings are beautiful, but nobody has priced them, the planning position is assumed rather than known, and the contractor will be chosen later.'] },
+      { h: 'How we approach it', p: ['We put the brief, the cost plan, the planning strategy and the programme on the table together, and change the design until all four agree. Only then does construction get tendered.'], list: ['Appraise the site: title, ground, access and planning history', 'Write the brief room by room with the owners', 'Develop design and cost plan side by side', 'Appoint the contractor on record as well as price', 'Inspect independently at every stage'] },
+      { h: 'What you are left with', p: ['A home built to the brief you signed, a final account you were never surprised by, and a full record of how it was built: drawings, warranties, manuals and a plan for its care.'] },
+    ],
+  },
 ];
 
 export const insights = [
+  {
+    slug: 'before-you-buy-a-plot', title: 'Seven things to check before you buy a building plot', tag: 'Real estate', date: '2026-12-20', cover: 'cranes', image: 'vantage/pool',
+    summary: 'A good view is the easiest thing to see on a site visit and the least likely to cause trouble later. These are the things that do.',
+    body: [
+      { p: 'Land is bought once and lived with for generations. Most of what makes a plot difficult cannot be seen from the gate, so we check it on paper and in the ground before an offer is made.' },
+      { list: ['Title: who owns it, and what rights others hold over it', 'Access: whether the road, the drive and the services reach the plot in law as well as in practice', 'Ground: what lies beneath, and what it will cost to build on', 'Planning: what has been refused nearby, and why', 'Services: water, power and drainage, and the cost of connecting them', 'Neighbours: what could be built next door, and what is already proposed', 'Light and outlook: how the site behaves in winter as well as summer'], ordered: true },
+      { h: 'Why the ground matters most', p: 'Foundations are where budgets quietly break. A ground investigation costs little next to the price of discovering clay, rock or old workings after the design is fixed.' },
+      { image: true },
+      { h: 'Walk it at different hours', p: 'Visit in the morning and the evening, on a weekday and at the weekend. Traffic, noise and light change more than most buyers expect.' },
+      { quote: 'Price the problems before you price the view.' },
+      { p: 'This article is general information. Take professional advice on any particular site.' },
+    ],
+  },
   {
     slug: 'what-a-holding-company-does', title: 'What a holding company actually does', tag: 'Group', date: '2026-12-15', cover: 'roof', image: 'arch',
     summary: 'It owns companies, but ownership is the least interesting part. A short explanation of why we are built this way.',
@@ -330,8 +436,8 @@ export const values = [
 ];
 
 export const faqs = [
-  ['What is Meridian Holdings?', 'Meridian Holdings is the parent company of three businesses: NovAxis Holdings in consulting, VXCapital in investment and blockchain, and Neon in space.'],
-  ['Are the three companies run separately?', 'Yes. Each has its own field and its own way of working. Meridian provides ownership, direction and shared services.'],
+  ['What is Meridian Holdings?', 'Meridian Holdings is the parent company of four businesses: NovAxis Holdings in consulting, VXCapital in investment and blockchain, Neon in space, and Vantage Properties in real estate.'],
+  ['Are the companies run separately?', 'Yes. Each has its own field and its own way of working. Meridian provides ownership, direction and shared services.'],
   ['Which company should I contact?', 'If you know, choose it on the contact form. If you are unsure, choose Meridian Holdings and we will pass your message to the right team.'],
   ['Can I work with more than one company at once?', 'Yes. Some problems cross boundaries, such as a space venture that needs both a business plan and funding. In those cases the companies work as one team.'],
   ['Does this site offer investments?', 'No. Nothing here is an offer or investment advice. Anything VXCapital does is subject to separate documents and to the rules that apply where you live.'],

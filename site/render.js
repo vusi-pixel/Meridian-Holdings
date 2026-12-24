@@ -10,6 +10,7 @@ const FILMS = {
   novaxis: { backdrop: '#070b11', open: 5.2, upright: .9 },
   vxcapital: { backdrop: '#fcfcfe', open: 5.2, upright: .9 },
   neon: { backdrop: '#04050c', open: 5.2, upright: .9 },
+  vantage: { backdrop: '#030507', open: 5.2, upright: .9 },
 };
 const film = ({ slug, name }) => `<div id="splash" class="fixed inset-0 z-50" style="background:${FILMS[slug].backdrop}" role="img" aria-label="${name}">
   <video muted playsinline preload="none" tabindex="-1" data-film="/media/splash/${slug}" data-open="${FILMS[slug].open}"></video>
