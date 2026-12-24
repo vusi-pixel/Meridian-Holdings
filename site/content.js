@@ -311,6 +311,90 @@ export const companies = [
       ],
     },
   },
+  {
+    slug: 'terra',
+    name: 'Terra Systems',
+    field: 'AgriTech',
+    verb: 'Grow',
+    line: 'Technology that helps farms grow more from every field, with less water and fewer inputs.',
+    tags: ['Precision farming', 'Smart irrigation', 'Crop and soil data'],
+    summary: 'Terra Systems is the agricultural technology company of the group. It maps every field, puts sensors, irrigation control and farm data to work through the season, and helps growers produce more with less water, fertiliser and land.',
+    cover: 'terra/cover',
+    image: 'terra/image',
+    card: 'terra/card',
+    points: ['A field map before any recommendation', 'Technology fitted to the farm, not the farm to the technology', 'Results measured at every harvest'],
+    cta: 'Tell us about the farm, and what it grows.',
+    expect: 'You will see the map first: how each part of each field performs today, measured and written down, before we recommend changing any of it.',
+    sections: [
+      { h: 'What Terra does', p: ['No field is the same from one end to the other. Terra Systems maps the differences in soil, water and growth, then puts sensors, irrigation control and farm data to work so that every part of every field gets what it needs, and nothing it does not.'] },
+      { h: 'Where we work', p: ['Our work falls into four systems.'], list: ['Field sensing: soil probes, weather stations and crop imagery', 'Smart irrigation: water led by the soil, not the clock', 'Protected growing: greenhouse and store climate control', 'Farm data: one record of every field, season and harvest'] },
+      { h: 'How a season runs', p: ['Every season begins with a map of the fields and ends with a measured harvest, so that each year starts from what the last one taught.'] },
+    ],
+    // Terra has its own page (site/terra.js, with its motion in src/terra.js). Films and stills: Mixkit, Free License, checked clip by clip.
+    // The card (the file picture on the home page) is a photograph of a vertical farm under grow lights, from Wikimedia Commons, CC0:
+    // commons.wikimedia.org/wiki/File:Stacked_Farm_Gold_Coast_Farm_and_Innovation_Centre_2026.jpg
+    // The splash film is drawn in brand/source/film/terra.js.
+    // Terra is an AgriTech company (the owner's word). NOT YET CONFIRMED: the practices below (grid soil sampling, zone maps,
+    // sensors placed by zone, irrigation led by soil moisture, the four harvest figures) were written by Claude.
+    story: {
+      film: 'terra/hero',
+      bandFilm: 'terra/band',
+      label: 'Terra Systems · AgriTech',
+      title: 'More from every field, with less',
+      heroText: 'Terra Systems brings field sensing, smart irrigation and farm data to working farms, so that growers can see every field in detail and grow more with less water, fertiliser and land.',
+      heroLink: 'How a season runs',
+      introLabel: 'About Terra',
+      statement: 'A field is not one place. Soil, water and growth change from one end of it to the other, yet most farms still treat every hectare the same. We measure the differences, then help each part of the field get exactly what it needs.',
+      intro: [
+        'A farm runs on soil, water, seed, fertiliser and weather, and on the judgement of the people who work it. Much of that judgement is still made by eye and by habit: the same water on every row, the same fertiliser on every hectare, whatever the soil beneath it. Terra Systems gives growers a measured picture of each field, so that decisions rest on what is happening in the ground rather than on an average.',
+        'We then fit the technology that acts on it: probes in the soil, irrigation that follows moisture, drones that see stress before the eye can, and greenhouse and store controls that hold the right conditions day and night. We stay through the season and run it with the farm, because a sensor that nobody reads saves nothing.',
+      ],
+      facts: [
+        ['Focus', 'Arable farms, orchards, greenhouses and agricultural estates'],
+        ['Approach', 'Map, plan, plant, grow and harvest, with one team through the season'],
+        ['Standard', 'A field map before any recommendation, and every harvest measured against it'],
+      ],
+      cycle: {
+        label: 'How a season runs',
+        title: 'A season, measured from soil to harvest',
+        intro: 'Every season moves through five stages, and what the harvest teaches shapes the next.',
+        close: 'Then the next season begins from what this one taught.',
+        steps: [
+          { h: 'Map', film: 'terra/map', p: 'Before the season starts we survey every field: soil sampled on a grid, the crop flown by drone, and the yield records of past harvests laid over one another. The result is a map of the zones that behave differently, agreed with the farm before anything is planned.', notes: ['Soil sampling', 'Drone survey', 'Yield history', 'Field zones'] },
+          { h: 'Plan', film: 'terra/plan', p: 'Agronomists, engineers and the people who farm the land plan the season together, zone by zone: what to plant, at what rate, and how much water and fertiliser each part of the field should receive. Every choice is costed before it is made.', notes: ['Seed rates by zone', 'Nutrient plan', 'Water budget', 'Costed in advance'] },
+          { h: 'Plant', film: 'terra/plant', p: 'Seed and fertiliser go down at the rates in the plan, adjusted across the field as the soil changes, and probes are set in the ground at the points that stand for each zone. Planting keeps to the farm’s own calendar and machinery.', notes: ['Variable-rate seeding', 'Probes placed by zone', 'Existing machinery'] },
+          { h: 'Grow', film: 'terra/grow', p: 'Through the season the field reports in: soil moisture, temperature and the state of the crop seen from above. Irrigation follows the readings, and disease, pests or a blocked line are found while there is still time to act.', notes: ['Soil moisture', 'Crop health from the air', 'Irrigation on demand', 'Early warnings'] },
+          { h: 'Harvest', film: 'terra/harvest', p: 'At harvest, yield is measured across the field and set against the map, the plan, and the water and inputs used. The results are reported in plain units: tonnes per hectare, cubic metres per tonne and kilograms of input per hectare.', notes: ['t/ha', 'm³/t', 'kg/ha', 'Soil organic matter'] },
+        ],
+      },
+      systemsHead: ['Four systems', 'Soil, water, climate, and the data that joins them'],
+      systems: [
+        { h: 'Field sensing', film: 'terra/sensing', p: 'Soil probes, weather stations, and drone and satellite imagery that show what each part of a field is doing: how wet the soil is, how warm, and where the crop is thriving or under stress.', look: ['Soil moisture and temperature probes', 'Weather stations on the farm', 'Drone and satellite crop imagery'] },
+        { h: 'Smart irrigation', film: 'terra/irrigation', p: 'Drip, sprinkler and pivot systems run by soil moisture and the forecast, not the clock. Water goes where the roots are, when they need it, and every cubic metre is metered.', look: ['Irrigation led by soil moisture', 'Drip and pivot control by zone', 'Water metered field by field'] },
+        { h: 'Protected growing', film: 'terra/greenhouse', p: 'Climate control for greenhouses and stores: heat, light, humidity, air and feed held to what the crop needs, so that it grows evenly through the season and keeps after harvest.', look: ['Greenhouse climate and fertigation control', 'Grow-light and shading schedules', 'Cold-store and grain-store monitoring'] },
+        { h: 'Farm data', film: 'terra/data', p: 'One record of every field, every season and every harvest, kept in software the farm owns. Maps, sensor readings, inputs and yields sit in one place, so that each decision can be checked against what happened last time.', look: ['Field maps and records in one place', 'Sensor alerts sent to the phone', 'Yield and input reports by field'] },
+      ],
+      report: {
+        label: 'What we report',
+        title: 'Four numbers, measured at every harvest',
+        items: [['Yield', 't/ha', 'Tonnes harvested per hectare, by field and by zone'], ['Water', 'm³/t', 'Cubic metres of water used for each tonne grown'], ['Inputs', 'kg/ha', 'Fertiliser and crop protection applied per hectare'], ['Soil', '%', 'Organic matter in the soil, sampled the same way each year']],
+        note: 'Each figure is set against the farm’s first season with us, measured the same way every year, so that the difference can be checked.',
+      },
+      expectLabel: 'What to expect',
+      expectTitle: 'Plain numbers, field by field',
+      expectImage: 'terra/expect',
+      expect: [
+        { h: 'A field map before any recommendation', p: 'You see how each part of each field performs today, mapped and dated, before we suggest changing anything.' },
+        { h: 'Technology that fits the farm', p: 'We work with the crops, machinery and people already there, and recommend new equipment only where it pays for itself.' },
+        { h: 'Results measured at every harvest', p: 'Each harvest is measured the same way and set against the first map, in units anyone can check.' },
+      ],
+      reading: [
+        ['work', 'watering-by-the-soil-not-the-clock'],
+        ['insight', 'a-field-is-not-one-place'],
+        ['insight', 'what-a-holding-company-does'],
+      ],
+    },
+  },
 ];
 
 // The logos in the "Our Partners" strip on the home page, in this order. The files are in public/media/partners; sizes are in pixels on a large screen.
@@ -383,9 +467,33 @@ export const work = [
       { h: 'What you are left with', p: ['A home built to the brief you signed, a final account you were never surprised by, and a full record of how it was built: drawings, warranties, manuals and a plan for its care.'] },
     ],
   },
+  {
+    slug: 'watering-by-the-soil-not-the-clock', title: 'Watering by the soil, not the clock', company: 'terra', tags: ['Irrigation', 'Field sensing'], cover: 'terra/work-cover', image: 'terra/work-image',
+    summary: 'An irrigated farm that wanted to use less water without putting its crop at risk, starting from where the water actually went.',
+    facts: { 'Led by': 'Terra Systems', 'Suited to': 'Irrigated farms and orchards', 'Starts with': 'A field map' },
+    intro: 'Most irrigated farms water on a timetable, the same amount on every row, because that is how the system was installed. The crop does not grow on a timetable, and the soil does not dry out on one.',
+    sections: [
+      { h: 'The problem', p: ['A farm growing vegetables and fruit under irrigation faces rising water costs and tighter limits on what it may draw. Every block is watered on the same schedule, so some are always waterlogged while others are always dry, and nobody knows how much water each tonne of produce takes.'] },
+      { h: 'How we approach it', p: ['We map the farm first, then put the water under the control of the soil. The irrigation system stays; what changes is what tells it when to run.'], list: ['Map soil type and drainage across every block', 'Set moisture probes at the points that stand for each zone', 'Meter water block by block', 'Run the valves from soil moisture and the forecast', 'Report water per tonne at every harvest'] },
+      { h: 'What you are left with', p: ['Water applied where and when the crop needs it, a meter reading for every block, and a figure for water per tonne that the farm can follow from season to season and show to its buyers and regulators.'] },
+    ],
+  },
 ];
 
 export const insights = [
+  {
+    slug: 'a-field-is-not-one-place', title: 'A field is not one place: the case for farming by zone', tag: 'AgriTech', date: '2026-12-24', cover: 'terra/insight-cover', image: 'terra/insight-image',
+    summary: 'Soil, water and yield change from one end of a field to the other. Why the first step in precision farming is a map, not a machine.',
+    body: [
+      { p: 'Most fields are managed as a single unit: one seed rate, one fertiliser rate, one irrigation schedule. But walk across almost any field and the soil changes underfoot, from heavy clay in a hollow to light sand on a rise. Each part holds water differently, feeds the crop differently and yields differently, year after year.' },
+      { list: ['Sample the soil on a grid, not once for the whole field', 'Lay several years of yield records over one another to see which areas are consistently strong or weak', 'Fly the crop with a drone during the season to see stress before it shows from the ground', 'Draw zones where the data agrees, and check them on foot with the people who farm the land', 'Agree the map before any machine or rate is chosen'], ordered: true },
+      { h: 'Why the map comes before the machine', p: 'Variable-rate equipment and sensors are only as useful as the zones they serve. A machine bought before the field is mapped is set up by guesswork, and its results cannot be shown, because there is nothing to compare them with.' },
+      { image: true },
+      { h: 'Measure every harvest the same way', p: 'Each season, measure yield, water and inputs by zone, using the same method, and set them against the first map. A number measured the same way every year is one that the farm, its buyers and its lenders can rely on.' },
+      { quote: 'Treat a field as one place, and you will overfeed part of it and starve the rest.' },
+      { p: 'This article is general information. Take professional advice on any particular farm.' },
+    ],
+  },
   {
     slug: 'before-you-buy-a-plot', title: 'Seven things to check before you buy a building plot', tag: 'Real estate', date: '2026-12-20', cover: 'cranes', image: 'vantage/pool',
     summary: 'A good view is the easiest thing to see on a site visit and the least likely to cause trouble later. These are the things that do.',

@@ -34,7 +34,10 @@ const bigWordmark = `<svg class="block w-full" viewBox="279 118 506 100" aria-hi
 
 // ---------- company logos ----------
 // The outlines are written once per page; every logo on the page refers back to them
-const shapes = parts => list(parts, ([fill, d]) => `<path fill="${fill}" d="${d}"/>`);
+// [colour, outline] is filled; [colour, line, width, "round"?] is drawn as a line of that width (Terra)
+const shapes = parts => list(parts, ([paint, d, width, round]) => width
+  ? `<path fill="none" stroke="${paint}" stroke-width="${width}"${round ? ' stroke-linecap="round" stroke-linejoin="round"' : ''} d="${d}"/>`
+  : `<path fill="${paint}" d="${d}"/>`);
 export const logoLibrary = `<svg class="absolute size-0" aria-hidden="true"><defs>${list(Object.entries(COMPANY_LOGOS), ([slug, l]) => `<g id="${slug}-mark">${shapes(l.mark)}</g><g id="${slug}-word">${shapes(l.word)}</g>`)}</defs></svg>`;
 
 // The full logos share one frame, so they line up at the same size; a wider logo (Vantage) brings its own

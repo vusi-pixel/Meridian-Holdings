@@ -10,6 +10,7 @@ Code for the four splash films. Each film is drawn frame by frame in Google Chro
 | `film/vxcapital.js` | VXCapital: a folded crystal opens into the mark |
 | `film/neon.js` | Neon: a sunrise becomes the circle of the logo |
 | `film/vantage.js` | Vantage Properties: "topping out": the V is drawn as a blueprint, built floor by floor in brass, and completed by its spire |
+| `film/terra.js` | Terra Systems: "contour": a white relief of land under a low sun; its contour lines flow into circles, the ring swells out of one of them, the leaf grows through its gaps and the name slides out from behind the ring |
 | `film/engine.js`, `film/kit.js` | Camera, light, materials and the parts the films share |
 | `film/points.json` | How the moments of one frame are spread over the lens, so blur stays smooth. `node film/points.mjs` makes it again |
 | `film/logos.json`, `film/type.json` | Outlines of the logos and of the small line of text under them |

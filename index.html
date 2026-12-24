@@ -20,7 +20,7 @@
       // A company's film plays the first time its page is opened in a visit, and again on refresh.
       const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
       const internal = document.referrer.startsWith(location.origin + '/');
-      const company = /^\/companies\/(novaxis|vxcapital|neon|vantage)\/?$/.exec(location.pathname)?.[1];
+      const company = /^\/companies\/(novaxis|vxcapital|neon|vantage|terra)\/?$/.exec(location.pathname)?.[1];
       let seen = false;
       try {
         seen = company && sessionStorage.getItem(`film:${company}`);

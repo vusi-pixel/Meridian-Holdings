@@ -217,6 +217,7 @@ export async function initMotion({ heroDelay = 0 } = {}) {
   // The company pages have their own scenes, loaded only there
   if (document.querySelector('.nx')) (await import('./novaxis.js')).setUpNovaxis(heroDelay);
   else if (document.querySelector('.vp-x')) (await import('./vantage.js')).setUpVantage();
+  else if (document.querySelector('.tr-x')) (await import('./terra.js')).setUpTerra();
   else if (document.querySelector('.co')) (await import('./company.js')).setUpCompany();
 
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });

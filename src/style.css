@@ -23,11 +23,13 @@
   --logo-soft: #4b5a6c; --neon-cyan: #22c5d8;
   --vx-left: #4a4bde; --vx-mid: #3936a6; --vx-dark: #262a73; --vx-right: #393bac; --vx-x: #3d3cc3;
   --vp-face-l: #ab8547; --vp-face-d: #72592f; --vp-cap-l: #9f7c42; --vp-cap-d: #997840; --vp-sub: #9e7b42; --vp-rule: rgb(156 123 66 / .3);
+  --tr-green: #1e6b4c; --tr-ink: #101c17;
 }
 .dark {
   --logo-soft: #c3cede; --neon-cyan: #72fbfd;
   --vx-left: #7a7cff; --vx-mid: #5a58dc; --vx-dark: #4347b4; --vx-right: #5f61e6; --vx-x: #6664f2;
   --vp-face-l: #d9b97b; --vp-face-d: #917b52; --vp-cap-l: #c8ab72; --vp-cap-d: #c0a46c; --vp-sub: #c9ab72; --vp-rule: rgb(199 169 113 / .3);
+  --tr-green: #3c9e74; --tr-ink: #e4eae7;   /* Terra on dark: the colours of its supplied dark-background artwork */
 }
 
 /* Height of the partner strip. The hero leaves exactly this much room, so the strip closes the first screen */
@@ -131,6 +133,7 @@
   .file-vxcapital { --file: #dedffb; --accent: #3d3cc3; }
   .file-neon { --file: #05212c; --accent: #72fbfd; }
   .file-vantage { --file: #0f0e0c; --accent: #c9ab72; }
+  .file-terra { --file: #e2ebe5; --accent: #1e6b4c; }
   /* Two sheets of paper show above the edge, and rise when the file is selected */
   .file::before, .file::after { content: ""; position: absolute; z-index: -1; height: 1.5rem; background: #fff; transition: translate .6s cubic-bezier(.3, .85, .2, 1); }
   .file::before { inset: calc(-1 * var(--sheet)) .75rem auto; }
@@ -148,7 +151,7 @@
      Narrow screens show only the marks in the tabs; the second word of a long name waits for a wide screen */
   .file-suffix { display: none; }
   @media (width < 48rem) { .file-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-  @media (width >= 64rem) { .files:not(.files-closed) .file-suffix { display: inline; } }
+  @media (width >= 80rem) { .files:not(.files-closed) .file-suffix { display: inline; } }   /* five tabs: the full names fit from 1280px */
 
   .file-page { @apply relative h-full overflow-hidden px-5 md:px-10; background: var(--file); }
   .file-field { @apply flex h-(--peek) items-center opacity-0; transition: opacity .4s; }
@@ -613,6 +616,144 @@
   .vp-card:hover .vp-card-title { color: var(--vp-bronze); }
   .vp-band-film { top: -8%; height: 116%; }
   .vp-band-shade { background: linear-gradient(to top, rgb(14 13 11 / .9), rgb(14 13 11 / .35) 55%, rgb(14 13 11 / .5)); }
+
+  /* ---------- Terra Systems: a survey sheet (site/terra.js, src/terra.js) ----------
+     Chalk paper, deep green and ink, Inter set light, and fine contour lines like the ones the splash film draws over the land.
+     Without .tr-live (no motion) every scene reads in order, complete. */
+  .tr-x { --tr-chalk: #eef1ec; --tr-paper: #f6f8f4; --tr-ink: #101c17; --tr-green: #1e6b4c; --tr-moss: #4fb487; --tr-forest: #0b1511; --tr-mist: #e4eae7;
+    --tr-muted: #4a5850; --tr-line: rgb(16 28 23 / .13); background: var(--tr-chalk); color: var(--tr-ink); }
+  .tr-x .dark { --tr-muted: rgb(228 234 231 / .76); --tr-line: rgb(228 234 231 / .17); }
+  .tr-x .btn { background: var(--tr-green); color: #fff; }
+  .tr-x .btn-tile { background: var(--tr-ink); color: #fff; }
+  .tr-x .dark .btn { background: var(--tr-mist); color: var(--tr-ink); }
+  .tr-x .dark .btn-tile { background: var(--tr-green); color: #fff; }
+  .tr-display { font-size: clamp(2.8rem, 6.6vw, 6.2rem); font-weight: 340; line-height: 1; letter-spacing: -0.042em; }
+  .tr-h2 { font-size: clamp(2rem, 3.7vw, 3.4rem); font-weight: 360; line-height: 1.06; letter-spacing: -0.034em; }
+  .tr-h3 { font-size: clamp(1.8rem, 2.7vw, 2.6rem); font-weight: 380; line-height: 1.08; letter-spacing: -0.028em; }
+  .tr-h4 { font-size: 1.3rem; font-weight: 460; line-height: 1.3; letter-spacing: -0.012em; }
+  .tr-body { font-size: 1.0625rem; line-height: 1.7; color: var(--tr-muted); }
+  .tr-small { font-size: .95rem; line-height: 1.6; }
+  .tr-label { display: flex; align-items: center; gap: .85rem; font-size: .7rem; font-weight: 560; line-height: 1.2; letter-spacing: .3em; text-transform: uppercase; color: var(--tr-green); }
+  .tr-label::before { content: ""; flex: none; width: .6rem; height: .6rem; border: 1.5px solid currentColor; border-radius: 50%; }
+  .tr-num { font-size: .78rem; font-weight: 520; letter-spacing: .18em; font-variant-numeric: tabular-nums; color: var(--tr-green); }
+  .tr-x .dark :is(.tr-label, .tr-num) { color: var(--tr-moss); }
+
+  /* Contour lines: every fourth one heavier, as on a survey sheet */
+  .tr-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .tr-ln { fill: none; stroke: var(--tr-green); stroke-width: 1.1; stroke-dasharray: 1 1; opacity: .2; }
+  .tr-ln-index { stroke-width: 1.6; opacity: .36; }
+
+  /* Scenes that hold the screen */
+  .tr-stage { position: relative; }
+  .tr-live :is(.tr-statement, .tr-cycle, .tr-systems) > .tr-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+
+  .tr-hero-shade { background: linear-gradient(to top, rgb(9 18 14 / .92), rgb(9 18 14 / .45) 42%, rgb(9 18 14 / .08) 72%, rgb(9 18 14 / .45)); }
+  .tr-cue { display: inline-flex; align-items: center; gap: 1rem; font-size: .75rem; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: #fff; }
+  .tr-cue i { display: block; width: 1px; height: 2.75rem; background: linear-gradient(var(--tr-moss), transparent); }
+
+  /* The statement */
+  .tr-statement { position: relative; overflow: hidden; padding-block: 8rem; }
+  .tr-live .tr-statement { height: 230svh; padding: 0; overflow: visible; }
+  .tr-live .tr-statement > .tr-stage { display: grid; align-items: center; }
+  .tr-statement-text { max-width: 24ch; font-size: clamp(1.9rem, 4.1vw, 3.9rem); font-weight: 340; line-height: 1.13; letter-spacing: -0.032em; }
+  .tr-facts { display: grid; align-content: start; gap: 1.75rem; }
+  .tr-facts > div { border-top: 1px solid var(--tr-line); padding-top: 1.1rem; }
+  .tr-facts dd { margin-top: .7rem; font-size: 1.15rem; line-height: 1.45; letter-spacing: -0.01em; }
+
+  /* The cycle: without motion each stage in turn with its still; live, one dial and the stage beside it */
+  .tr-cycle { position: relative; }
+  .tr-cycle-head { padding-block: 7rem 2rem; }
+  .tr-cycle .tr-field, .tr-dial { display: none; }
+  .tr-step { padding-block: 3rem; border-top: 1px solid var(--tr-line); }
+  .tr-step > :not(.tr-step-still) { max-width: 36rem; }
+  .tr-step-still { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 1.75rem; }
+  .tr-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tr-tags li { padding: .4rem .85rem; border: 1px solid var(--tr-line); border-radius: 999px; font-size: .8rem; line-height: 1.3; color: var(--tr-ink); }
+  .tr-cycle-close { max-width: 34ch; padding-block: 1rem 6rem; font-size: 1.2rem; line-height: 1.45; letter-spacing: -0.012em; }
+  .tr-live .tr-cycle::after { content: ""; display: block; height: calc(var(--n) * 90svh); }   /* the scroll the stage holds for */
+  .tr-live .tr-cycle .tr-field { display: block; }
+  .tr-live .tr-cycle-grid { position: absolute; inset: 0; left: 50%; translate: -50% 0; display: grid; grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 1.75rem; padding-top: 4.75rem; padding-bottom: 2rem; }
+  .tr-live .tr-dial { display: block; position: relative; width: min(66vw, 34svh); aspect-ratio: 1; }
+  .tr-lens { position: absolute; inset: 8.5%; overflow: hidden; border-radius: 50%; background: #d6ddd7; transform: translateZ(0); }
+  .tr-lens-film { position: absolute; inset: 0; }
+  .tr-dial-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .tr-dial-track { fill: none; stroke: rgb(16 28 23 / .16); stroke-width: .35; }
+  .tr-dial-arc { fill: none; stroke: var(--tr-green); stroke-width: .8; stroke-linecap: round; stroke-dasharray: 1 1; }
+  .tr-dial-node { fill: var(--tr-chalk); stroke: var(--tr-ink); stroke-width: .35; transition: fill .5s, stroke .5s; }
+  .tr-dial-node.is-done { fill: var(--tr-green); stroke: var(--tr-green); }
+  .tr-dial-names { display: none; }
+  .tr-live .tr-steps { display: grid; width: 100%; max-width: 34rem; }
+  .tr-live .tr-step { grid-area: 1 / 1; padding: 0; border: 0; }
+  .tr-live .tr-step-still { display: none; }
+  .tr-live .tr-cycle-close { grid-area: 2 / 1; padding: 1.25rem 0 0; margin-top: 1.25rem; border-top: 1px solid var(--tr-line); font-size: 1rem; }
+  @media (width < 64rem) {
+    .tr-live .tr-step .tr-h3 { font-size: 1.7rem; }
+    .tr-live .tr-step .tr-body { font-size: .92rem; line-height: 1.55; }
+    .tr-live .tr-tags { margin-top: 1rem; }
+    .tr-live .tr-tags li { padding: .3rem .7rem; font-size: .72rem; }
+  }
+  @media (width < 64rem) and (max-height: 44rem) { .tr-live .tr-tags { display: none; } .tr-live .tr-dial { width: min(56vw, 30svh); } }
+  @media (width >= 64rem) {
+    .tr-live .tr-cycle-grid { grid-template-columns: 1fr 1fr; grid-template-rows: none; justify-items: start; align-items: center; gap: 6rem; padding-top: 4rem; }
+    .tr-live .tr-dial { justify-self: center; width: min(40vw, 62svh); }
+    .tr-live .tr-steps { grid-template-rows: auto auto; }
+    .tr-dial-names { display: block; position: absolute; inset: 0; }
+    .tr-dial-names li { position: absolute; display: flex; gap: .55rem; white-space: nowrap; font-size: .68rem; font-weight: 520; letter-spacing: .2em; text-transform: uppercase; color: rgb(16 28 23 / .4); transition: color .5s; }
+    .tr-dial-names li span { color: var(--tr-green); }
+    .tr-dial-names li.is-active { color: var(--tr-ink); }
+    .tr-side-r { translate: 1.2rem -50%; }
+    .tr-side-l { translate: calc(-100% - 1.2rem) -50%; }
+    .tr-side-t { translate: -50% calc(-100% - 1rem); }
+    .tr-side-b { translate: -50% 1rem; }
+  }
+
+  /* Four systems: without motion each over its still; live, each opens through a round aperture */
+  .tr-systems { position: relative; background: var(--tr-forest); }
+  .tr-systems-intro { padding-block: 7rem 3rem; }
+  .tr-sys { position: relative; display: flex; align-items: flex-end; min-height: 85svh; overflow: hidden; }
+  .tr-sys-film { position: absolute; inset: 0; overflow: hidden; }
+  .tr-sys-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(11 21 17 / .94), rgb(11 21 17 / .5) 48%, rgb(11 21 17 / .2) 75%, rgb(11 21 17 / .4)); }
+  @media (width >= 64rem) { .tr-sys-shade { background: linear-gradient(90deg, rgb(11 21 17 / .88), rgb(11 21 17 / .55) 38%, transparent 68%), linear-gradient(to top, rgb(11 21 17 / .6), transparent 40%); } }
+  .tr-sys-copy { position: relative; padding-block: 6rem 4rem; }
+  .tr-look { max-width: 34rem; }
+  .tr-look li { position: relative; padding: .6rem 0 .6rem 1.6rem; border-top: 1px solid rgb(228 234 231 / .18); font-size: .95rem; line-height: 1.5; color: rgb(228 234 231 / .88); }
+  .tr-look li::before { content: ""; position: absolute; left: 0; top: 1.02rem; width: .5rem; height: .5rem; border: 1.5px solid var(--tr-moss); border-radius: 50%; }
+  .tr-aperture { display: none; }
+  .tr-live .tr-systems::after { content: ""; display: block; height: calc(var(--n) * 100svh - 30svh); }
+  .tr-live .tr-sys { position: absolute; inset: 0; min-height: 0; }
+  .tr-live .tr-sys-copy { position: absolute; inset: auto 0 0; left: 50%; translate: -50% 0; padding-block: 0 4.5rem; }
+  .tr-live .tr-aperture { display: block; position: absolute; left: 50%; top: 50%; z-index: 10; width: 20vmin; width: calc(hypot(100vw, 100svh) * .1273); aspect-ratio: 1; border: 1px solid rgb(228 234 231 / .75); border-radius: 50%; translate: -50% -50%; pointer-events: none; }
+  @media (width < 48rem) { .tr-live .tr-sys .tr-display { font-size: 2.6rem; } .tr-live .tr-sys .tr-body { font-size: .95rem; line-height: 1.6; } .tr-live .tr-sys-copy { padding-bottom: 3rem; } }
+
+  /* What we report */
+  .tr-report { position: relative; }
+  .tr-units { display: grid; gap: 3.5rem 2rem; }
+  @media (width >= 40rem) { .tr-units { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (width >= 64rem) { .tr-units { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tr-unit-dial { position: relative; display: grid; place-items: center; width: min(100%, 12.5rem); aspect-ratio: 1; }
+  .tr-unit-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .tr-unit-track { fill: none; stroke: var(--tr-line); stroke-width: .6; }
+  .tr-unit-arc { fill: none; stroke: var(--tr-green); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 1 1; }
+  .tr-unit-value { position: relative; font-size: clamp(2.2rem, 3.2vw, 2.9rem); font-weight: 320; letter-spacing: -0.035em; color: var(--tr-ink); }
+  .tr-note { max-width: 46rem; padding-top: 1.25rem; border-top: 1px solid var(--tr-line); font-size: .92rem; line-height: 1.6; color: var(--tr-muted); }
+
+  /* What to expect */
+  .tr-promise { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem; padding-block: 1.6rem; border-top: 1px solid var(--tr-line); }
+  .tr-promise .tr-num { padding-top: .35rem; }
+  .tr-still { overflow: hidden; aspect-ratio: 4 / 5; background: #d6ddd7; }
+  .tr-still img { width: 100%; height: 110%; object-fit: cover; }
+
+  /* Further reading and the close */
+  .tr-reading { background: var(--tr-paper); }
+  .tr-card { display: block; }
+  .tr-card-media { overflow: hidden; aspect-ratio: 4 / 3; background: #d6ddd7; }
+  .tr-card-media img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s cubic-bezier(.2, .8, .2, 1); }
+  .tr-card:hover .tr-card-media img { scale: 1.04; }
+  .tr-card-meta { margin-top: 1.4rem; font-size: .7rem; font-weight: 560; letter-spacing: .22em; text-transform: uppercase; color: var(--tr-green); }
+  .tr-card-title { margin-top: .6rem; font-size: clamp(1.35rem, 1.7vw, 1.6rem); font-weight: 400; line-height: 1.24; letter-spacing: -0.02em; transition: color .4s; }
+  .tr-card:hover .tr-card-title { color: var(--tr-green); }
+  .tr-band-film { top: -8%; height: 116%; }
+  .tr-band-shade { background: linear-gradient(to top, rgb(9 18 14 / .9), rgb(9 18 14 / .35) 55%, rgb(9 18 14 / .5)); }
 }
 
 @keyframes nx-underline {
