@@ -1,4 +1,4 @@
-// NovAxis: quiet, editorial motion. Every reveal plays once, on one family of easings, over short distances.
+// The editorial pages (NovAxis and VXCapital): quiet motion. Every reveal plays once, on one family of easings, over short distances.
 // Headings rise line by line from behind an edge, rules draw from the left, pictures are uncovered from below,
 // and beside the engagement steps a single frame changes film as each step is read.
 import gsap from 'gsap';
@@ -13,8 +13,8 @@ const fine = matchMedia('(pointer: fine)').matches;   // drift effects only wher
 const OUT = 'expo.out', WIPE = 'expo.inOut';
 
 export async function setUpNovaxis(heroDelay = 0) {
-  // The serif has to be in place before lines are measured
-  await Promise.race([document.fonts.load('400 1em "Newsreader Variable"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+  // NovAxis's serif has to be in place before lines are measured (VXCapital is set in the site's own sans-serif)
+  if (!document.querySelector('.vx')) await Promise.race([document.fonts.load('400 1em "Newsreader Variable"'), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
 
   setUpHero(heroDelay);
   all('[data-nx-lines]').forEach(setUpLines);

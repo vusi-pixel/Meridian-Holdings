@@ -341,50 +341,6 @@ const coChapters = s => `
   </section>`)}
 </div>`;
 
-// VXCapital: how one transfer becomes part of the shared record, drawn and played by scrolling
-const NODES = [0, 1, 2, 3, 4, 5, 6].map(i => { const a = -Math.PI / 2 + i * 2 * Math.PI / 7; return [Math.round(450 + 118 * Math.cos(a)), Math.round(196 + 118 * Math.sin(a))]; });
-const ledgerArt = `
-<svg class="ledger-art" viewBox="0 0 640 470" role="img" aria-label="A signed transfer is shared with the network, agreed by its computers and added to a chain of blocks">
-  <defs>
-    <radialGradient id="lg-glow"><stop offset="0" stop-color="#7a7cff" stop-opacity=".45"/><stop offset="1" stop-color="#7a7cff" stop-opacity="0"/></radialGradient>
-    <pattern id="lg-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" fill-opacity=".07"/></pattern>
-  </defs>
-  <rect width="640" height="470" fill="url(#lg-dots)"/>
-  <circle cx="450" cy="196" r="190" fill="url(#lg-glow)" data-glow-orb/>
-  <g stroke="#fff" stroke-opacity=".09">${list(NODES, ([x, y], i) => { const [x2, y2] = NODES[(i + 1) % 7], [x3, y3] = NODES[(i + 3) % 7]; return `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}"/><line x1="${x}" y1="${y}" x2="${x3}" y2="${y3}"/>`; })}</g>
-  <g data-spokes stroke="#9ea0ff" stroke-width="1.4">${list(NODES, ([x, y]) => `<line x1="450" y1="196" x2="${x}" y2="${y}" pathLength="1"/>`)}</g>
-  <circle data-quorum cx="450" cy="196" r="160" fill="none" stroke="#7a7cff" stroke-width="2" pathLength="1" transform="rotate(-90 450 196)"/>
-  ${list(NODES, ([x, y]) => `<g data-node transform="translate(${x} ${y})"><circle r="17" fill="#0b0d2a" stroke="#fff" stroke-opacity=".22"/><circle data-core r="6" fill="#4a4bde"/></g>`)}
-  <circle data-packet cx="450" cy="196" r="8" fill="#c9caff"/>
-  <g data-pulses fill="#fff">${list(NODES, () => '<circle r="3.2" cx="450" cy="196"/>')}</g>
-  <text data-agreed x="450" y="201" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Agreed</text>
-  <g data-card transform="translate(28 96)">
-    <rect width="250" height="196" rx="14" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".16"/>
-    <text x="20" y="34" font-size="13" fill="#c9caff" letter-spacing=".14em">TRANSFER</text>
-    ${list([['From', '0x7a3f…c91e'], ['To', '0x3f9b…a2e4'], ['Asset', 'Fund unit'], ['Amount', '250.00']], ([k, v], i) => `<text x="20" y="${66 + i * 24}" font-size="13" fill="#fff" fill-opacity=".55">${k}</text><text x="230" y="${66 + i * 24}" font-size="13" fill="#fff" text-anchor="end">${v}</text>`)}
-    <path data-sign d="M22 170c10-14 18-20 22-12s-6 18 2 16 14-24 22-18-4 16 4 14 12-12 18-10 4 8 12 6 10-6 16-4" fill="none" stroke="#9ea0ff" stroke-width="2" stroke-linecap="round" pathLength="1"/>
-    <g data-signed transform="translate(176 160)"><rect width="56" height="22" rx="11" fill="#4a4bde"/><text x="28" y="15" font-size="11" font-weight="600" fill="#fff" text-anchor="middle">Signed</text></g>
-  </g>
-  <g data-chain>
-    ${list([0, 1, 2], i => `<g transform="translate(${36 + i * 146} 384)"><rect width="122" height="56" rx="10" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".16"/><text x="16" y="25" font-size="12" fill="#fff" fill-opacity=".5">Block</text><text x="16" y="43" font-size="14" fill="#fff">#${1041 + i}</text></g>${i < 2 ? `<line x1="${158 + i * 146}" y1="412" x2="${182 + i * 146}" y2="412" stroke="#fff" stroke-opacity=".3"/>` : ''}`)}
-    <line data-link x1="450" y1="412" x2="474" y2="412" stroke="#9ea0ff" stroke-width="2" pathLength="1"/>
-    <g data-block transform="translate(474 384)"><rect width="122" height="56" rx="10" fill="#4a4bde" fill-opacity=".35" stroke="#9ea0ff"/><text x="16" y="25" font-size="12" fill="#c9caff">Block</text><text x="16" y="43" font-size="14" font-weight="600" fill="#fff">#1044</text></g>
-  </g>
-</svg>`;
-
-const coLedger = s => `
-<section data-ledger class="ledger dark co-dark text-white">
-  <div class="ledger-stage wrap">
-    <div class="ledger-copy">
-      ${eyebrow(s.ledgerHead[0])}
-      <h2 data-lines class="h2 max-w-md">${s.ledgerHead[1]}</h2>
-      <ol class="ledger-steps">${list(s.ledger, (st, i) => `<li data-ledger-step><p class="ledger-step-number">${two(i)} <span>/ ${two(s.ledger.length - 1)}</span></p><h3 class="mt-2 text-2xl font-medium">${st.h}</h3><p class="mt-3 max-w-md text-white/70">${st.p}</p></li>`)}</ol>
-      <span class="ledger-bar" aria-hidden="true"><i></i></span>
-    </div>
-    ${ledgerArt}
-  </div>
-</section>`;
-
 const coDetails = c => sidebarLayout(`
   <div data-rise class="bg-mist p-6">
     <h2 class="text-xl font-medium">What to expect</h2>
@@ -410,7 +366,7 @@ const nxHero = (c, s) => `
     <div class="nx-hero-foot mt-10 md:mt-14">
       <span data-nx-rule class="nx-rule" aria-hidden="true"></span>
       <p data-nx-in class="max-w-xl text-white/80">${c.summary}</p>
-      <div data-nx-in class="flex flex-wrap items-center gap-x-8 gap-y-4">${button(`/contact?company=${c.slug}`, 'Contact us')}<a href="#approach" class="nx-link">How we work</a></div>
+      <div data-nx-in class="flex flex-wrap items-center gap-x-8 gap-y-4">${button(`/contact?company=${c.slug}`, 'Contact us')}<a href="#approach" class="nx-link">${s.heroLink ?? 'How we work'}</a></div>
     </div>
   </div>
 </section>`;
@@ -418,10 +374,11 @@ const nxHero = (c, s) => `
 const nxIntro = (c, s) => `
 <section id="story" class="nx-paper">
   <div class="wrap grid gap-y-8 pt-24 pb-20 md:grid-cols-12 md:gap-x-6 md:pt-36 md:pb-28">
-    <div class="md:col-span-4 lg:col-span-3">${nxLabel(`About ${c.name}`)}</div>
+    <div class="md:col-span-4 lg:col-span-3">${nxLabel(s.introLabel ?? `About ${c.name}`)}</div>
     <div class="md:col-span-8 lg:col-span-9">
       <h2 data-nx-lines class="nx-h2">${s.statement}</h2>
       <div class="mt-10 grid gap-6 md:mt-14 md:grid-cols-2 md:gap-10">${list(s.intro, p => `<p data-nx-fade class="nx-body">${p}</p>`)}</div>
+      ${s.facts ? `<dl class="vx-facts mt-14 md:mt-20">${list(s.facts, ([k, v]) => `<div data-nx-row class="vx-fact"><span class="nx-rule" aria-hidden="true"></span><dt class="nx-label">${k}</dt><dd class="mt-3">${v}</dd></div>`)}</dl>` : ''}
     </div>
   </div>
   <div data-nx-wide class="nx-wide">${film(s.wideFilm, 'nx-wide-film', 'data-bg-film', false)}</div>
@@ -470,9 +427,9 @@ const nxSteps = s => `
 const nxExpect = (c, s) => `
 <section class="nx-paper">
   <div class="wrap grid gap-y-12 py-24 md:grid-cols-12 md:gap-x-6 md:py-36">
-    <div class="md:col-span-5"><div data-nx-reveal class="nx-still"><img data-nx-drift src="/media/novaxis/signing.webp" alt="" loading="lazy" decoding="async"></div></div>
+    <div class="md:col-span-5"><div data-nx-reveal class="nx-still"><img data-nx-drift src="/media/${s.expectImage ?? 'novaxis/signing'}.webp" alt="" loading="lazy" decoding="async"></div></div>
     <div class="md:col-span-6 md:col-start-7 md:self-center">
-      ${nxLabel('What to expect')}
+      ${nxLabel(s.expectLabel ?? 'What to expect')}
       <h2 data-nx-lines class="nx-h2 mt-6">${s.expectTitle}</h2>
       <p data-nx-fade class="nx-lead mt-7">${c.expect}</p>
       <ul class="mt-10 md:mt-12">${list(s.expect, k => `<li data-nx-row class="nx-row nx-row-tight"><span class="nx-rule" aria-hidden="true"></span><h3 class="nx-row-title nx-row-title-small">${k.h}</h3><p class="nx-body mt-2">${k.p}</p></li>`)}</ul>
@@ -514,6 +471,56 @@ const nxBand = (c, s) => `
   </div>
 </section>`;
 
+// ---------- VXCapital: the same editorial parts, set in a sans-serif with indigo, plus the sections a finance reader looks for ----------
+const vxFocus = s => `
+<section id="focus" class="nx-paper">
+  <div class="wrap py-24 md:py-36">
+    <div class="grid gap-y-6 md:grid-cols-12 md:gap-x-6">
+      <div class="md:col-span-6">${nxLabel(s.focusHead[0])}<h2 data-nx-lines class="nx-h2 mt-6">${s.focusHead[1]}</h2></div>
+      <p data-nx-fade class="nx-body md:col-span-5 md:col-start-8 md:self-end">${s.focusIntro}</p>
+    </div>
+    <div class="vx-focus mt-12 md:mt-16">
+      ${list(s.focus, k => `
+      <article data-nx-row class="vx-focus-item">
+        <span class="nx-rule" aria-hidden="true"></span>
+        <h3 class="nx-row-title">${k.h}</h3>
+        <p class="nx-body mt-4">${k.p}</p>
+        <div><p class="vx-look-label mt-7">What we look for</p><ul class="vx-look mt-3">${list(k.look, l => `<li>${l}</li>`)}</ul></div>
+      </article>`)}
+    </div>
+  </div>
+</section>`;
+
+const vxRisks = s => `
+<section id="risk" class="bg-white">
+  <div class="wrap grid gap-y-10 py-24 md:grid-cols-12 md:gap-x-6 md:py-36">
+    <div class="md:col-span-4"><div class="nx-sticky">${nxLabel(s.risksHead[0])}<h2 data-nx-lines class="nx-h2 mt-6">${s.risksHead[1]}</h2><p data-nx-fade class="nx-body mt-6">${s.risksIntro}</p></div></div>
+    <dl class="md:col-span-8 lg:col-span-7 lg:col-start-6">
+      ${list(s.risks, ([k, v]) => `<div data-nx-row class="nx-row vx-risk"><span class="nx-rule" aria-hidden="true"></span><dt class="vx-risk-name">${k}</dt><dd class="nx-body">${v}</dd></div>`)}
+    </dl>
+  </div>
+</section>`;
+
+// The standing notice for anything to do with digital assets, set where a careful reader looks for it
+const vxNote = () => `
+<section class="nx-paper"><div class="wrap pb-24 md:pb-32"><div data-nx-fade class="vx-note"><p class="nx-label">Important information</p><p class="nx-body mt-4 max-w-3xl">${site.riskNote}</p></div></div></section>`;
+
+const vxPage = c => {
+  const s = c.story;
+  return `<div class="nx vx co-vxcapital">
+${nxHero(c, s)}
+${nxIntro(c, s)}
+${vxFocus(s)}
+${nxSteps(s)}
+${vxRisks(s)}
+${nxExpect(c, s)}
+${vxNote()}
+${nxReading(s)}
+${nxBand(c, s)}
+</div>
+<section class="wrap py-24 md:py-32">${sectionHead('Also in the group', 'The other companies')}<div class="grid gap-8">${list(others(companies, c.slug, 2), companyRow)}</div></section>`;
+};
+
 const novaxisPage = c => {
   const s = c.story;
   return `<div class="nx co-novaxis">
@@ -530,9 +537,9 @@ ${nxBand(c, s)}
 
 const companyPage = c => {
   if (c.slug === 'novaxis') return novaxisPage(c);
+  if (c.slug === 'vxcapital') return vxPage(c);
   const s = c.story, dark = true;
   const middle = {
-    vxcapital: () => coLedger(s) + coCards(s, true) + coTrack(s, true),
     neon: () => coLiftoff(s) + coChapters(s) + coTrack(s, true) + coCards(s),
   }[c.slug]();
   return `<div class="co co-${c.slug}">

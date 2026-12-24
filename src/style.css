@@ -266,30 +266,6 @@
   .chapters.is-live .chapter { position: sticky; top: 0; }
   .chapter-shade { background: linear-gradient(to top, rgb(0 0 0 / .88), rgb(0 0 0 / .1) 55%, rgb(0 0 0 / .4)), linear-gradient(to right, rgb(0 0 0 / .6), transparent 62%); }
 
-  /* VXCapital: the ledger. Without motion the steps are a list beside the whole picture; with it they take turns */
-  .ledger-stage { @apply grid items-center gap-10 py-24; }
-  .ledger-art { @apply h-auto w-full; max-height: 72svh; font-family: inherit; }
-  .ledger-steps { @apply mt-8 grid gap-7; }
-  .ledger-step-number { @apply text-[13px] tracking-[0.14em] tabular-nums; color: var(--co-accent); }
-  .ledger-step-number span { @apply text-white/40; }
-  .ledger-bar { display: none; }
-  .ledger:not(.is-live) :is([data-packet], [data-pulses]) { display: none; }
-  .ledger.is-live { height: 420svh; }
-  .ledger.is-live .ledger-stage { position: sticky; top: 0; height: 100svh; min-height: 38rem; padding-block: 5.5rem 2rem; align-content: center; gap: 1.5rem; }
-  .ledger.is-live .ledger-steps { grid-template-areas: "step"; margin-top: 1.5rem; }
-  .ledger.is-live [data-ledger-step] { grid-area: step; opacity: 0; translate: 0 1.25rem; transition: opacity .45s, translate .7s cubic-bezier(.2, .8, .2, 1); }
-  .ledger.is-live [data-ledger-step].is-active { opacity: 1; translate: 0; }
-  .ledger.is-live .ledger-bar { @apply mt-7 block h-0.5 max-w-md bg-white/12; }
-  .ledger-bar i { @apply block h-full origin-left; background: var(--co-accent); transform: scaleX(0); }
-  @media (width >= 64rem) {
-    .ledger-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4rem; }
-    .ledger.is-live .ledger-stage { gap: 4rem; }
-  }
-  @media (width < 64rem) {
-    .ledger.is-live .ledger-copy h2 { font-size: 1.75rem; }
-    .ledger.is-live .ledger-art { max-height: 40svh; }
-  }
-
   /* ---------- NovAxis: an editorial consulting page. Ivory paper, navy ink, a serif for headings, hairline rules ---------- */
   .nx { --nx-ink: #0b1526; --nx-paper: #f5f2ec; --nx-gold: #c5a56c; --nx-bronze: #7f6332; --nx-muted: #4c5466; --nx-line: rgb(11 21 38 / .14); color: var(--nx-ink); }
   .nx-paper { background: var(--nx-paper); }
@@ -359,6 +335,43 @@
   .nx-band { background: var(--nx-ink); }
   .nx-band-film { top: -8%; height: 116%; }
   .nx-band-shade { background: linear-gradient(to top, rgb(11 21 38 / .88), rgb(11 21 38 / .35) 55%, rgb(11 21 38 / .45)); }
+
+  /* ---------- VXCapital: the same editorial parts in a sans-serif, cool paper, indigo ink and square markers ---------- */
+  .vx { --nx-ink: #070818; --nx-paper: #f3f4f8; --nx-gold: #a9abff; --nx-bronze: #3c3cc4; --nx-muted: #4a5068; --nx-line: rgb(7 8 24 / .13); }
+  .vx .nx-ink { --nx-muted: rgb(255 255 255 / .68); --nx-line: rgb(255 255 255 / .15); }
+  .vx :is(.nx-display, .nx-h2, .nx-h3, .nx-row-title, .nx-card-title, .nx-lead) { font-family: var(--font-sans); font-weight: 500; }
+  .vx .nx-display { font-size: clamp(2.6rem, 6.2vw, 5.8rem); line-height: 1.01; letter-spacing: -0.045em; }
+  .vx .nx-h2 { font-size: clamp(1.85rem, 3.3vw, 3rem); line-height: 1.1; letter-spacing: -0.035em; }
+  .vx .nx-h3 { letter-spacing: -0.03em; }
+  .vx :is(.nx-row-title, .nx-card-title) { letter-spacing: -0.022em; }
+  .vx .nx-row-title { font-size: clamp(1.3rem, 1.7vw, 1.6rem); }
+  .vx .nx-lead { font-weight: 400; font-size: clamp(1.15rem, 1.45vw, 1.35rem); line-height: 1.5; letter-spacing: -0.01em; }
+  .vx .nx-label::before { width: .375rem; height: .375rem; opacity: 1; }
+  .vx .nx-hero-shade { background: linear-gradient(to top, rgb(7 8 24 / .92), rgb(7 8 24 / .5) 42%, rgb(7 8 24 / .14) 72%, rgb(7 8 24 / .45)); }
+  .vx .nx-band-shade { background: linear-gradient(to top, rgb(7 8 24 / .9), rgb(7 8 24 / .45) 55%, rgb(7 8 24 / .55)); }
+  .vx :is(.nx-step-film, .nx-steps-frame) { background: #12142e; }
+  .vx :is(.nx-still, .nx-card-media) { background: #dfe1ea; }
+
+  /* At a glance: three facts under the overview */
+  .vx-facts { display: grid; gap: 0 1.5rem; }
+  .vx-fact { position: relative; padding-block: 1.4rem 1.6rem; }
+  .vx-fact dd { font-size: 1.0625rem; line-height: 1.5; font-weight: 500; letter-spacing: -0.01em; }
+  @media (width >= 48rem) { .vx-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* The four areas of focus, two by two, each with what we look for */
+  .vx-focus { display: grid; gap: 0 4rem; }
+  .vx-focus-item { position: relative; padding-block: 2.25rem 2.75rem; }
+  .vx-look-label { font-size: .75rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--nx-bronze); }
+  .vx-look li { position: relative; padding: .55rem 0 .55rem 1.5rem; border-top: 1px solid var(--nx-line); font-size: .9375rem; line-height: 1.5; }
+  .vx-look li::before { content: ""; position: absolute; left: 0; top: 1.15rem; width: .5rem; height: 1px; background: var(--nx-bronze); }
+  @media (width >= 48rem) { .vx-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* The risk table: the risk on the left, what we examine on the right */
+  .vx-risk { display: grid; gap: .4rem; padding-block: 1.4rem 1.5rem; }
+  .vx-risk-name { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.015em; }
+  @media (width >= 48rem) { .vx-risk { grid-template-columns: 11rem minmax(0, 1fr); gap: 2rem; } }
+
+  .vx-note { border-left: 2px solid var(--nx-bronze); padding: .4rem 0 .4rem 1.5rem; }
 }
 
 @keyframes nx-underline {
