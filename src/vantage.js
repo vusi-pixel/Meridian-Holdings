@@ -1,6 +1,7 @@
 // Vantage Properties: the immersive page. Every scene holds the screen while it plays, and scrolling drives it:
 // the statement lights up word by word, five drawings build one after another over the project films,
-// the topping-out film opens from a narrow slot, the portfolio travels sideways and the cost plan fills part by part.
+// the topping-out film opens from a narrow slot, ten current projects play their build and their interior in turn,
+// the portfolio travels sideways and the cost plan fills part by part.
 // Scrolling back runs everything in reverse. Without motion the page reads top to bottom with every drawing complete.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -23,6 +24,7 @@ export async function setUpVantage() {
   setUpPrologue();
   setUpJourney();
   setUpTopping();
+  setUpProjects();
   setUpPortfolio();
   setUpLedger();
   setUpDrift();
@@ -135,6 +137,67 @@ function setUpJourney() {
   ScrollTrigger.create({
     trigger: section, start: 'top bottom', end: 'bottom top',
     onToggle: self => { onScreen = self.isActive; if (onScreen) play(films[active]); else films.forEach(pause); },
+  });
+}
+
+// Ten projects, two scenes each. The stage holds the screen; every project comes in with its build film (the timelapse
+// starts from the ground), half way through its scroll the words and film turn to the inside of the finished home, then the
+// next project follows. Only the film on screen plays; the next one is fetched ahead.
+function setUpProjects() {
+  const section = one('[data-vp-projects]');
+  if (!section) return;
+  const stage = one('.vp-stage', section), cards = all('.vp-proj', section), shots = all('.vp-proj-film', section);
+  const films = shots.map(s => one('video', s)), rail = all('.vp-proj-rail li', section), bar = one('[data-vp-proj-rail]', section), count = one('[data-vp-proj-count]', section);
+  const n = cards.length;
+  let active = -1, onScreen = false;
+
+  gsap.set(cards, { autoAlpha: 0 });
+  gsap.set(shots, { autoAlpha: 0 });
+  const still = film => { if (film && !film.getAttribute('poster')) film.setAttribute('poster', film.dataset.poster); };
+  const start = film => { if (film.readyState > 0) film.currentTime = 0; play(film); };
+  const show = k => {
+    if (k === active) return;
+    active = k;
+    shots.forEach((s, j) => gsap.to(s, { autoAlpha: j === k ? 1 : 0, duration: .9, ease: 'power2.inOut', overwrite: true, onComplete: () => j !== active && pause(films[j]) }));
+    gsap.fromTo(films[k], { scale: 1.06 }, { scale: 1, duration: 2.2, ease: 'power2.out', overwrite: true });
+    still(films[k]); still(films[k + 1]); still(films[k + 2]);
+    if (onScreen) start(films[k]); else load(films[k]);
+    if (films[k + 1]) load(films[k + 1]);
+    const i = k >> 1;
+    rail.forEach((r, j) => r.classList.toggle('is-active', j === i));
+    count.textContent = two(i);
+  };
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    onUpdate() {
+      const t = Math.min(n - .001, tl.time()), i = Math.floor(t);
+      show(i * 2 + (t - i >= .5 ? 1 : 0));
+      gsap.set(bar, { scaleX: tl.progress() });
+    },
+  });
+  cards.forEach((card, i) => {
+    const [num, name] = card.querySelectorAll('.vp-chapter-num, .vp-h2'), [build, inside] = all('.vp-proj-scene', card);
+    const facts = one('.vp-proj-facts', card), progress = one('.vp-proj-progress', card), fill = one('b', progress);
+    const p = parseFloat(fill.style.getPropertyValue('--p')) || 0;
+    tl.set(card, { autoAlpha: 1 }, i)
+      .fromTo([num, name, build, facts, progress], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .1, stagger: .025, ease: 'power2.out' }, i)
+      .fromTo(inside, { autoAlpha: 0, y: 18 }, { autoAlpha: 0, y: 18, duration: .01 }, i)
+      .fromTo(fill, { scaleX: 0 }, { scaleX: p, duration: .3, ease: 'power2.out' }, i + .1)
+      .to(build, { autoAlpha: 0, y: -14, duration: .06, ease: 'power2.in' }, i + .47)
+      .to(inside, { autoAlpha: 1, y: 0, duration: .08, ease: 'power2.out' }, i + .52);
+    if (i < n - 1) {
+      tl.to([num, name, inside, facts, progress], { autoAlpha: 0, y: -24, duration: .07, stagger: .015, ease: 'power2.in' }, i + .9)
+        .set(card, { autoAlpha: 0 }, i + 1);
+    }
+  });
+  tl.to({}, { duration: .25 }, n - .25);   // the last home rests before the stage lets go
+
+  show(0);
+  ScrollTrigger.create({ trigger: stage, start: 'top top', endTrigger: section, end: 'bottom bottom', scrub: .6, animation: tl });
+  ScrollTrigger.create({
+    trigger: section, start: 'top bottom', end: 'bottom top',
+    onToggle: self => { onScreen = self.isActive; if (onScreen) start(films[active]); else films.forEach(pause); },
   });
 }
 

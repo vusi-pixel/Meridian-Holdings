@@ -1,5 +1,5 @@
 // Looks:  node film/render.mjs sheet <film> <width> <height> <samples> <columns> <out.jpg> <seconds,seconds,...> [picture width]
-// Videos: node film/render.mjs movie <film> <width> <height> <samples> <out, without .mp4> [first-last frame]   (make.mjs calls this)
+// Videos: node film/render.mjs movie <film> <width> <height> <samples> <out, without .mp4> [first-last frame]   (make.mjs calls this; FPS=30 for 30 a second)
 import pp from 'puppeteer-core';
 import sharp from 'sharp';
 import ffmpeg from 'ffmpeg-static';
@@ -41,7 +41,7 @@ try {
     await sharp({ create: { width: n * (cw + 3) - 3, height: Math.ceil(ts.length / n) * (ch + 3) - 3, channels: 3, background: '#f0f' } }).composite(cells).jpeg({ quality: 90 }).toFile(out);
     console.log(out, ts.length, 'frames', ((Date.now() - t0) / ts.length).toFixed(0) + 'ms each');
   } else {
-    const [base, only] = rest, fps = 60, dur = await p.evaluate('film.duration'), total = Math.round(dur * fps), [from, to] = only ? only.split('-').map(Number) : [0, total];
+    const [base, only] = rest, fps = +(process.env.FPS ?? 60), dur = await p.evaluate('film.duration'), total = Math.round(dur * fps), [from, to] = only ? only.split('-').map(Number) : [0, total];
     const raw = ['-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${w}x${h}`, '-r', String(fps), '-i', '-'];
     const col = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart'];
     const conv = s => `${s}scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p`;

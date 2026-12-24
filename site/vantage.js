@@ -1,5 +1,6 @@
 // Vantage Properties: an immersive page. Each scene holds the screen while you scroll, and its drawing builds as you go:
-// a site plan, an elevation, a rising frame, a floor plan and the handover. The motion is in src/vantage.js.
+// a site plan, an elevation, a rising frame, a floor plan and the handover; then ten current projects, each a build film and a
+// walk inside the finished home. The motion is in src/vantage.js.
 // Without motion (or before the script runs) the same scenes read top to bottom with their drawings complete.
 import { work, insights } from './content.js';
 import { button, companyLogo, list } from './parts.js';
@@ -193,6 +194,48 @@ const topping = s => `
   </div>
 </section>`;
 
+// Ten current projects on one stage. Each holds the screen for two scenes: the build timelapse, then inside the finished home.
+// Without motion every project reads in turn with a still of the finished building. The films' stills load only as their
+// project comes up (data-poster), so twenty of them are not fetched with the page.
+const SCENES = ['build', 'inside'];
+const projects = s => {
+  const pj = s.projects;
+  return `
+<section id="projects" data-vp-projects class="vp-projects dark text-white" style="--n:${pj.list.length}">
+  <div class="wrap vp-projects-intro">
+    <p class="vp-label">${pj.label}</p>
+    <h2 data-lines class="vp-display mt-6 max-w-[14ch]">${pj.title}</h2>
+    <p data-rise class="vp-body mt-7 max-w-xl text-white/75">${pj.intro}</p>
+    <p data-rise class="vp-proj-note mt-5">${pj.note}</p>
+  </div>
+  <div class="vp-stage">
+    <div class="vp-proj-films" aria-hidden="true">${list(pj.list, k => list(SCENES, m => `<div class="vp-proj-film">${film(`vantage/projects/${k.slug}-${m}`, 'size-full object-cover', 'data-bg-film="projects"').replace(' poster=', ' data-poster=')}</div>`))}</div>
+    <div class="vp-proj-shade" aria-hidden="true"></div>
+    <div class="wrap vp-proj-head" aria-hidden="true"><p class="vp-label">${pj.label}</p><p class="vp-count"><span data-vp-proj-count>01</span> / ${two(pj.list.length - 1)}</p></div>
+    <div class="wrap vp-proj-list">
+      ${list(pj.list, (k, i) => `
+      <article class="vp-proj">
+        <img class="vp-proj-still" src="/media/vantage/projects/${k.slug}-build.webp" alt="Representative image for ${k.name}" loading="lazy" decoding="async" width="1280" height="720">
+        <p class="vp-chapter-num">${two(i)} · ${k.place}</p>
+        <h3 class="vp-h2 mt-3">${k.name}</h3>
+        <div class="vp-proj-scenes mt-5">
+          <p class="vp-proj-scene"><span class="vp-proj-tag">The build</span>${k.p}</p>
+          <p class="vp-proj-scene"><span class="vp-proj-tag">Inside</span>${k.inside}</p>
+        </div>
+        <dl class="vp-proj-facts mt-7">
+          <div><dt>Type</dt><dd>${k.kind}</dd></div>
+          <div><dt>Scale</dt><dd>${k.size}</dd></div>
+          <div class="vp-proj-partner"><dt>Partner</dt><dd>${k.partner}</dd></div>
+          <div><dt>Handover</dt><dd>${k.handover}</dd></div>
+        </dl>
+        <div class="vp-proj-progress mt-7"><p><span>Construction</span><span>${k.progress}%</span></p><i><b style="--p:${k.progress / 100}"></b></i></div>
+      </article>`)}
+    </div>
+    <ol class="vp-proj-rail" aria-hidden="true">${list(pj.list, (k, i) => `<li><span>${two(i)}</span>${k.name}</li>`)}<i data-vp-proj-rail></i></ol>
+  </div>
+</section>`;
+};
+
 // Four kinds of place. Wide screens travel sideways through them; each drawing builds as it comes in
 const portfolio = s => `
 <section data-vp-portfolio class="vp-portfolio">
@@ -273,6 +316,7 @@ ${hero(c, s)}
 ${prologue(s)}
 ${journey(s)}
 ${topping(s)}
+${projects(s)}
 ${portfolio(s)}
 ${ledger(s)}
 ${reading(s)}
