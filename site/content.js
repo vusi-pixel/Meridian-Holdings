@@ -29,10 +29,28 @@ export const companies = [
       { h: 'How an engagement runs', p: ['We start with a short diagnostic and a written scope. From there the team works alongside yours, with a fixed point each week to review progress and change course if the facts have changed.'] },
     ],
     // The longer company page. film: a file in public/media without its ending (each has a -phone version and a .webp still)
+    // NovAxis has its own editorial page (nx* in site/pages.js). Films: Mixkit, Free License
     story: {
-      film: 'novaxis/ridge',
+      film: 'novaxis/skyline',
+      wideFilm: 'novaxis/rooftop',
+      bandFilm: 'novaxis/talk',
       title: 'Advice that survives the Monday after',
       statement: 'Most advice fails between the presentation and the Monday after it. NovAxis is set up to close that gap, and to stay until the plan is running.',
+      intro: [
+        'We study the business as it really runs, agree the decision that matters most, and answer that one first.',
+        'The work usually begins with one question from the leadership team. Once it is answered, we look at what it changes elsewhere.',
+      ],
+      expectTitle: 'What working with us is like',
+      expect: [
+        { h: 'Scope agreed before work starts', p: 'A written scope you can hold us to, agreed before the first day of work.' },
+        { h: 'Advice you can act on the same week', p: 'Each recommendation comes with its first steps, who owns them and the order to take them in.' },
+        { h: 'A clean handover at the end', p: 'Your team keeps the plans, the models and the reasoning behind them.' },
+      ],
+      reading: [
+        ['insight', 'before-you-enter-a-new-market'],
+        ['work', 'entering-a-new-market'],
+        ['insight', 'what-a-holding-company-does'],
+      ],
       capabilitiesHead: ['Where we help', 'Five kinds of turning point'],
       capabilities: [
         { h: 'Corporate and growth strategy', p: 'Where to compete, how to win and what to stop doing, written so the whole team can act on it.' },
@@ -43,10 +61,10 @@ export const companies = [
       ],
       stepsHead: ['How an engagement runs', 'Four steps, one decision at a time'],
       steps: [
-        { h: 'Diagnose', p: 'A short look at the business as it really runs, and a written scope you can hold us to.' },
-        { h: 'Decide', p: 'We agree the one decision that matters most, and answer that first.' },
-        { h: 'Work alongside', p: 'Our team works with yours, with a fixed point each week to review progress and change course.' },
-        { h: 'Hand over', p: 'We stay until the plan is running, then hand over cleanly, with nothing only we understand.' },
+        { h: 'Diagnose', p: 'A short look at the business as it really runs, and a written scope you can hold us to.', film: 'novaxis/step-diagnose' },
+        { h: 'Decide', p: 'We agree the one decision that matters most, and answer that first.', film: 'novaxis/step-decide' },
+        { h: 'Work alongside', p: 'Our team works with yours, with a fixed point each week to review progress and change course.', film: 'novaxis/step-alongside' },
+        { h: 'Hand over', p: 'We stay until the plan is running, then hand over cleanly, with nothing only we understand.', film: 'novaxis/step-handover' },
       ],
     },
   },

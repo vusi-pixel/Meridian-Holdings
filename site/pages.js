@@ -252,8 +252,8 @@ const prose = (sections, img) => list(sections, (s, i) => `
 
 // ---------- company pages ----------
 // A film behind a section: a still first, then the film once it is near the screen. Upright screens get the upright cut (see src/films.js)
-const film = (name, cls, attr = 'data-bg-film') =>
-  `<video ${attr} data-src="/media/${name}" class="${cls}" poster="/media/${name}.webp" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`;
+const film = (name, cls, attr = 'data-bg-film', loop = true) =>
+  `<video ${attr} data-src="/media/${name}" class="${cls}" poster="/media/${name}.webp" muted ${loop ? 'loop ' : ''}playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`;
 const two = i => String(i + 1).padStart(2, '0');
 const COLUMNS = { 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5' };
 
@@ -394,10 +394,144 @@ const coDetails = c => sidebarLayout(`
   + (c.risk ? `<p data-rise class="border-l-2 border-orbit pl-5 text-base!">${site.riskNote}</p>` : '')
   + (c.story.credit?.includes('SpaceX') ? `<p data-rise class="mt-10 text-sm! text-slate">${c.story.credit}</p>` : ''));
 
+// ---------- NovAxis: an editorial consulting page ----------
+// Ivory paper, navy ink and a serif for the headings. The motion is quiet (src/novaxis.js): headings rise line by line,
+// rules draw themselves, pictures are uncovered, and the film beside the engagement steps changes as each one is read.
+const STEP_WORDS = ['one', 'two', 'three', 'four', 'five', 'six'];
+const nxLabel = text => `<p data-nx-fade class="nx-label">${text}</p>`;
+
+const nxHero = (c, s) => `
+<section data-hero class="nx-hero dark relative flex h-svh min-h-160 flex-col overflow-hidden text-white">
+  <div data-nx-hero-film class="absolute inset-0">${film(s.film, 'size-full object-cover', 'data-hero-video')}</div>
+  <div class="nx-hero-shade absolute inset-0"></div>
+  <div data-nx-hero-copy class="wrap relative mt-auto pt-32 pb-10 md:pb-14">
+    <h1 data-nx-in class="nx-hero-logo">${companyLogo(c, 'h-12 md:h-16')}</h1>
+    <p data-nx-title class="nx-display mt-7 max-w-[13ch] md:mt-9">${s.title}</p>
+    <div class="nx-hero-foot mt-10 md:mt-14">
+      <span data-nx-rule class="nx-rule" aria-hidden="true"></span>
+      <p data-nx-in class="max-w-xl text-white/80">${c.summary}</p>
+      <div data-nx-in class="flex flex-wrap items-center gap-x-8 gap-y-4">${button(`/contact?company=${c.slug}`, 'Contact us')}<a href="#approach" class="nx-link">How we work</a></div>
+    </div>
+  </div>
+</section>`;
+
+const nxIntro = (c, s) => `
+<section id="story" class="nx-paper">
+  <div class="wrap grid gap-y-8 pt-24 pb-20 md:grid-cols-12 md:gap-x-6 md:pt-36 md:pb-28">
+    <div class="md:col-span-4 lg:col-span-3">${nxLabel(`About ${c.name}`)}</div>
+    <div class="md:col-span-8 lg:col-span-9">
+      <h2 data-nx-lines class="nx-h2">${s.statement}</h2>
+      <div class="mt-10 grid gap-6 md:mt-14 md:grid-cols-2 md:gap-10">${list(s.intro, p => `<p data-nx-fade class="nx-body">${p}</p>`)}</div>
+    </div>
+  </div>
+  <div data-nx-wide class="nx-wide">${film(s.wideFilm, 'nx-wide-film', 'data-bg-film', false)}</div>
+</section>`;
+
+const nxCapabilities = s => `
+<section id="capabilities" class="nx-paper">
+  <div class="wrap grid gap-y-10 py-24 md:grid-cols-12 md:gap-x-6 md:py-36">
+    <div class="md:col-span-5">
+      <div class="nx-sticky">
+        ${nxLabel(s.capabilitiesHead[0])}
+        <h2 data-nx-lines class="nx-h2 mt-6 max-w-[11ch]">${s.capabilitiesHead[1]}</h2>
+        <div data-nx-reveal class="nx-still mt-10 hidden w-full max-w-[17rem] md:block"><img data-nx-drift src="/media/novaxis/table.webp" alt="" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+    <ol class="md:col-span-7">
+      ${list(s.capabilities, k => `<li data-nx-row class="nx-row"><span class="nx-rule" aria-hidden="true"></span><h3 class="nx-row-title">${k.h}</h3><p class="nx-body mt-3 max-w-xl">${k.p}</p></li>`)}
+    </ol>
+  </div>
+</section>`;
+
+// Phones and reduced motion: each step shows its own film. Wider screens with motion: one frame holds still beside the steps
+const nxSteps = s => `
+<section id="approach" data-nx-steps class="nx-ink dark text-white">
+  <div class="wrap py-24 md:py-36">
+    <div class="nx-steps">
+      <div class="nx-steps-list">
+      <div class="nx-steps-head">${nxLabel(s.stepsHead[0])}<h2 data-nx-lines class="nx-h2 mt-6 max-w-[14ch]">${s.stepsHead[1]}</h2></div>
+      <ol class="mt-14 md:mt-20">
+        ${list(s.steps, (st, i) => `
+        <li data-nx-step class="nx-step">
+          <div data-nx-reveal class="nx-step-film">${film(st.film, 'size-full object-cover')}</div>
+          <p class="nx-label">Step ${STEP_WORDS[i]}</p>
+          <h3 class="nx-h3 mt-5">${st.h}</h3>
+          <p class="nx-body mt-4 max-w-md">${st.p}</p>
+        </li>`)}
+      </ol>
+      </div>
+      <div class="nx-steps-stage" aria-hidden="true">
+        <div class="nx-steps-frame">${list(s.steps, st => `<div class="nx-steps-shot">${film(st.film, 'size-full object-cover', 'data-bg-film="step"')}</div>`)}</div>
+      </div>
+    </div>
+  </div>
+</section>`;
+
+const nxExpect = (c, s) => `
+<section class="nx-paper">
+  <div class="wrap grid gap-y-12 py-24 md:grid-cols-12 md:gap-x-6 md:py-36">
+    <div class="md:col-span-5"><div data-nx-reveal class="nx-still"><img data-nx-drift src="/media/novaxis/signing.webp" alt="" loading="lazy" decoding="async"></div></div>
+    <div class="md:col-span-6 md:col-start-7 md:self-center">
+      ${nxLabel('What to expect')}
+      <h2 data-nx-lines class="nx-h2 mt-6">${s.expectTitle}</h2>
+      <p data-nx-fade class="nx-lead mt-7">${c.expect}</p>
+      <ul class="mt-10 md:mt-12">${list(s.expect, k => `<li data-nx-row class="nx-row nx-row-tight"><span class="nx-rule" aria-hidden="true"></span><h3 class="nx-row-title nx-row-title-small">${k.h}</h3><p class="nx-body mt-2">${k.p}</p></li>`)}</ul>
+    </div>
+  </div>
+</section>`;
+
+const nxReading = s => {
+  const items = s.reading.map(([kind, slug]) => (kind === 'work'
+    ? { ...work.find(w => w.slug === slug), kind: 'Our work', href: `/work/${slug}`, cover: work.find(w => w.slug === slug).image }   // its inside picture, so no two cards share one
+    : { ...insights.find(a => a.slug === slug), kind: 'Insight', href: `/insights/${slug}` }));
+  return `
+<section class="bg-white">
+  <div class="wrap py-24 md:py-36">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div>${nxLabel('Perspectives')}<h2 data-nx-lines class="nx-h2 mt-6">Recent thinking</h2></div>
+      <a data-nx-fade href="/insights" class="nx-link">All insights</a>
+    </div>
+    <div class="mt-12 grid gap-x-6 gap-y-14 md:mt-16 md:grid-cols-3">
+      ${list(items, a => `
+      <a href="${a.href}" class="nx-card group">
+        <div data-nx-reveal class="nx-card-media"><img src="/media/${a.cover}.webp" alt="" loading="lazy" decoding="async"></div>
+        <p data-nx-fade class="nx-card-meta">${a.kind}${a.date ? `<span aria-hidden="true">·</span><time datetime="${a.date}">${formatDate(a.date)}</time>` : ''}</p>
+        <h3 data-nx-fade class="nx-card-title">${a.title}</h3>
+      </a>`)}
+    </div>
+  </div>
+</section>`;
+};
+
+const nxBand = (c, s) => `
+<section class="nx-band dark relative isolate overflow-hidden text-white">
+  <div data-nx-band-film class="nx-band-film absolute inset-x-0 -z-10">${film(s.bandFilm, 'size-full object-cover')}</div>
+  <div class="nx-band-shade absolute inset-0 -z-10"></div>
+  <div class="wrap flex min-h-[85svh] flex-col justify-end py-20 md:py-28">
+    ${nxLabel('Start a conversation')}
+    <h2 data-nx-lines class="nx-display mt-6 max-w-[15ch]">${c.cta}</h2>
+    <div data-nx-fade class="mt-10">${button(`/contact?company=${c.slug}`, 'Contact us')}</div>
+  </div>
+</section>`;
+
+const novaxisPage = c => {
+  const s = c.story;
+  return `<div class="nx co-novaxis">
+${nxHero(c, s)}
+${nxIntro(c, s)}
+${nxCapabilities(s)}
+${nxSteps(s)}
+${nxExpect(c, s)}
+${nxReading(s)}
+${nxBand(c, s)}
+</div>
+<section class="wrap py-24 md:py-32">${sectionHead('Also in the group', 'The other companies')}<div class="grid gap-8">${list(others(companies, c.slug, 2), companyRow)}</div></section>`;
+};
+
 const companyPage = c => {
-  const s = c.story, dark = c.slug !== 'novaxis';
+  if (c.slug === 'novaxis') return novaxisPage(c);
+  const s = c.story, dark = true;
   const middle = {
-    novaxis: () => coCards(s) + coTrack(s, true),
     vxcapital: () => coLedger(s) + coCards(s, true) + coTrack(s, true),
     neon: () => coLiftoff(s) + coChapters(s) + coTrack(s, true) + coCards(s),
   }[c.slug]();

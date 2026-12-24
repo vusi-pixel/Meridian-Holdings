@@ -16,9 +16,9 @@ export function play(video) {
 
 export const pause = video => { if (!video.paused) video.pause(); };
 
-// Films a section looks after itself (the stacked chapters) are left out
+// Films a section looks after itself (Neon's stacked chapters, the NovAxis step frame) are left out
 export function watchFilms(root = document) {
-  const films = [...root.querySelectorAll('[data-bg-film]:not([data-bg-film="chapter"])')];
+  const films = [...root.querySelectorAll('[data-bg-film=""]')];
   const near = new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting && load(e.target)), { rootMargin: '100% 0px' });
   const seen = new IntersectionObserver(entries => entries.forEach(e => (e.isIntersecting ? play(e.target) : pause(e.target))));
   films.forEach(v => { near.observe(v); seen.observe(v); });

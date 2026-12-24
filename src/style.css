@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader/opsz.css";   /* NovAxis headings only; the browser fetches it on that page alone */
 @source "../site";
 @source not "../brand";
 
@@ -49,9 +50,12 @@
   .dark :focus-visible { outline-color: var(--color-sky); }
   .light :focus-visible { outline-color: var(--color-orbit); }
 
-  /* Waiting to animate in (see src/motion.js) */
-  .js :is([data-rise], [data-hero-item]) { opacity: 0; }
-  .js :is([data-lines], [data-hero-title]) { visibility: hidden; }
+  /* Waiting to animate in (see src/motion.js and src/novaxis.js) */
+  .js :is([data-rise], [data-hero-item], [data-nx-fade], [data-nx-in]) { opacity: 0; }
+  .js :is([data-lines], [data-hero-title], [data-nx-lines], [data-nx-title]) { visibility: hidden; }
+  .js [data-nx-row] > :not(.nx-rule) { opacity: 0; }
+  .js :is([data-nx-row] .nx-rule, [data-nx-rule]) { transform: scaleX(0); }
+  .js [data-nx-reveal] { clip-path: inset(100% 0 0 0); }
 }
 
 @layer components {
@@ -285,6 +289,83 @@
     .ledger.is-live .ledger-copy h2 { font-size: 1.75rem; }
     .ledger.is-live .ledger-art { max-height: 40svh; }
   }
+
+  /* ---------- NovAxis: an editorial consulting page. Ivory paper, navy ink, a serif for headings, hairline rules ---------- */
+  .nx { --nx-ink: #0b1526; --nx-paper: #f5f2ec; --nx-gold: #c5a56c; --nx-bronze: #7f6332; --nx-muted: #4c5466; --nx-line: rgb(11 21 38 / .14); color: var(--nx-ink); }
+  .nx-paper { background: var(--nx-paper); }
+  .nx-ink { background: var(--nx-ink); --nx-muted: rgb(255 255 255 / .68); --nx-line: rgb(255 255 255 / .16); }
+  :is(.nx-display, .nx-h2, .nx-h3, .nx-row-title, .nx-card-title, .nx-lead) { font-family: "Newsreader Variable", Georgia, "Times New Roman", serif; font-weight: 400; }
+  .nx-display { font-size: clamp(2.85rem, 7vw, 6.4rem); line-height: 1.02; letter-spacing: -0.022em; }
+  .nx-h2 { font-size: clamp(2rem, 3.7vw, 3.4rem); line-height: 1.1; letter-spacing: -0.018em; }
+  .nx-h3 { font-size: clamp(1.9rem, 2.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.015em; }
+  .nx-row-title { font-size: clamp(1.5rem, 2vw, 1.9rem); line-height: 1.2; letter-spacing: -0.01em; }
+  .nx-row-title-small { font-size: clamp(1.3rem, 1.6vw, 1.45rem); }
+  .nx-lead { font-size: clamp(1.25rem, 1.6vw, 1.5rem); line-height: 1.45; color: var(--nx-muted); }
+  .nx-body { font-size: 1.0625rem; line-height: 1.7; color: var(--nx-muted); }
+  .nx-label { display: flex; align-items: center; gap: .85rem; font-size: .75rem; font-weight: 500; line-height: 1.2; letter-spacing: .16em; text-transform: uppercase; color: var(--nx-bronze); }
+  .nx-label::before { content: ""; width: 1.75rem; height: 1px; background: currentColor; opacity: .7; }
+  :is(.nx-ink, .nx-band) .nx-label { color: var(--nx-gold); }
+
+  /* A rule that draws itself from the left (see src/novaxis.js) */
+  .nx-rule { position: absolute; inset: 0 0 auto; height: 1px; background: var(--nx-line); transform-origin: left; }
+
+  /* A text link whose underline slides away and back on hover */
+  .nx-link { position: relative; display: inline-flex; padding-block: .3rem; font-weight: 500; }
+  .nx-link::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: currentColor; opacity: .5; transform-origin: left; }
+  .nx-link:hover::after { opacity: 1; animation: nx-underline .8s cubic-bezier(.65, 0, .35, 1); }
+
+  .nx-hero { background: var(--nx-ink); }
+  .nx-hero-shade { background: linear-gradient(to top, rgb(11 21 38 / .9), rgb(11 21 38 / .5) 40%, rgb(11 21 38 / .12) 72%, rgb(11 21 38 / .4)); }
+  .nx-hero-foot { position: relative; display: grid; gap: 1.75rem; padding-top: 1.75rem; }
+  .nx-hero-foot .nx-rule { background: rgb(255 255 255 / .3); }
+  @media (width >= 48rem) { .nx-hero-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3rem; padding-top: 2.25rem; } }
+
+  /* The film after the introduction opens out to the full width as it comes up (see src/novaxis.js) */
+  .nx-wide { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--nx-ink); }
+  .nx-wide-film { display: block; width: 100%; height: 100%; object-fit: cover; }
+  @media (width >= 48rem) { .nx-wide { aspect-ratio: auto; height: min(88svh, 56.25vw); } }
+
+  .nx-still { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: #e4ded3; }
+  .nx-still img { position: absolute; inset: -6% 0; width: 100%; height: 112%; object-fit: cover; }
+  .nx-sticky { position: sticky; top: 7.5rem; }
+
+  .nx-row { position: relative; padding-block: 1.9rem 2.1rem; }
+  .nx-row-tight { padding-block: 1.35rem 1.45rem; }
+
+  /* The engagement steps */
+  .nx-step + .nx-step { margin-top: 4.5rem; }
+  .nx-step-film { aspect-ratio: 16 / 10; overflow: hidden; margin-bottom: 1.75rem; background: #16223a; }
+  .nx-steps-stage { display: none; }
+  .nx-steps-frame { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: #16223a; }
+  .nx-steps-shot { position: absolute; inset: 0; overflow: hidden; }
+  .nx-steps-shot:not(:first-child) { clip-path: inset(100% 0 0 0); }
+  @media (width >= 64rem) {
+    .js .nx-steps { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
+    .js .nx-steps-list { grid-area: 1 / 1 / 2 / 6; padding-bottom: 8svh; }
+    .js .nx-steps-stage { grid-area: 1 / 7 / 2 / 13; position: sticky; top: 0; display: grid; align-items: center; height: 100svh; }
+    .js .nx-step { display: flex; min-height: 68svh; flex-direction: column; justify-content: center; margin: 0; opacity: .28; transition: opacity .8s cubic-bezier(.2, .8, .2, 1); }
+    .js .nx-step.is-active { opacity: 1; }
+    .js .nx-step-film { display: none; }
+  }
+
+  .nx-card { display: block; }
+  .nx-card-media { overflow: hidden; aspect-ratio: 4 / 3; background: #e4ded3; }
+  .nx-card-media img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s cubic-bezier(.2, .8, .2, 1); }
+  .nx-card:hover .nx-card-media img { scale: 1.04; }
+  .nx-card-meta { display: flex; gap: .6rem; margin-top: 1.4rem; font-size: .8125rem; color: var(--nx-muted); }
+  .nx-card-title { margin-top: .6rem; font-size: clamp(1.4rem, 1.8vw, 1.7rem); line-height: 1.22; letter-spacing: -0.01em; transition: color .4s; }
+  .nx-card:hover .nx-card-title { color: var(--nx-bronze); }
+
+  .nx-band { background: var(--nx-ink); }
+  .nx-band-film { top: -8%; height: 116%; }
+  .nx-band-shade { background: linear-gradient(to top, rgb(11 21 38 / .88), rgb(11 21 38 / .35) 55%, rgb(11 21 38 / .45)); }
+}
+
+@keyframes nx-underline {
+  0% { transform: scaleX(1); transform-origin: right; }
+  45% { transform: scaleX(0); transform-origin: right; }
+  55% { transform: scaleX(0); transform-origin: left; }
+  100% { transform: scaleX(1); transform-origin: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {

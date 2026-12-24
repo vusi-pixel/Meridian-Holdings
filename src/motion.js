@@ -215,7 +215,8 @@ export async function initMotion({ heroDelay = 0 } = {}) {
   whenSeen(all('[data-wordmark]'), () => gsap.to(letters, { y: 0, duration: 1.3, stagger: .06, ease: 'power4.out' }));
 
   // The company pages have their own scenes, loaded only there
-  if (document.querySelector('.co')) (await import('./company.js')).setUpCompany();
+  if (document.querySelector('.nx')) (await import('./novaxis.js')).setUpNovaxis(heroDelay);
+  else if (document.querySelector('.co')) (await import('./company.js')).setUpCompany();
 
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 }
