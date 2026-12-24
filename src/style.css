@@ -23,13 +23,13 @@
   --logo-soft: #4b5a6c; --neon-cyan: #22c5d8;
   --vx-left: #4a4bde; --vx-mid: #3936a6; --vx-dark: #262a73; --vx-right: #393bac; --vx-x: #3d3cc3;
   --vp-face-l: #ab8547; --vp-face-d: #72592f; --vp-cap-l: #9f7c42; --vp-cap-d: #997840; --vp-sub: #9e7b42; --vp-rule: rgb(156 123 66 / .3);
-  --tr-green: #1e6b4c; --tr-ink: #101c17;
+  --tr-logo-green: #1e6b4c; --tr-logo-ink: #101c17;
 }
 .dark {
   --logo-soft: #c3cede; --neon-cyan: #72fbfd;
   --vx-left: #7a7cff; --vx-mid: #5a58dc; --vx-dark: #4347b4; --vx-right: #5f61e6; --vx-x: #6664f2;
   --vp-face-l: #d9b97b; --vp-face-d: #917b52; --vp-cap-l: #c8ab72; --vp-cap-d: #c0a46c; --vp-sub: #c9ab72; --vp-rule: rgb(199 169 113 / .3);
-  --tr-green: #3c9e74; --tr-ink: #e4eae7;   /* Terra on dark: the colours of its supplied dark-background artwork */
+  --tr-logo-green: #3c9e74; --tr-logo-ink: #e4eae7;   /* Terra on dark: the colours of its supplied dark-background artwork. Logo-only names: the Terra page keeps its own --tr-green and --tr-ink */
 }
 
 /* Height of the partner strip. The hero leaves exactly this much room, so the strip closes the first screen */
