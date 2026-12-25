@@ -3,6 +3,7 @@
 @import "@fontsource-variable/newsreader/opsz.css";   /* NovAxis headings only; the browser fetches it on that page alone */
 @source "../site";
 @source not "../brand";
+@source not "../Administration";   /* local-only folder: never part of the website */
 
 @custom-variant dark (&:where(.dark, .dark *));
 

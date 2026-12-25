@@ -3,3 +3,5 @@ dist
 data
 .env
 brand/source/pieces
+# Kept on this machine only: never published with the website
+Administration/
