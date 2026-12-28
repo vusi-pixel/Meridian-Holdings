@@ -211,13 +211,16 @@ export async function initMotion({ heroDelay = 0 } = {}) {
   }));
 
   const letters = all('[data-wordmark] [data-letter]');
-  gsap.set(letters, { y: 110 });
+  if (letters.length) gsap.set(letters, { y: 110 });
   whenSeen(all('[data-wordmark]'), () => gsap.to(letters, { y: 0, duration: 1.3, stagger: .06, ease: 'power4.out' }));
 
+  // The companies together: on every company's page and on Home. It comes first, because it decides how tall its section is
+  if (document.querySelector('[data-together]')) (await import('./together.js')).setUpTogether(lenis);
   // The company pages have their own scenes, loaded only there
   if (document.querySelector('.nx')) (await import('./novaxis.js')).setUpNovaxis(heroDelay);
   else if (document.querySelector('.vp-x')) (await import('./vantage.js')).setUpVantage();
   else if (document.querySelector('.tr-x')) (await import('./terra.js')).setUpTerra();
+  else if (document.querySelector('.st-x')) (await import('./straton/index.js')).setUpStraton(lenis);
   else if (document.querySelector('.co')) (await import('./company.js')).setUpCompany();
 
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
@@ -231,14 +234,15 @@ function setUpHero(delay) {
   if (!title) return;
   const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
   gsap.set(title, { visibility: 'visible' });
-  gsap.timeline({ delay, onComplete: () => split.revert() })
-    .fromTo(video, { scale: 1.2 }, { scale: 1, duration: 2.6, ease: 'power3.out' }, 0)
-    .from(split.lines, { yPercent: 110, duration: 1.2, stagger: .12, ease: 'power4.out' }, .25)
-    .fromTo('[data-hero-item]', { y: 28 }, { y: 0, opacity: 1, duration: 1, stagger: .12, ease: 'power3.out' }, .6)
-    .from(all('[data-file]', hero), { y: 130, duration: 1.2, stagger: .13, ease: 'power3.out', clearProps: 'transform' }, .8);
+  const opening = gsap.timeline({ delay, onComplete: () => split.revert() });
+  if (video) opening.fromTo(video, { scale: 1.2 }, { scale: 1, duration: 2.6, ease: 'power3.out' }, 0);
+  opening.from(split.lines, { yPercent: 110, duration: 1.2, stagger: .12, ease: 'power4.out' }, .25)
+    .fromTo('[data-hero-item]', { y: 28 }, { y: 0, opacity: 1, duration: 1, stagger: .12, ease: 'power3.out' }, .6);
+  const files = all('[data-file]', hero);
+  if (files.length) opening.from(files, { y: 130, duration: 1.2, stagger: .13, ease: 'power3.out', clearProps: 'transform' }, .8);
   // The film drifts as the page scrolls; on touch screens it stays put, where that drift would judder
-  if (matchMedia('(pointer: fine)').matches) gsap.to(video, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('[data-bob]', { y: 5, duration: .9, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+  if (video && matchMedia('(pointer: fine)').matches) gsap.to(video, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  if (hero.querySelector('[data-bob]')) gsap.to('[data-bob]', { y: 5, duration: .9, repeat: -1, yoyo: true, ease: 'sine.inOut' });
 }
 
 function setUpMarquee(el) {

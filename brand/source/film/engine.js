@@ -358,18 +358,21 @@ export class Engine {
         gl_FragColor = vec4(texture2D(a, vUv).rgb + c / 16. * k, 1.);
       }`, { a: { value: null }, b: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 } });
     // Very bright light rolls off to white; brand colours sit below the shoulder and pass through untouched
-    this.mOut = pass(`uniform sampler2D a, b; uniform float bloom, seed, fade, knee; uniform vec3 fadeTo; uniform vec2 size;
+    this.mOut = pass(`uniform sampler2D a, b; uniform float bloom, seed, fade, knee, photo, grain; uniform vec3 fadeTo; uniform vec2 size;
+      // for films with real footage: the curve of film stock, cool in the shadows and warm in the lights
+      vec3 stock(vec3 x) { x *= .72; vec3 c = clamp(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0., 1.); float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.10); c *= mix(vec3(.90, 1.0, 1.10), vec3(1.05, 1.0, .93), smoothstep(.02, .55, l)); return c; }
       vec3 shoulder(vec3 x) { float k = knee; if (k > .999) return x; return mix(x, k + (1. - k) * tanh(max(x - k, 0.) / (1. - k) * .55), step(k, x)); }
       vec3 enc(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
       float h(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
       void main() {
         vec2 uv = ${flip ? 'vec2(vUv.x, 1. - vUv.y)' : 'vUv'};
         vec3 c = texture2D(a, uv).rgb + texture2D(b, uv).rgb * bloom;
-        c = enc(clamp(shoulder(mix(c, fadeTo, fade)), 0., 1.));
-        vec2 q = floor(uv * size);
+        vec3 lens = c; if (photo > 0.) { vec2 e = (uv - .5) * vec2(min(size.x / size.y, 1.6), min(size.y / size.x, 1.6)); lens = stock(c * (1. - .42 * smoothstep(.18, 1.05, dot(e, e) * 1.5))); }
+        c = enc(clamp(shoulder(mix(mix(c, lens, photo), fadeTo, fade)), 0., 1.));
+        vec2 q = floor(uv * size); if (grain > 0.) { float g = h(vec3(q, seed + 5.)) + h(vec3(q, seed + 11.)) - 1.; c += g * grain * (1. - c); }
         vec3 n = vec3(h(vec3(q, seed)) - h(vec3(q, seed + 17.)), h(vec3(q, seed + 31.)) - h(vec3(q, seed + 47.)), h(vec3(q, seed + 61.)) - h(vec3(q, seed + 79.)));
         gl_FragColor = vec4(c + n / 255., 1.);
-      }`, { a: { value: this.acc.texture }, b: { value: null }, bloom: { value: 0 }, seed: { value: 0 }, fade: { value: 0 }, knee: { value: .93 }, fadeTo: { value: new THREE.Vector3() }, size: { value: new THREE.Vector2(w, h) } });
+      }`, { a: { value: this.acc.texture }, b: { value: null }, bloom: { value: 0 }, seed: { value: 0 }, fade: { value: 0 }, knee: { value: .93 }, photo: { value: 0 }, grain: { value: 0 }, fadeTo: { value: new THREE.Vector3() }, size: { value: new THREE.Vector2(w, h) } });
   }
 
   draw(material, target) { quad.material = material; this.r.setRenderTarget(target); this.r.render(quadScene, quadCam); }
@@ -429,7 +432,7 @@ export class Engine {
       this.mOut.uniforms.b.value = low.texture;
     } else this.mOut.uniforms.b.value = this.mips.at(-1).texture;
     const o = this.mOut.uniforms;
-    o.bloom.value = bloom; o.seed.value = index % 61; o.fade.value = pose.fade ?? 0; o.knee.value = film.knee ?? .93; if (pose.fadeTo) o.fadeTo.value.copy(pose.fadeTo);
+    o.bloom.value = bloom; o.seed.value = index % 61; o.fade.value = pose.fade ?? 0; o.knee.value = film.knee ?? .93; o.photo.value = pose.photo ?? 0; o.grain.value = pose.grain ?? 0; if (pose.fadeTo) o.fadeTo.value.copy(pose.fadeTo);
     this.draw(this.mOut, null);
   }
 

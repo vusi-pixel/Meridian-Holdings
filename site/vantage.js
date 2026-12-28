@@ -4,6 +4,7 @@
 // Without motion (or before the script runs) the same scenes read top to bottom with their drawings complete.
 import { work, insights } from './content.js';
 import { button, companyLogo, list } from './parts.js';
+import { together } from './together.js';
 
 const film = (name, cls, attr = 'data-bg-film', loop = true) =>
   `<video ${attr} data-src="/media/${name}" class="${cls}" poster="/media/${name}.webp" muted ${loop ? 'loop ' : ''}playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`;
@@ -301,6 +302,7 @@ ${topping(s)}
 ${projects(s)}
 ${portfolio(s)}
 ${ledger(s)}
+${together(c)}
 ${reading(s)}
 ${band(c, s)}
 </div>`;

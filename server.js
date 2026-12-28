@@ -61,8 +61,8 @@ if (production) {
     process.exit(1);
   }
   const pages = JSON.parse(await readFile(local('./dist/pages/manifest.json'), 'utf8'));
-  // Files in /assets have a content hash in their name, so they can be cached for good
-  app.use('/assets', express.static(local('./dist/client/assets'), { immutable: true, maxAge: '1y' }));
+  // Files in /assets and folders in /media carry a fingerprint of their contents in their name, so they can be cached for good
+  for (const folder of ['assets', 'media']) app.use(`/${folder}`, express.static(local(`./dist/client/${folder}`), { immutable: true, maxAge: '1y' }));
   app.use(express.static(local('./dist/client'), { index: false, redirect: false, maxAge: '1d' }));
   app.use((req, res) => {
     const file = Object.hasOwn(pages, tidy(req.path)) ? pages[tidy(req.path)] : null;

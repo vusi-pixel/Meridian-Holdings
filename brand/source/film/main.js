@@ -7,11 +7,11 @@ const engine = new Engine({ w, h, canvas: document.getElementById('c'), flip });
 engine.points = points;
 const film = await mod.default({ w, h, logo: logos[name], type, engine });
 window.film = film;
-window.still = (t, samples = 12) => { engine.frame(film, t, { samples: Math.round(samples * (film.quality?.(t) ?? 1)), index: Math.round(t * 60) }); return document.getElementById('c').toDataURL('image/png'); };
+window.still = async (t, samples = 12) => { await film.prepare?.(t); engine.frame(film, t, { samples: Math.round(samples * (film.quality?.(t) ?? 1)), index: Math.round(t * 60) }); return document.getElementById('c').toDataURL('image/png'); };
 // Renders frames [from, to) and posts the raw pixels in order
 window.run = async ({ from, to, fps, samples }) => {
   for (let i = from; i < to; i++) {
-    const t = i / fps, n = Math.round(samples * (film.quality?.(t) ?? 1));
+    const t = i / fps, n = Math.round(samples * (film.quality?.(t) ?? 1)); await film.prepare?.(t);   // a film that uses real footage loads the pictures for this moment first
     engine.frame(film, t, { samples: n, fps, index: i });
     if (engine.r.getContext().isContextLost()) throw new Error('graphics chip dropped out at frame ' + i);
     const r = await fetch('/frame?i=' + i, { method: 'POST', body: engine.pixels() });

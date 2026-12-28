@@ -1,6 +1,8 @@
 import { site, companies, partners, work, insights, steps, values, faqs, reviews, team, legal } from './content.js';
 import { vantagePage } from './vantage.js';
 import { terraPage } from './terra.js';
+import { stratonPage } from './straton.js';
+import { together, oneValley } from './together.js';
 import { list, icon, logo, eyebrow, button, tags, image, sectionHead, pageHead, formatDate, companyLogo, companyMark, markAndName } from './parts.js';
 
 const companyUrl = c => `/companies/${c.slug}`;
@@ -80,7 +82,7 @@ const callToAction = (title, text) => `
 </div></section>`;
 
 // A company as a file with a tab. Files stand one behind the other, and the selected one is open (see setUpFiles in src/motion.js)
-const fileTab = (c, mark) => `<a href="${companyUrl(c)}">${companyMark(c, `shrink-0 ${mark}`)}<span class="file-name">${c.name.replace(/ (Holdings|Properties|Systems)$/, '<span class="file-suffix"> $1</span>')}</span></a>`;
+const fileTab = (c, mark) => `<a href="${companyUrl(c)}">${companyMark(c, `shrink-0 ${mark}`)}<span class="file-name">${c.name.replace(/ (Holdings|Properties|Systems|Technologies)$/, '<span class="file-suffix"> $1</span>')}</span></a>`;
 const filePage = (c, inside, { page = '', picture = 'loading="lazy"' } = {}) => `
   <div class="file-page" ${page}>
     <img class="file-picture" src="/media/${c.card}.webp" alt="" ${picture} decoding="async">
@@ -101,7 +103,7 @@ const companyFile = (c, i) => `
 // Their pictures wait outside the page, where lazy loading would not fetch them before they are needed
 const smallFile = (c, i) => `
 <li ${fileLook(c, i)}>
-  <p class="file-tab">${fileTab(c, 'h-4.5 md:h-6.5')}</p>
+  <p class="file-tab">${fileTab(c, 'h-4.5 md:h-5 min-[90rem]:h-6')}</p>
   ${filePage(c, `${companyLogo(c, 'h-11 md:h-14')}<p>${c.line}</p>`, { page: 'aria-hidden="true"', picture: 'fetchpriority="low"' })}
 </li>`;
 
@@ -122,7 +124,7 @@ const home = () => `
   <div class="wrap relative w-full pb-10 md:pb-14">
     <h1 data-hero-title class="display max-w-4xl">Strategy, capital and space under one roof</h1>
     <div class="hero-text">
-      <p data-hero-item class="mt-6 mb-8 max-w-xl text-lg text-white/85">Meridian Holdings is the parent company of NovAxis Holdings, VXCapital, Neon, Vantage Properties and Terra Systems. Five companies, each working on problems that take years to solve well.</p>
+      <p data-hero-item class="mt-6 mb-8 max-w-xl text-lg text-white/85">Meridian Holdings is the parent company of NovAxis Holdings, VXCapital, Neon, Vantage Properties, Terra Systems and Straton Technologies. Six companies, each working on problems that take years to solve well.</p>
       <div data-hero-item>${button('/companies', 'See our companies')}</div>
     </div>
   </div>
@@ -138,14 +140,14 @@ ${partnerStrip()}
   <div class="flex flex-col">
     ${eyebrow('About the group')}
     <h2 data-fill class="h2">A meridian is a line that connects distant points. We own companies that work far apart and share one long view.</h2>
-    <p data-rise class="mt-8 mb-8 max-w-lg text-slate">One advises, one invests, one builds for orbit, one builds homes that last and one helps farms grow more with less. Meridian gives them steady ownership, shared services and a reason to pick up the phone to each other.</p>
+    <p data-rise class="mt-8 mb-8 max-w-lg text-slate">One advises, one invests, one builds for orbit, one builds homes that last, one helps farms grow more with less and one protects what countries depend on. Meridian gives them steady ownership, shared services and a reason to pick up the phone to each other.</p>
     <div data-rise>${button('/about', 'About us')}</div>
   </div>
   ${image('facade', { cls: 'aspect-4/5 md:aspect-auto md:min-h-170' })}
 </section>
 
 <section class="bg-mist py-24 md:py-32"><div class="wrap">
-  ${sectionHead('Our companies', 'Five companies, five fields')}
+  ${sectionHead('Our companies', 'Six companies, six fields')}
   <div data-files class="files" style="--n:${companies.length}">${list(companies, companyFile)}</div>
   <div data-rise class="mt-12 text-center">${button('/companies', 'View all companies')}</div>
 </div></section>
@@ -156,20 +158,15 @@ ${partnerStrip()}
   <div data-rise class="mt-14 text-center">${button('/work', 'View all work')}</div>
 </section>
 
-<section class="dark bg-navy py-24 text-white md:py-32"><div class="wrap">
-  ${sectionHead('Why one group', 'Better apart, stronger together')}
-  <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-    ${list(companies, c => `<a href="${companyUrl(c)}" data-rise class="group block"><p class="text-5xl font-medium tracking-tight">${c.verb}</p><div class="mt-6 mb-8">${companyLogo(c, 'h-16')}</div>${image(c.image, { cls: 'aspect-3/2 hover-zoom' })}</a>`)}
-  </div>
-</div></section>
+${oneValley()}
 
 <section class="wrap py-24 md:py-32" aria-roledescription="carousel" aria-label="Inside the group" data-slider>
   <div class="relative isolate aspect-4/5 overflow-hidden bg-navy text-white sm:aspect-video lg:aspect-21/9">
-    ${list([['traffic', 'novaxis', 'NovAxis starts with the business as it really runs, then works out what has to change.'], ['citylights', 'vxcapital', 'VXCapital looks for networks that people would use even if nobody mentioned the technology.'], ['earthnight', 'neon', 'Neon plans every mission from the question backwards, and from the end of its life forwards.'], ['cranes', 'vantage', 'Vantage Properties prices the problems on a site before it prices the view.'], ['terra/slide', 'terra', 'Terra Systems maps every field before the season starts, and measures every harvest after.']], ([img, slug, text], i) => `
-    <div data-slide role="group" aria-roledescription="slide" aria-label="${i + 1} of 5" class="absolute inset-0 ${i ? 'invisible' : ''}"><img src="/media/${img}.webp" alt="" class="size-full object-cover" loading="lazy"><div class="absolute inset-0 bg-linear-to-t from-navy/90 to-navy/10"></div><div data-caption class="dark absolute inset-x-6 bottom-16 mx-auto max-w-xl text-center">${companyLogo(companies.find(c => c.slug === slug), 'mx-auto mb-5 h-16 md:h-20')}<p class="text-lg md:text-xl">${text}</p></div></div>`)}
+    ${list([['traffic', 'novaxis', 'NovAxis starts with the business as it really runs, then works out what has to change.'], ['citylights', 'vxcapital', 'VXCapital looks for networks that people would use even if nobody mentioned the technology.'], ['earthnight', 'neon', 'Neon plans every mission from the question backwards, and from the end of its life forwards.'], ['cranes', 'vantage', 'Vantage Properties prices the problems on a site before it prices the view.'], ['terra/slide', 'terra', 'Terra Systems maps every field before the season starts, and measures every harvest after.'], ['straton/slide', 'straton', 'Straton Technologies tests every idea in simulation before anything moves, and leaves the decision to a person.']], ([img, slug, text], i) => `
+    <div data-slide role="group" aria-roledescription="slide" aria-label="${i + 1} of ${companies.length}" class="absolute inset-0 ${i ? 'invisible' : ''}"><img src="/media/${img}.webp" alt="" class="size-full object-cover" loading="lazy"><div class="absolute inset-0 bg-linear-to-t from-navy/90 to-navy/10"></div><div data-caption class="dark absolute inset-x-6 bottom-16 mx-auto max-w-xl text-center">${companyLogo(companies.find(c => c.slug === slug), 'mx-auto mb-5 h-16 md:h-20')}<p class="text-lg md:text-xl">${text}</p></div></div>`)}
     <button type="button" data-prev aria-label="Previous slide" class="slide-button left-4 z-10">${icon('back', 'size-5')}</button>
     <button type="button" data-next aria-label="Next slide" class="slide-button right-4 z-10">${icon('arrow', 'size-5')}</button>
-    <div data-dots class="absolute z-10 inset-x-0 bottom-7 flex justify-center gap-2" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div data-dots class="absolute z-10 inset-x-0 bottom-7 flex justify-center gap-2" aria-hidden="true">${'<i></i>'.repeat(companies.length)}</div>
   </div>
 </section>
 
@@ -184,14 +181,14 @@ ${partnerStrip()}
 </div></section>`;
 
 const about = () => `
-${pageHead('About us', 'One parent, five companies, a long horizon')}
+${pageHead('About us', 'One parent, six companies, a long horizon')}
 <section class="wrap grid gap-10 pb-24 md:grid-cols-2 md:gap-14 md:pb-32">
   ${image('roof', { cls: 'aspect-square md:aspect-auto md:min-h-140', motion: 'load' })}
   <div class="flex flex-col">
     <h2 data-rise class="text-2xl font-medium">We build and own companies in fields that reward patience.</h2>
-    <p data-rise class="mt-5 mb-8 text-slate">Meridian Holdings sits above five businesses: a consulting firm, an investment and blockchain firm, a space company, a real estate developer and an agricultural technology company. Each is run by people who know its field. The parent sets direction, looks after governance and takes the long view when the short one is tempting.</p>
+    <p data-rise class="mt-5 mb-8 text-slate">Meridian Holdings sits above six businesses: a consulting firm, an investment and blockchain firm, a space company, a real estate developer, an agricultural technology company and a defence technology company. Each is run by people who know its field. The parent sets direction, looks after governance and takes the long view when the short one is tempting.</p>
     <div data-rise class="mb-8">${button('/contact', 'Get in touch')}</div>
-    <div data-rise>${tags(['Consulting', 'Investment', 'Blockchain', 'Space', 'Real estate', 'AgriTech'])}</div>
+    <div data-rise>${tags(['Consulting', 'Investment', 'Blockchain', 'Space', 'Real estate', 'AgriTech', 'Defence technology'])}</div>
     <div data-rise class="dark mt-10 grid grid-cols-2 bg-navy text-white md:mt-auto md:ml-20">
       <div class="p-6"><p class="text-4xl font-medium tracking-tight">${companies.length}</p><p class="mt-2">companies in one group</p></div>
       ${image('limb', { motion: '' })}
@@ -231,7 +228,7 @@ ${process}
 ${team.length ? `<section class="wrap py-24 md:py-32">${sectionHead('Leadership', 'Who leads the group')}<div class="grid gap-6 md:grid-cols-3">${list(team, m => `<div data-rise class="relative">${image(m.image, { alt: m.name, cls: 'aspect-4/5' })}<div class="absolute inset-x-4 bottom-4 bg-white p-4"><h3 class="font-medium">${m.name}</h3><p class="text-sm text-slate">${m.role}</p></div></div>`)}</div></section>` : ''}`;
 
 const companiesPage = () => `
-${pageHead('Our companies', 'Five companies, five fields', 'Each company has its own team and its own way of working. They share an owner, and they share what they learn.')}
+${pageHead('Our companies', 'Six companies, six fields', 'Each company has its own team and its own way of working. They share an owner, and they share what they learn.')}
 <section class="wrap grid gap-8 pb-24 md:pb-32">${list(companies, companyRow)}</section>`;
 
 const sidebarLayout = (aside, body) => `
@@ -516,11 +513,11 @@ ${vxFocus(s)}
 ${nxSteps(s)}
 ${vxRisks(s)}
 ${nxExpect(c, s)}
+${together(c)}
 ${vxNote()}
 ${nxReading(s)}
 ${nxBand(c, s)}
-</div>
-<section class="wrap py-24 md:py-32">${sectionHead('Also in the group', 'The other companies')}<div class="grid gap-8">${list(others(companies, c.slug, companies.length - 1), companyRow)}</div></section>`;
+</div>`;
 };
 
 const novaxisPage = c => {
@@ -531,22 +528,21 @@ ${nxIntro(c, s)}
 ${nxCapabilities(s)}
 ${nxSteps(s)}
 ${nxExpect(c, s)}
+${together(c)}
 ${nxReading(s)}
 ${nxBand(c, s)}
-</div>
-<section class="wrap py-24 md:py-32">${sectionHead('Also in the group', 'The other companies')}<div class="grid gap-8">${list(others(companies, c.slug, companies.length - 1), companyRow)}</div></section>`;
+</div>`;
 };
 
 const companyPage = c => {
   if (c.slug === 'novaxis') return novaxisPage(c);
   if (c.slug === 'vxcapital') return vxPage(c);
-  if (c.slug === 'terra') return terraPage(c) + `
-<section class="wrap py-24 md:py-32">${sectionHead('Also in the group', 'The other companies')}<div class="grid gap-8">${list(others(companies, c.slug, companies.length - 1), companyRow)}</div></section>`;
-  if (c.slug === 'vantage') return vantagePage(c) + `
-<section class="wrap py-24 md:py-32">${sectionHead('Also in the group', 'The other companies')}<div class="grid gap-8">${list(others(companies, c.slug, companies.length - 1), companyRow)}</div></section>`;
+  if (c.slug === 'terra') return terraPage(c);
+  if (c.slug === 'straton') return stratonPage(c);
+  if (c.slug === 'vantage') return vantagePage(c);
   const s = c.story, dark = true;
   const middle = {
-    neon: () => coLiftoff(s) + coChapters(s) + coTrack(s, true) + coCards(s),
+    neon: () => coLiftoff(s) + coChapters(s) + coTrack(s, true) + coCards(s) + together(c),
   }[c.slug]();
   return `<div class="co co-${c.slug}">
 ${coHero(c, s)}
@@ -554,8 +550,7 @@ ${coStatement(c, s, dark)}
 ${middle}
 ${coBand(c, s)}
 </div>
-${coDetails(c)}
-<section class="wrap pb-24 md:pb-32">${sectionHead('Also in the group', 'The other companies')}<div class="grid gap-8">${list(others(companies, c.slug, companies.length - 1), companyRow)}</div></section>`;
+${coDetails(c)}`;
 };
 
 const workPage = () => `
@@ -642,9 +637,9 @@ const notFound = () => `
 
 // ---------- routes ----------
 export const routes = [
-  { path: '/', title: '', description: 'Meridian Holdings is the parent company of NovAxis Holdings, VXCapital and Neon, working in consulting, investment and blockchain, and space.', body: home },
+  { path: '/', title: '', description: 'Meridian Holdings is the parent company of six businesses in consulting, investment and blockchain, space, real estate, agricultural technology and defence technology.', body: home },
   { path: '/about', title: 'About', description: 'Why Meridian Holdings exists, how the group is organised and what we value.', body: about },
-  { path: '/companies', title: 'Companies', description: 'The five companies of Meridian Holdings: NovAxis Holdings, VXCapital, Neon, Vantage Properties and Terra Systems.', body: companiesPage },
+  { path: '/companies', title: 'Companies', description: 'The six companies of Meridian Holdings: NovAxis Holdings, VXCapital, Neon, Vantage Properties, Terra Systems and Straton Technologies.', body: companiesPage },
   ...companies.map(c => ({ path: companyUrl(c), title: c.name, description: c.line, body: () => companyPage(c) })),
   { path: '/work', title: 'Work', description: 'The kinds of problems Meridian Holdings and its companies take on, and how we approach them.', body: workPage },
   ...work.map(w => ({ path: `/work/${w.slug}`, title: w.title, description: w.summary, body: () => workDetail(w) })),
@@ -652,7 +647,7 @@ export const routes = [
   ...insights.map(a => ({ path: `/insights/${a.slug}`, title: a.title, description: a.summary, body: () => insightPage(a) })),
   { path: '/reviews', title: 'Client stories', description: 'What to expect when you work with the companies of Meridian Holdings.', body: reviewsPage },
   { path: '/faq', title: 'Questions', description: 'Answers to common questions about Meridian Holdings and its companies.', body: faqPage },
-  { path: '/contact', title: 'Contact', description: 'Get in touch with Meridian Holdings, NovAxis Holdings, VXCapital or Neon.', body: contactPage },
+  { path: '/contact', title: 'Contact', description: 'Get in touch with Meridian Holdings or any of its six companies.', body: contactPage },
   { path: '/privacy', title: legal.privacy.title, description: legal.privacy.summary, body: () => legalPage(legal.privacy) },
   { path: '/terms', title: legal.terms.title, description: legal.terms.summary, body: () => legalPage(legal.terms) },
 ];

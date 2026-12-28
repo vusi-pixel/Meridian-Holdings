@@ -7,14 +7,15 @@ import ffmpeg from 'ffmpeg-static';
 import sharp from 'sharp';
 
 const here = path.dirname(path.dirname(fileURLToPath(import.meta.url))), project = path.join(here, '../..');
-const SECONDS = { meridian: 6.2, novaxis: 6, vxcapital: 6, neon: 6.2, vantage: 6, terra: 6 };
+const SECONDS = { meridian: 6.2, novaxis: 6, vxcapital: 6, neon: 6.2, vantage: 6, terra: 6, straton: 7.4 };
+const CRF = { straton: 23 };   // real sea and clouds take far more room than drawn pictures; at 23 no difference can be seen and it stays near 4 MB (see PATIENCE in src/film.js)
 const VERSIONS = {
   web: { size: [1920, 1080], samples: 18, piece: 60, corners: 0, crf: 19, out: f => `public/media/splash/${f}.mp4` },
   phone: { size: [1080, 1920], samples: 18, piece: 60, corners: 0, crf: 19, out: f => `public/media/splash/${f}-phone.mp4` },
   '4k': { size: [3840, 2160], samples: 14, piece: 30, corners: 1, crf: 15, out: f => `brand/${f}-splash.mp4` },
 };
 const [film, only] = process.argv.slice(2);
-if (!SECONDS[film] || (only && !VERSIONS[only])) { console.log('node film/make.mjs <meridian|novaxis|vxcapital|neon|vantage|terra> [web|phone|4k]'); process.exit(1); }
+if (!SECONDS[film] || (only && !VERSIONS[only])) { console.log('node film/make.mjs <meridian|novaxis|vxcapital|neon|vantage|terra|straton> [web|phone|4k]'); process.exit(1); }
 const run = (cmd, args, o = {}) => { const r = spawnSync(cmd, args, { encoding: 'utf8', cwd: here, maxBuffer: 1 << 29, ...o }); return { ok: r.status === 0, text: `${r.stdout}${r.stderr}`, raw: r.stdout }; };
 const must = r => { if (!r.ok) throw new Error(r.text.slice(-600)); return r; };
 
@@ -36,7 +37,7 @@ for (const name of only ? [only] : Object.keys(VERSIONS)) {
   const list = path.join(here, `pieces/${film}-${name}.txt`), out = path.join(project, v.out(film));
   fs.writeFileSync(list, pieces.map(p => `file '${path.basename(p)}.mp4'`).join('\n'));
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  must(run(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(v.crf), '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+  must(run(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(name !== '4k' && CRF[film] || v.crf), '-profile:v', 'high', '-pix_fmt', 'yuv420p',
     '-x264-params', 'aq-mode=3:aq-strength=1.15:deblock=-1,-1:psy-rd=0.6,0.15:bframes=5:ref=4:keyint=120', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', out]));
   if (name !== '4k') {
     const still = must(run(ffmpeg, ['-loglevel', 'error', '-sseof', '-0.05', '-i', path.join(here, pieces.at(-1) + '.mp4'), '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], { encoding: 'buffer' }));

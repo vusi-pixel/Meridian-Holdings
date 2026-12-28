@@ -395,7 +395,238 @@ export const companies = [
       ],
     },
   },
+  {
+    slug: 'straton',
+    name: 'Straton Technologies',
+    field: 'Defence technology',
+    verb: 'Protect',
+    line: 'Advanced military technology and superintelligence, from the edge of space to the sea floor.',
+    tags: ['Defence AI', 'Autonomous systems', 'Decision support'],
+    summary: 'Straton Technologies is the defence technology company of the group. It builds the systems that let aircraft, ships, radar and undersea vehicles see and work as one, and Straton Core, the superintelligence that brings people clear choices.',
+    cover: 'straton/cover',
+    image: 'straton/image',
+    card: 'straton/card',
+    points: ['One intelligence across every machine', 'Tested in simulation before anything moves', 'A person approves every action that matters'],
+    cta: 'Tell us what you need to protect.',
+    expect: 'We begin with the problem and the limits, agreed in writing. Everything is tested in simulation first, and your people stay in charge from the first trial to the last day of service.',
+    sections: [
+      { h: 'What Straton does', p: ['Straton Technologies builds advanced military technology for aircraft, ships, ground stations and undersea vehicles, and the superintelligence that joins them into one picture. It works with governments, and with the companies that keep countries running.'] },
+      { h: 'What we build', p: ['One system for each layer of the world, and one mind for all of them.'], list: ['High Watch: for aircraft that fly without a crew, above the weather', 'Wing Team: for pilots and crewless aircraft that fly together', 'Ground Post: for the radar and cameras that look after one place', 'Sea Patrol: for ships with nobody on board', 'Deep Survey: for vehicles that work on the sea floor', 'Straton Core: the superintelligence that runs through all of them'] },
+      { h: 'Who decides', p: ['Core watches, works out what is happening and brings a short list of choices, with reasons. A person makes the decision, and every decision is recorded.'] },
+    ],
+    // Straton has its own page (site/straton.js), with its motion in src/straton. The splash film is drawn in brand/source/film/straton.js.
+    // The aircraft, the radar, the ship and the undersea vehicle are real, from footage in the public domain (sources, conditions and what
+    // each clip shows: brand/source/README.md). Straton does not build them, and the page says so. What the notes say about them is taken from
+    // the public pages of their makers and operators. The other films: Mixkit, Free License; the Earth at night is NASA's.
+    // NOT YET CONFIRMED: Straton's five systems, their names, Straton Core and everything said about how they work were written by Claude as
+    // design intent. So were the ways of working and the promise that a person approves every action. Check them before launch.
+    story: {
+      label: 'Straton Technologies · Defence AI',
+      title: 'Intelligence from the edge of space to the sea floor',
+      heroText: 'Straton Technologies builds advanced military technology and superintelligence, for governments and for the companies that keep countries running.',
+      heroShown: 'Shown: F-35As over the Pacific',
+      heroLink: 'Begin the descent',
+      ideaLabel: 'The idea',
+      idea: 'Straton takes its name from strata: layers. We build one system for each layer of the world, and one intelligence that runs through all of them. It watches, works out what is happening and brings a person the choices. The person decides.',
+      layersTitle: 'Five layers, one mind',
+      // The aircraft that comes apart. What the notes say about the F-35 is on the public pages of its maker and of the U.S. Air Force (brand/source/README.md)
+      apart: {
+        label: 'The idea, in one aircraft', h: 'Every eye it has feeds one picture',
+        p: 'An F-35 looks in every direction at once. One computer joins what it finds and shows its pilot a single picture. Keep scrolling to see where that picture comes from.',
+        notes: [
+          { h: 'A radar with nothing to turn', p: 'The flat face behind the nose steers its beam electronically, so it can look from one place to the next in an instant.' },
+          { h: 'An eye for heat', p: 'The sensor under the chin finds and follows things by the warmth they give off, by day and by night.' },
+          { h: 'It all ends up in the helmet', p: 'Six more infrared cameras cover every side. The helmet draws what they see in front of the pilot’s eyes, even through the floor.' },
+          { h: 'The strength to carry it', p: 'One F135 engine gives 43,000 pounds of thrust. That is a push of about 19 tonnes.' },
+        ],
+        end: { h: 'Straton Core is designed to do this for a whole team', p: 'Not one aircraft and one pilot, but every machine, sensor and person you have. What each of them sees becomes one picture, and a person decides what to do.' },
+        shown: 'Shown: an F-35A, from real photographs. Straton does not build this aircraft.',
+        alt: 'An F-35 taken apart in the air: radar, canopy, wings, tail and engine stand apart from the body, and gold lines run from its sensors to the pilot',
+      },
+      // Each system is shown with a real machine of the kind it is for. film: that machine; use.film: the system at work. Where each note points to
+      // is measured in the film (src/straton/paths.js, and SPOTS in src/straton/index.js). height: what the altimeter reads there
+      systems: [
+        {
+          id: 'high', h: 'High Watch', role: 'For aircraft that fly without a crew', height: 18000, place: 'About 18,000 m', film: 'hawk',
+          p: 'Far above the weather, some aircraft now stay up for more than a day at a time. High Watch goes through everything they see as they see it, so that nothing has to be noticed by chance.',
+          notes: [
+            { h: 'Nobody on board', p: 'The bulge over the nose is not a cockpit. It covers the antenna that keeps the aircraft in touch by satellite.' },
+            { h: 'Wings for the long haul', p: 'They span almost 40 metres. An aircraft like this can stay up for more than 30 hours.' },
+            { h: 'One map from every sensor', p: 'Radar, infrared and camera pictures usually go to different people. High Watch lays them over each other, on one map of the region.' },
+          ],
+          shown: 'Shown: an RQ-4 Global Hawk',
+          use: { h: 'Watch a whole region at once', p: 'From up here, one aircraft can follow ships, storms, fires and borders across an area that would take a fleet to patrol. High Watch points out what has changed.', list: ['Borders and coastlines', 'Wildfire and flood response', 'Communications after a disaster'], film: 'straton/region', finds: ['A fire line, growing', 'A ship that has gone quiet', 'A town without power'] },
+        },
+        {
+          id: 'team', h: 'Wing Team', role: 'For pilots and crewless aircraft that fly together', height: 5000, place: 'About 5,000 m', film: 'four',
+          p: 'Wing Team lets a group of aircraft plan as one. Give them an area and a goal, and they divide the work between themselves.',
+          notes: [
+            { h: 'What one sees, all see', p: 'The gold lines show what the four would share: position, fuel, and whatever each of them has found.' },
+            { h: 'Old and new together', p: 'The two smaller ones are T-38 trainers, a type that first flew in 1959. Wing Team is designed to work with the aircraft you already have.' },
+            { h: 'If one turns back', p: 'The others close the gap and share out its work. Nobody has to tell them to.' },
+          ],
+          shown: 'Shown: two F-35s and two T-38s over Oklahoma',
+          use: { h: 'Search a mountain before dark', p: 'The team sweeps the slopes in parallel lines. When one aircraft finds something warm, the nearest ones turn to confirm it and stay overhead until help arrives.', list: ['Search and rescue', 'Convoy and route protection', 'Surveys after a disaster'], film: 'straton/snow', finds: ['Two people, sheltering'] },
+        },
+        {
+          id: 'post', h: 'Ground Post', role: 'For radar and cameras on the ground', height: 100, place: 'On the ground', film: 'post',
+          p: 'Ground Post looks after the sky around one place: an airport, a power station, a base. It works with the sensors that already stand there.',
+          notes: [
+            { h: 'A beam that jumps', p: 'The panel steers its beam electronically. It can stay with one aircraft and go on searching for others.' },
+            { h: 'Every side in turn', p: 'The whole panel turns as well, so nothing can come up from behind.' },
+            { h: 'It learns what is normal', p: 'Birds at dusk, the evening flight, the crane at the harbour. Once Ground Post knows the usual traffic, the unusual stands out.' },
+          ],
+          shown: 'Shown: an AN/TPS-80 radar in Lithuania',
+          use: { h: 'Tell a bird from a drone', p: 'Ground Post follows everything in the air around a site. It sets aside birds and scheduled flights, and raises only what should not be there.', list: ['Airports and airfields', 'Power and water sites', 'Bases and public events'], film: 'straton/field', finds: ['Birds', 'Airliner, on schedule', 'Small drone, no flight plan'] },
+        },
+        {
+          id: 'sea', h: 'Sea Patrol', role: 'For ships with nobody on board', height: 0, place: 'Sea level', film: 'ranger',
+          p: 'A ship without a crew can stay out when others have to come home. Sea Patrol steers it, keeps watch, and knows when to ask a person.',
+          notes: [
+            { h: 'Eyes above the waves', p: 'Radar and cameras stand as high as they can, because no ship can see past the horizon.' },
+            { h: 'In touch by satellite', p: 'Domes like these shelter satellite antennas. Through them, people ashore stay in charge.' },
+            { h: 'Room to carry things', p: 'With no crew to house, the deck is free for whatever the task needs, such as containers of relief supplies.' },
+          ],
+          shown: 'Shown: Ranger, a ship that can sail without a crew',
+          use: { h: 'Know who is out there', p: 'Most ships say who they are. Sea Patrol looks for the ones that do not. It approaches, identifies them and stays with them until a person decides what happens next.', list: ['Coastguard and fisheries', 'Ports and offshore energy', 'Escort for merchant ships'], film: 'straton/wake', finds: ['Vessel under way, no signal'] },
+        },
+        {
+          id: 'deep', h: 'Deep Survey', role: 'For vehicles that work on the sea floor', height: -3700, place: 'About 3,700 m down', film: 'vehicle',
+          p: 'The sea floor lies about 3,700 metres down on average. No daylight gets there, and radio does not work. Deep Survey is for the vehicles that do.',
+          notes: [
+            { h: 'It brings its own daylight', p: 'Everything you see here is lit by the vehicle’s own lamps. A few metres further on, it is completely dark.' },
+            { h: 'It can pick things up', p: 'The arm at the front lifts samples from the sea floor. Deep Survey keeps a record of where each one lay.' },
+            { h: 'A long cable, for now', p: 'People on a ship steer this vehicle through a cable. Deep Survey is designed for the ones that will have to decide for themselves.' },
+          ],
+          shown: 'Shown: Deep Discoverer, filmed by NOAA Ocean Exploration',
+          use: { h: 'Guard what lies on the seabed', p: 'Nearly all data between continents travels through cables on the sea floor. Deep Survey follows them metre by metre, and shows what has changed since the last visit.', list: ['Cables and pipelines', 'Harbour floors', 'Searches for lost objects'], film: 'straton/ledge', finds: ['The edge it follows', 'Not here last time'] },
+        },
+      ],
+      // after the sea floor: along a real flight line, frame by frame, and then up above it, where gold lines join all the aircraft
+      flight: {
+        label: 'The flight line',
+        first: { h: 'Forty-two aircraft', p: 'One behind another, each with its own radar, its own cameras and its own pilot.' },
+        then: { h: 'One picture', p: 'This is what Straton Core is for. What the first one sees, the last one knows.' },
+        shown: 'Shown: F-35As at Eielson Air Force Base, Alaska. The gold lines are ours',
+        alt: 'A long line of F-35s on a runway in the snow, seen from the side',
+      },
+      core: {
+        label: 'Straton Core · Superintelligence', h: 'One mind for all of them',
+        steps: [
+          { h: 'It sees', p: 'Every machine, sensor and report becomes one picture, kept up to date.' },
+          { h: 'It plays the situation forward', p: 'Core runs what is happening forward thousands of times, to see where each choice could lead.' },
+          { h: 'It sets aside what fails', p: 'Futures that break the law, the orders or the limits you set are removed before anyone is shown them.' },
+          { h: 'A person decides', p: 'What remains is a short list, with the reasons, the cost and what could go wrong.' },
+        ],
+      },
+      drill: { label: 'Try it', h: 'You have the watch', p: 'A drill with invented data. It is night, and something is moving towards an undersea cable. Core has three suggestions. Nothing happens until you approve one.' },
+      forHead: 'Who it is for',
+      forWhom: [
+        { h: 'For governments', film: 'straton/coast', p: 'Defence, coastguard, border, civil protection and disaster agencies. We work within the export, procurement and oversight rules of each country.', list: ['Airspace and border awareness', 'Maritime patrol, search and rescue', 'Disaster response', 'Protection of critical sites'] },
+        { h: 'For private companies', film: 'straton/dishes', p: 'Core can work without any of the machines above. The same intelligence is applied to networks, ports, fleets and energy systems, and can run on your own servers.', list: ['Ports, shipping and logistics', 'Power, water and telecoms networks', 'Offshore energy and undersea cables', 'Crisis planning and simulation'] },
+      ],
+      runLabel: 'How an engagement runs',
+      runTitle: 'Proven in simulation, then in the field',
+      run: [
+        { h: 'Brief', p: 'You describe the problem and the limits. We agree both in writing before any work begins.' },
+        { h: 'Simulate', p: 'We test the idea against thousands of situations in simulation before anything moves.' },
+        { h: 'Trial', p: 'The system runs at your site, on a few machines at first, with your people in charge.' },
+        { h: 'Field', p: 'The system goes into service, with training, maintenance and a record of every decision.' },
+      ],
+      // The sentence that begins "The appearance of" has to stay exactly as it is: the U.S. military asks for it wherever its footage is used commercially
+      credits: {
+        h: 'About the pictures',
+        p: [
+          'The F-35s, the Global Hawk, the radar and the ship come from films and photographs released by the U.S. military. We softened their unit markings and graded the colours. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.',
+          'The sea floor was filmed by NOAA Ocean Exploration, and the Earth at night by NASA.',
+          'Straton does not build any of the machines shown, and is not connected with those who make or operate them. In the simulated views, everything that is found is invented.',
+        ],
+      },
+      reading: [
+        ['work', 'guarding-an-undersea-cable'],
+        ['insight', 'who-decides-when-machines-can'],
+        ['insight', 'what-a-holding-company-does'],
+      ],
+    },
+  },
 ];
+
+// ---------- how the companies help each other ----------
+// One element, on every company's page (site/together.js, with its motion in src/together.js): a globe with this company on one half and
+// each of the other five on the other. Every pair is written once, 'giver>receiver', and shown on both companies' pages, so the two always agree.
+// NOT YET CONFIRMED: all of this was written by Claude from what each company's page says it does. It describes how the companies can
+// work together, not deals or projects that exist. Check it before launch.
+export const gives = {
+  'novaxis>vxcapital': ['A second look at the business', 'Before VXCapital backs a company, NovAxis can test whether its customers, prices and costs add up.'],
+  'vxcapital>novaxis': ['The questions an investor will ask', 'VXCapital knows what makes a funder say no. Clients who are about to raise money hear it early, while there is time to fix it.'],
+
+  'novaxis>neon': ['A business case for every mission', 'NovAxis works out who needs the data, what it is worth to them and when they need it, before a satellite is designed.'],
+  'neon>novaxis': ['A market seen from above', 'Satellite pictures show how ports, roads and building sites are changing in a place a client is thinking of entering.'],
+
+  'novaxis>vantage': ['Who will live there, and why', 'Before Vantage buys land, NovAxis studies who is moving to the area, what they can pay and what is already planned nearby.'],
+  'vantage>novaxis': ['What a building really costs', 'Vantage builds for a living, so a client opening in a new city gets honest figures for space, fit-out and upkeep.'],
+
+  'novaxis>terra': ['The first farms to talk to', 'NovAxis compares regions, crops and growers, so that Terra starts where its systems will pay for themselves soonest.'],
+  'terra>novaxis': ['Facts from the field', 'Clients in food and farming can plan with measured yields and water use in place of industry averages.'],
+
+  'novaxis>straton': ['Limits agreed in writing', 'Straton’s work begins with who decides and who answers for it. NovAxis helps a client’s board settle both.'],
+  'straton>novaxis': ['A plan that has been rehearsed', 'Straton Core can run a decision forward thousands of times. A leadership team sees where a plan breaks before anyone carries it out.'],
+
+  'vxcapital>neon': ['Funding that can wait', 'A mission takes years. VXCapital can shape the money around its stages: design, launch, first data.'],
+  'neon>vxcapital': ['Proof that work is moving', 'A picture from orbit shows whether a funded site is being built, planted or left alone.'],
+
+  'vxcapital>vantage': ['Ownership that is easy to check', 'Shares in a building can be kept on a shared ledger, so that buyers, lenders and managers all read the same record.'],
+  'vantage>vxcapital': ['Assets you can walk through', 'A token is only as good as the property behind it. Vantage knows how to inspect the land, the building and the leases.'],
+
+  'vxcapital>terra': ['Finance that follows the season', 'A farm spends for months before it earns. VXCapital can shape repayments around the harvest.'],
+  'terra>vxcapital': ['Harvests a lender can rely on', 'Yield, water and inputs are measured the same way every year, so investors see how a farm is really doing.'],
+
+  'vxcapital>straton': ['Records nobody can quietly change', 'Straton records who decided what, and when. On a shared ledger, any later change to that record would show.'],
+  'straton>vxcapital': ['Someone to guard the keys', 'Whoever holds the keys to a digital asset holds the asset. Straton helps to protect the people, rooms and networks that keep them.'],
+
+  'neon>vantage': ['The ground, before the offer', 'Years of satellite pictures can show flooding, heat and ground that has moved, before Vantage bids for a plot.'],
+  'vantage>neon': ['A clear view of the sky', 'Ground stations need open land, power and quiet. Vantage knows how to find a site, build on it and look after it.'],
+
+  'neon>terra': ['Every field, seen from orbit', 'Small satellites pass over often enough to show a crop in trouble while there is still time to act.'],
+  'terra>neon': ['The truth on the ground', 'Soil probes and harvest records tell Neon whether the picture from orbit was right.'],
+
+  'neon>straton': ['A link where there are no masts', 'Far out at sea, a satellite can carry messages and positions between a crewless ship and the people in charge of it.'],
+  'straton>neon': ['A signal that is hard to disturb', 'Anyone who can reach a satellite’s command link can reach the satellite. Straton helps to protect it, and the ground stations with it.'],
+
+  'vantage>terra': ['Room to grow in the city', 'Roofs, courtyards and grounds are planned for planting from the first drawing, with the water and the weight allowed for.'],
+  'terra>vantage': ['Gardens that drink less', 'Probes in the soil tell the irrigation when to start and stop, so that the grounds stay green on less water.'],
+
+  'vantage>straton': ['Buildings made for the work', 'Control rooms and workshops need security built into them. Vantage can plan the walls, the access and the power around it.'],
+  'straton>vantage': ['Safe without feeling watched', 'Sensors that can tell a fox from a stranger raise fewer false alarms, so residents are left in peace.'],
+
+  'terra>straton': ['A hard place to practise', 'Dust, mud and long days show what a sensor or a drone can take. Terra’s fields are a fair test.'],
+  'straton>terra': ['An eye on the far pump', 'Pumps, stores and machines stand alone for days. Straton’s sensors can tell the farm when something is wrong.'],
+};
+
+// The heading on each company's page, and the order in which the other five arrive
+export const together = {
+  novaxis: { title: 'Good advice knows who to call', order: ['vxcapital', 'neon', 'vantage', 'terra', 'straton'], intro: 'Five other companies share our owner. When a client’s question touches land, money, food, space or security, we ask the people who work in it. They come to us with questions of their own.' },
+  vxcapital: { title: 'Capital works harder in company', order: ['vantage', 'terra', 'neon', 'straton', 'novaxis'], intro: 'We share an owner with companies that build, farm, launch, protect and advise. They show us how things work in practice. We help them pay for what takes time.' },
+  neon: { title: 'What we see from orbit, others put to work', order: ['terra', 'straton', 'vantage', 'vxcapital', 'novaxis'], intro: 'A picture from space only matters to someone who can act on it. Five companies in the group can, and each of them makes our missions better in return.' },
+  vantage: { title: 'Good addresses have good neighbours', order: ['terra', 'neon', 'straton', 'vxcapital', 'novaxis'], intro: 'A home depends on more than its walls. Five companies in the group help us choose the ground, fund the work, water the gardens and keep the place safe. Each of them gets something back.' },
+  terra: { title: 'No field is an island', order: ['neon', 'vantage', 'vxcapital', 'straton', 'novaxis'], intro: 'A farm depends on weather, money, markets and safety as much as on soil. Five companies in the group work on those every day, and each has a use for what our fields can tell them.' },
+  straton: { title: 'No one keeps watch alone', order: ['neon', 'novaxis', 'vxcapital', 'vantage', 'terra'], intro: 'Keeping a place safe starts long before anything goes wrong. Five companies in the group help us see further, plan better and test harder, and each of them is safer for it.' },
+};
+export const owner = { title: 'One owner, so the introduction is already made', p: 'Meridian Holdings owns all six companies. A question that crosses two fields takes one conversation.', link: 'Meet all six companies' };
+
+// Home: one example that passes through all six companies and comes back to the first
+export const valley = {
+  label: 'Why one group', title: 'Better apart, stronger together',
+  intro: 'Take a dry valley that could become a place to live. It is an example, not a real site, and it shows how the work passes from one company to the next.',
+  steps: [
+    { slug: 'neon', p: 'From orbit, Neon shows where the valley holds water, how hot it gets and where the ground has moved.', hands: ['A picture of the land', 'So the plan begins with the valley as it is.'] },
+    { slug: 'novaxis', p: 'NovAxis asks who would live there, what they would need and what it would cost. If the answer is no, it stops here.', hands: ['A plan, with its reasons', 'So investors can see what they would be paying for.'] },
+    { slug: 'vxcapital', p: 'VXCapital shapes the funding, released stage by stage against records that everyone can check.', hands: ['The money for each stage', 'So building never runs ahead of the budget.'] },
+    { slug: 'vantage', p: 'Vantage builds the homes where the ground is firm, and lays pipes and cables that will last for decades.', hands: ['Gardens, roofs and open land', 'So food and shade belong to the place from the start.'] },
+    { slug: 'terra', p: 'Terra plants the land, and lets probes in the soil decide when to water it.', hands: ['Readings from every pump', 'So a fault is noticed before the taps run dry.'] },
+    { slug: 'straton', p: 'Straton watches over the water, the power and the network, and tells a person when something is wrong.', hands: ['What has changed on the ground', 'So the next picture from orbit looks in the right place, and the circle begins again.'] },
+  ],
+};
 
 // The logos in the "Our Partners" strip on the home page, in this order. The files are in public/media/partners; sizes are in pixels on a large screen.
 // They come from the companies' own websites (Mercedes: Wikimedia Commons, the same shapes as the team's own file).
@@ -478,9 +709,33 @@ export const work = [
       { h: 'What you are left with', p: ['Water applied where and when the crop needs it, a meter reading for every block, and a figure for water per tonne that the farm can follow from season to season and show to its buyers and regulators.'] },
     ],
   },
+  {
+    slug: 'guarding-an-undersea-cable', title: 'Guarding an undersea cable', company: 'straton', tags: ['Undersea', 'Critical infrastructure'], cover: 'straton/work-cover', image: 'straton/work-image',
+    summary: 'A country that depends on a handful of cables, and wanted to know what was happening near them before a fault, not after.',
+    facts: { 'Led by': 'Straton Technologies', 'Suited to': 'Governments and cable operators', 'Starts with': 'A survey of the route' },
+    intro: 'A cable fault is usually discovered when the network slows down. By then the ship that caused it has gone, and the seabed has already begun to cover the evidence.',
+    sections: [
+      { h: 'The problem', p: ['Most of a country’s data can depend on a few cables, each hundreds of kilometres long and lying where nobody can see it. Patrol ships are too few to watch the whole route, and nobody has a record of what the seabed looked like last month.'] },
+      { h: 'How we approach it', p: ['We start with a record of the route as it is today, then watch for change. Machines do the watching; people decide what to do about what they find.'], list: ['Survey the route and record every metre of the seabed', 'Agree what counts as a warning, and who is told', 'Rehearse likely events in simulation with the people on duty', 'Watch the surface and the seabed together', 'Compare each new survey with the last'] },
+      { h: 'What you are left with', p: ['A dated record of the whole route, a clear order of action when something approaches it, and evidence that can be shown to an insurer, a court or another government.'] },
+    ],
+  },
 ];
 
 export const insights = [
+  {
+    slug: 'who-decides-when-machines-can', title: 'Who decides, when a machine could?', tag: 'Defence technology', date: '2026-12-27', cover: 'straton/insight-cover', image: 'straton/insight-image',
+    summary: 'Machines can now see, compare and recommend faster than any team. That makes the question of who decides more important, not less.',
+    body: [
+      { p: 'A system that watches a coastline can compare every vessel on it with its route, its history and the weather, in the time it takes a person to read one line. It is tempting to let it act on what it finds. We think the better question is what it should bring to a person, and in what form.' },
+      { list: ['Show the choices, not only the best one', 'Give the reason for each in a sentence', 'Say what could go wrong, and how likely that is', 'Say what the system does not know', 'Record who decided, when and why'], ordered: true },
+      { h: 'Speed is not the same as haste', p: 'Most situations leave more time than they seem to. A machine that has already compared the options gives that time back to the person on duty, who can spend it on judgement instead of gathering facts.' },
+      { image: true },
+      { h: 'Limits come first', p: 'What a system may never do has to be settled before it is switched on, in writing, by the people who will answer for it. Limits added later tend to be added after something has gone wrong.' },
+      { quote: 'The machine should shorten the search. It should not shorten the thought.' },
+      { p: 'This article is general information and does not describe any particular system in service.' },
+    ],
+  },
   {
     slug: 'a-field-is-not-one-place', title: 'A field is not one place: the case for farming by zone', tag: 'AgriTech', date: '2026-12-24', cover: 'terra/insight-cover', image: 'terra/insight-image',
     summary: 'Soil, water and yield change from one end of a field to the other. Why the first step in precision farming is a map, not a machine.',
@@ -575,7 +830,7 @@ export const values = [
 ];
 
 export const faqs = [
-  ['What is Meridian Holdings?', 'Meridian Holdings is the parent company of four businesses: NovAxis Holdings in consulting, VXCapital in investment and blockchain, Neon in space, and Vantage Properties in real estate.'],
+  ['What is Meridian Holdings?', 'Meridian Holdings is the parent company of six businesses: NovAxis Holdings in consulting, VXCapital in investment and blockchain, Neon in space, Vantage Properties in real estate, Terra Systems in agricultural technology, and Straton Technologies in defence technology.'],
   ['Are the companies run separately?', 'Yes. Each has its own field and its own way of working. Meridian provides ownership, direction and shared services.'],
   ['Which company should I contact?', 'If you know, choose it on the contact form. If you are unsure, choose Meridian Holdings and we will pass your message to the right team.'],
   ['Can I work with more than one company at once?', 'Yes. Some problems cross boundaries, such as a space venture that needs both a business plan and funding. In those cases the companies work as one team.'],
@@ -597,7 +852,7 @@ export const legal = {
     body: [
       ['What we collect', 'If you send the contact form we receive the name, email, phone number and message you enter, and which company you chose. If you join the newsletter we receive your email address.'],
       ['Why we collect it', 'We use contact details to reply to you, and newsletter addresses to send the newsletter. We do not sell personal information.'],
-      ['Sharing', 'Your message may be passed between Meridian Holdings, NovAxis Holdings, VXCapital and Neon so that the right team can answer it.'],
+      ['Sharing', 'Your message may be passed between Meridian Holdings and its companies (NovAxis Holdings, VXCapital, Neon, Vantage Properties, Terra Systems and Straton Technologies) so that the right team can answer it.'],
       ['Cookies', 'This site does not use advertising or tracking cookies.'],
       ['How long we keep it', 'We keep messages for as long as we need them to deal with your enquiry, and newsletter addresses until you unsubscribe.'],
       ['Your choices', 'You can ask to see, correct or delete the information we hold about you by sending a message through the contact form.'],

@@ -4,11 +4,14 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { render, routes, missing } from '../site/render.js';
+import { mediaNames, readNames, renameFolders, withNames } from './media.js';
 
 const local = path => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 await rm(local('dist'), { recursive: true, force: true });
-await build({ root: local('.'), build: { outDir: 'dist/client' }, logLevel: 'warn' });
+const names = await readNames(local('public/media'));
+await build({ root: local('.'), build: { outDir: 'dist/client' }, logLevel: 'warn', plugins: [mediaNames(names)] });
+await renameFolders(local('dist/client/media'), names);
 
 const template = await readFile(local('dist/client/index.html'), 'utf8');
 await rm(local('dist/client/index.html'));
@@ -17,7 +20,7 @@ await mkdir(local('dist/pages'), { recursive: true });
 const manifest = {};
 for (const { path } of [...routes, missing]) {
   const file = `${path === '/' ? 'home' : path.slice(1).replaceAll('/', '--')}.html`;
-  await writeFile(local(`dist/pages/${file}`), render(path, template).html);
+  await writeFile(local(`dist/pages/${file}`), withNames(render(path, template).html, names, true));
   manifest[path] = file;
 }
 await writeFile(local('dist/pages/manifest.json'), JSON.stringify(manifest, null, 2));

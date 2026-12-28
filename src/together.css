@@ -1,0 +1,126 @@
+/* The companies together (site/together.js, src/together.js): a globe whose dividing line is a meridian, and what crosses it.
+   Laid out three times: read top to bottom without motion, with the globe held at the top on narrow screens ("tg-live"),
+   and as one scene that holds the screen on wide ones ("tg-wide"). */
+@layer components {
+  .tg { --tg-soft: rgb(255 255 255 / .74); --tg-line: rgb(255 255 255 / .18); --side: max(1.5rem, calc((100vw - 1344px) / 2 + 1.5rem)); position: relative; background: var(--tg-bg); color: #fff; }
+  .tg-group { --tg-bg: var(--color-navy); }
+  .tg-novaxis { --tg-bg: #0b1526; }
+  .tg-vxcapital { --tg-bg: #070818; }
+  .tg-neon { --tg-bg: #03080d; }
+  .tg-vantage { --tg-bg: #0e0d0b; }
+  .tg-terra { --tg-bg: #0b1511; }
+  .tg-straton { --tg-bg: #090b0e; }
+
+  .tg-hold { padding-block: 6rem; }
+  .tg-head { padding-inline: var(--side); }
+  .tg-head h2 { margin-top: 1.25rem; max-width: 14em; }
+  .tg-intro { margin-top: 1.5rem; max-width: 36rem; text-wrap: pretty; }
+  .tg-stage { display: none; }
+
+  .tg-list { margin: 3.5rem var(--side) 0; }
+  .tg-pair { display: grid; gap: 1.75rem 4rem; padding-block: 2.75rem; border-top: 1px solid var(--tg-line); }
+  .tg-pair p { text-wrap: pretty; }
+  .tg-p { color: var(--tg-soft); }
+  .tg-h4 { font-size: clamp(1.35rem, 1.75vw, 1.7rem); line-height: 1.2; font-weight: 500; letter-spacing: -.022em; text-wrap: balance; }
+  .tg-pair h4 { margin-top: .65rem; text-wrap: balance; }
+  .tg-pair h4 + p { margin-top: .65rem; }
+  .tg-mark { height: 1.3rem; }
+  .tg-label { display: flex; align-items: center; gap: .7rem; font-size: .95rem; line-height: 1.6rem; font-weight: 500; white-space: nowrap; }
+  .tg-verb { font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1.05; letter-spacing: -.035em; }
+  .tg-verb + p { margin-top: .9rem; }
+  .tg-who a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; }
+  .tg-logo { height: 3.5rem; }
+  .tg-field { font-size: .95rem; color: var(--tg-soft); }
+  .tg-visit { display: inline-flex; align-items: center; gap: .6rem; margin-top: 1rem; padding-block: .25rem; font-weight: 500; }
+  .tg-visit svg { transition: translate .5s cubic-bezier(.2, .8, .2, 1); }
+  .tg-visit:hover svg { translate: .35rem 0; }
+  .tg-end { display: grid; justify-items: start; gap: 1.5rem; padding: 3rem var(--side) 0; }
+  .tg-end > p { max-width: 14em; text-wrap: balance; }
+  .tg-end > p + p { max-width: 30rem; }
+
+  /* The still globe: two pictures and the line between them, the same curve the moving one draws (JOIN in src/together.js) */
+  .tg-disc { position: relative; width: min(100%, 17rem); aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+  .tg-face, .tg-face img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tg-face img { object-fit: cover; }
+  .tg-face:not(:only-child) img { width: 62%; object-position: var(--at, 50%) 50%; }
+  .tg-face + .tg-face img { left: 32%; width: 68%; }
+  .tg-face:first-child:not(:only-child) { z-index: 1; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M67.5 194.6A100 20.2 -71 0 1 126.7 6.7L100 0H0V200H67Z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+  .tg-face-novaxis { --at: 34%; }
+  .tg-face-vxcapital { --at: 78%; }
+  .tg-face-neon { --at: 55%; }
+  .tg-face-vantage { --at: 42%; }
+  .tg-face-terra { --at: 74%; }
+  .tg-disc::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 50%; box-shadow: inset 1.4rem -1.6rem 3.5rem rgb(0 0 0 / .55), inset 0 0 0 1px rgb(255 255 255 / .2); }
+  .tg-disc:has(.tg-face + .tg-face)::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Cpath d='M67.5 194.6A100 20.2 -71 0 1 126.7 6.7' stroke='%239db9ff' stroke-opacity='.35' stroke-width='4'/%3E%3Cpath d='M67.5 194.6A100 20.2 -71 0 1 126.7 6.7' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+
+  @media (width >= 40rem) { .tg-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tg-who { grid-column: 1 / -1; } }
+  @media (width >= 64rem) {
+    .tg:not(.tg-live) .tg-pair { grid-template-columns: 17rem repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+    .tg:not(.tg-live) .tg-disc { grid-row: 1 / 3; }
+    .tg:not(.tg-live) .tg-who { grid-column: 2 / 4; }
+  }
+
+  /* ---------- with motion ---------- */
+  .tg-live .tg-disc { display: none; }
+  .tg-live .tg-stage { display: block; }
+  .tg-globe { position: absolute; left: 50%; top: var(--mid); width: calc(var(--d) * 1.24); aspect-ratio: 1; margin: calc(var(--d) * -.62) 0 0 calc(var(--d) * -.62); pointer-events: none; }
+  .tg-globe canvas { display: block; width: 100%; height: 100%; }
+  .tg-index { position: absolute; inset-inline: 0; width: fit-content; margin-inline: auto; display: flex; }
+  .tg-index a { position: relative; display: grid; width: 3.25rem; height: 2.75rem; place-items: center; opacity: .42; transition: opacity .5s; }
+  .tg-index a:is(:hover, [aria-current]) { opacity: 1; }
+  .tg-index a::after { content: ""; position: absolute; inset: auto .6rem 0; height: 2px; background: currentColor; scale: 0 1; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
+  .tg-index a[aria-current]::after { scale: 1 1; }
+  .tg-index .tg-mark { height: 1.35rem; }
+
+  /* Narrow screens: the globe stays at the top and turns while the words pass beneath it */
+  .tg-live:not(.tg-wide) { --d: min(32svh, 70vw); --mid: 47%; --band: 45svh; }
+  .tg-live:not(.tg-wide) .tg-hold { padding-bottom: 3rem; }
+  .tg-live:not(.tg-wide) .tg-stage { position: sticky; top: 0; z-index: 2; height: var(--band); margin-top: 1rem; }
+  .tg-live:not(.tg-wide) .tg-stage::before { content: ""; position: absolute; inset: 0 0 -1.75rem; background: linear-gradient(var(--tg-bg) calc(100% - 1.75rem), transparent); }
+  .tg-live:not(.tg-wide) .tg-index { bottom: 0; }
+  .tg-live:not(.tg-wide) .tg-list { margin-top: 2.25rem; }
+  .tg-live:not(.tg-wide) .tg-pair { align-content: start; min-height: 58svh; padding-block: .5rem 5rem; border: 0; scroll-margin-top: calc(var(--band) + 1.5rem); }
+  .tg-live:not(.tg-wide) .tg-logo { height: 3rem; }
+  .tg-live:not(.tg-wide) .tg-end { min-height: 46svh; align-content: start; padding-top: .5rem; }
+  @media (orientation: landscape) and (height < 34rem) {   /* a phone on its side: the globe to the left, the words to the right */
+    .tg-live:not(.tg-wide) { --d: min(62svh, 34vw); --mid: 45%; --band: 100svh; }
+    .tg-live:not(.tg-wide) .tg-hold { display: grid; grid-template-columns: 40vw minmax(0, 1fr); align-items: start; }
+    .tg-live:not(.tg-wide) .tg-head { grid-column: 1 / -1; }
+    .tg-live:not(.tg-wide) .tg-stage { grid-row: 2 / 4; }
+    .tg-live:not(.tg-wide) .tg-stage::before { display: none; }
+    .tg-live:not(.tg-wide) .tg-index { bottom: .75rem; }
+    .tg-live:not(.tg-wide) .tg-index a { width: 2.6rem; }
+    .tg-live:not(.tg-wide) .tg-pair { display: block; min-height: 100svh; padding-block: 1.5rem 4rem; scroll-margin-top: 0; }
+    .tg-live:not(.tg-wide) .tg-pair > * + * { margin-top: 1.75rem; }
+    .tg-live:not(.tg-wide) .tg-list { margin: 0 1.5rem 0 0; }
+    .tg-live:not(.tg-wide) .tg-end { grid-column: 2; padding-inline: 0 1.5rem; }
+  }
+
+  /* Wide screens: one scene. What we give stands at the upper left, where its line of light sets out; what we get at the lower right, where its own does */
+  .tg-wide { --d: min(44vw, 70svh); --mid: 48%; --gap: clamp(1.75rem, 2.8vw, 3.25rem); --side: max(1.5rem, calc((100vw - 100rem) / 2)); --col: calc(50vw - var(--d) / 2 - var(--side) - var(--gap)); height: 590svh; }
+  .tg-wide .tg-hold { position: sticky; top: 0; height: 100svh; padding: 0; overflow: clip; }
+  .tg-wide .tg-stage { position: absolute; inset: 0; }
+  .tg-wide .tg-index { bottom: clamp(1rem, 3svh, 2rem); }
+  /* centred by margins and not by a translate: GSAP moves these blocks, and it keeps a -50% only when two rounded numbers happen to agree */
+  .tg-wide .tg-head { position: absolute; z-index: 1; left: var(--side); top: calc(2 * var(--mid) - 100%); bottom: 0; height: fit-content; margin-block: auto; width: calc(69vw - var(--d) / 2 - var(--side) - var(--gap)); padding: 0; }
+  .tg-wide .tg-end { position: absolute; z-index: 1; right: var(--side); top: calc(2 * var(--mid) - 100%); bottom: 0; height: fit-content; margin-block: auto; width: calc(69vw - var(--d) / 2 - var(--side) - var(--gap)); padding: 0; }
+  .tg-wide .tg-list { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+  .tg-wide .tg-pair { position: absolute; inset: 0; display: block; padding: 0; border: 0; visibility: hidden; }
+  .tg-wide .tg-pair a { pointer-events: auto; }
+  .tg-wide :is(.tg-give, .tg-get, .tg-who) { position: absolute; width: var(--col); }
+  .tg-wide .tg-give { left: var(--side); top: calc(var(--give-y) - .8rem); }
+  .tg-wide .tg-get { right: var(--side); top: calc(var(--get-y) - .8rem); }
+  .tg-wide .tg-who { right: var(--side); bottom: calc(100% - var(--get-y) + 2.6rem); }
+  .tg-wide .tg-who a { display: grid; justify-items: start; }
+  .tg-wide .tg-logo { height: clamp(3.25rem, 8svh, 4.5rem); }
+  /* the hairlines from the words to the globe */
+  .tg-wide .tg-label { position: relative; }
+  .tg-wide .tg-give .tg-label { width: calc(var(--give-x) - var(--side)); }
+  .tg-wide .tg-give .tg-label::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .5; transform: scaleX(var(--draw, 1)); transform-origin: left; }
+  .tg-wide .tg-get .tg-label::before { content: ""; position: absolute; top: 50%; right: calc(100% + .7rem); width: calc(100vw - var(--side) - var(--col) - var(--get-x) - .7rem); height: 1px; background: currentColor; opacity: .5; transform: scaleX(var(--draw, 1)); transform-origin: right; }
+  .tg-wide.tg-group .tg-give { top: calc(var(--give-y) - .525 * clamp(2.5rem, 4.4vw, 4rem)); }
+  .tg-wide.tg-group .tg-verb { width: calc(var(--give-x) - var(--side)); gap: 1.1rem; }
+  .tg-wide.tg-group .tg-who { right: auto; left: var(--side); bottom: calc(100% - var(--give-y) + 3rem); }
+  .tg-wide.tg-group .tg-logo { height: clamp(2.75rem, 6.5svh, 3.5rem); }
+  .tg-wide.tg-group .tg-field { display: none; }
+}

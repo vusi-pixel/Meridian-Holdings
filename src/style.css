@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/newsreader/opsz.css";   /* NovAxis headings only; the browser fetches it on that page alone */
+@import "./straton/straton.css";   /* Straton's page; its two typefaces are fetched on that page alone */
+@import "./together.css";   /* the companies together: one element on every company page and on Home */
 @source "../site";
 @source not "../brand";
 @source not "../Administration";   /* local-only folder: never part of the website */
@@ -25,12 +27,14 @@
   --vx-left: #4a4bde; --vx-mid: #3936a6; --vx-dark: #262a73; --vx-right: #393bac; --vx-x: #3d3cc3;
   --vp-face-l: #ab8547; --vp-face-d: #72592f; --vp-cap-l: #9f7c42; --vp-cap-d: #997840; --vp-sub: #9e7b42; --vp-rule: rgb(156 123 66 / .3);
   --tr-logo-green: #1e6b4c; --tr-logo-ink: #101c17;
+  --st-logo-ink: #090b0e; --st-logo-gold: #c5a059; --st-logo-rule: rgb(197 160 89 / .55); --st-logo-grey: #5d6673;
 }
 .dark {
   --logo-soft: #c3cede; --neon-cyan: #72fbfd;
   --vx-left: #7a7cff; --vx-mid: #5a58dc; --vx-dark: #4347b4; --vx-right: #5f61e6; --vx-x: #6664f2;
   --vp-face-l: #d9b97b; --vp-face-d: #917b52; --vp-cap-l: #c8ab72; --vp-cap-d: #c0a46c; --vp-sub: #c9ab72; --vp-rule: rgb(199 169 113 / .3);
   --tr-logo-green: #3c9e74; --tr-logo-ink: #e4eae7;   /* Terra on dark: the colours of its supplied dark-background artwork. Logo-only names: the Terra page keeps its own --tr-green and --tr-ink */
+  --st-logo-ink: #f4f5f7; --st-logo-gold: #c5a059; --st-logo-rule: rgb(197 160 89 / .42); --st-logo-grey: #9ca6b5;
 }
 
 /* Height of the partner strip. The hero leaves exactly this much room, so the strip closes the first screen */
@@ -135,6 +139,7 @@
   .file-neon { --file: #05212c; --accent: #72fbfd; }
   .file-vantage { --file: #0f0e0c; --accent: #c9ab72; }
   .file-terra { --file: #e2ebe5; --accent: #1e6b4c; }
+  .file-straton { --file: #12161c; --accent: #c5a059; }
   /* Two sheets of paper show above the edge, and rise when the file is selected */
   .file::before, .file::after { content: ""; position: absolute; z-index: -1; height: 1.5rem; background: #fff; transition: translate .6s cubic-bezier(.3, .85, .2, 1); }
   .file::before { inset: calc(-1 * var(--sheet)) .75rem auto; }
@@ -152,7 +157,7 @@
      Narrow screens show only the marks in the tabs; the second word of a long name waits for a wide screen */
   .file-suffix { display: none; }
   @media (width < 48rem) { .file-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-  @media (width >= 80rem) { .files:not(.files-closed) .file-suffix { display: inline; } }   /* five tabs: the full names fit from 1280px */
+  @media (width >= 80rem) { .files:not(.files-closed) { .file-suffix { display: inline; } .file-tab a { z-index: 1; gap: .75rem; font-size: 1rem; } } }   /* six tabs: the full names fit from 1280px */
 
   .file-page { @apply relative h-full overflow-hidden px-5 md:px-10; background: var(--file); }
   .file-field { @apply flex h-(--peek) items-center opacity-0; transition: opacity .4s; }
@@ -181,7 +186,8 @@
   .files-closed .file-novaxis { --file: #1b2d50; }
   .files-closed .file-neon { --file: #0b4454; }
   .files-closed .file-vantage { --file: #2a251c; }
-  .files-closed .file-tab a { @apply gap-1.5 text-[13px] md:gap-3 md:text-base; }
+  .files-closed .file-tab a { @apply gap-1.5 text-[13px] md:text-sm min-[90rem]:gap-2 min-[90rem]:text-[15px]; }
+  @media (width >= 48rem) { .files-closed .file:not(:last-child) .file-tab a { padding-right: calc(var(--shoulder) * .8); } }   /* the next tab leans over this one, so the name keeps to the part that shows */
   .files-closed .file-page { @apply px-4 md:px-7; }
   .files-closed .file-field { @apply h-auto pt-3 text-xs md:pt-4 md:text-sm; }
   .files-closed .file-inside { @apply w-[56%] space-y-2 pt-2 text-[13px] leading-snug md:w-[52%] md:space-y-3 md:text-base; }
@@ -190,9 +196,9 @@
   .files-closed .is-selected .file-picture { translate: 0; }
   @media (width >= 48rem) { .files-closed { --tab: 3rem; --peek: .8rem; --open: 13.5rem; --shoulder: 1.5rem; } }
   @media (width >= 64rem) { .files-closed { width: 44rem; } }
-  @media (width >= 80rem) { .files-closed { width: min(44rem, 100% - 37.5rem); } }   /* leaves the hero text its full width */
   /* the hero drawer sits on the bottom edge, pushed out of the page column to touch the right edge of the screen */
-  .files-closed { margin-right: calc(-1 * max(1.5rem, (100vw - 1344px) / 2 + 1.5rem)); }
+  .files-closed { --out: max(1.5rem, (100vw - 1344px) / 2 + 1.5rem); margin-right: calc(-1 * var(--out)); }
+  @media (width >= 80rem) { .files-closed { width: min(48rem, 100% - 37.5rem + var(--out)); } }   /* leaves the hero text its full width */
   @media (width < 64rem) { .files-closed { width: calc(100% + 1.5rem); } }   /* full width on smaller screens, so it reaches the edge too */
   /* On smaller screens the files rise over the hero text, which makes way for them */
   .hero-text { transition: opacity .4s; }
@@ -723,7 +729,7 @@
   .tr-live .tr-systems::after { content: ""; display: block; height: calc(var(--n) * 100svh - 30svh); }
   .tr-live .tr-sys { position: absolute; inset: 0; min-height: 0; }
   .tr-live .tr-sys-copy { position: absolute; inset: auto 0 0; left: 50%; translate: -50% 0; padding-block: 0 4.5rem; }
-  .tr-live .tr-aperture { display: block; position: absolute; left: 50%; top: 50%; z-index: 10; width: 20vmin; width: calc(hypot(100vw, 100svh) * .1273); aspect-ratio: 1; border: 1px solid rgb(228 234 231 / .75); border-radius: 50%; translate: -50% -50%; pointer-events: none; }
+  .tr-live .tr-aperture { display: block; position: absolute; inset: 0; margin: auto; z-index: 10; width: 20vmin; width: calc(hypot(100vw, 100svh) * .1273); height: 20vmin; height: calc(hypot(100vw, 100svh) * .1273); border: 1px solid rgb(228 234 231 / .75); border-radius: 50%; pointer-events: none; }
   @media (width < 48rem) { .tr-live .tr-sys .tr-display { font-size: 2.6rem; } .tr-live .tr-sys .tr-body { font-size: .95rem; line-height: 1.6; } .tr-live .tr-sys-copy { padding-bottom: 3rem; } }
 
   /* What we report */

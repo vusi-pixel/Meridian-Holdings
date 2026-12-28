@@ -6,10 +6,14 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 initControls(calm);
 window.siteReady = true;
-// The NovAxis and Vantage pages' motion is fetched while its splash plays, so it is ready the moment the splash lifts
+// A company page's own motion is fetched while its splash plays, so it is ready the moment the splash lifts
 if (!calm && document.querySelector('.nx')) import('./novaxis.js').catch(() => {});
 if (!calm && document.querySelector('.vp-x')) import('./vantage.js').catch(() => {});
 if (!calm && document.querySelector('.tr-x')) import('./terra.js').catch(() => {});
+if (!calm && document.querySelector('.st-x')) import('./straton/index.js').catch(() => {});
+if (!calm && document.querySelector('[data-together]')) import('./together.js').catch(() => {});
+// Straton's drill works with or without motion
+if (document.querySelector('[data-st-drill]')) import('./straton/drill.jsx').then(({ mountDrill }) => mountDrill(calm)).catch(() => {});
 
 // The films are only fetched once the splash has gone, so they never compete with it for a phone's connection.
 // With reduced motion the section films keep their stills.

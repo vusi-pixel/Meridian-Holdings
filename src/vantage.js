@@ -44,7 +44,7 @@ function build(tl, el, at, span) {
   const lines = strokes(el);
   const each = span * .34, gap = lines.length > 1 ? (span * .66) / (lines.length - 1) : 0;
   tl.to(lines, { strokeDashoffset: 0, duration: each, stagger: gap, ease: 'power1.inOut' }, at);
-  tl.to(extras(el), { autoAlpha: 1, duration: span * .16, stagger: span * .04, ease: 'none' }, at + span * .5);
+  const rest = extras(el); if (rest.length) tl.to(rest, { autoAlpha: 1, duration: span * .16, stagger: span * .04, ease: 'none' }, at + span * .5);
   tl.fromTo(all('.vp-note', el), { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: span * .14, stagger: span * .07, ease: 'power2.out' }, at + span * .45);
   return tl;
 }
