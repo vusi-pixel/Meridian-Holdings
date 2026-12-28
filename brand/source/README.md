@@ -71,7 +71,7 @@ node film/make.mjs straton
 
 # Straton's page
 
-Everything flying, standing, sailing or diving on the page is real. Nothing on it was drawn or generated to look like a machine.
+Everything flying, standing, sailing or diving on the page is real footage or a real photograph. Only the blueprints are drawn: the lines on them, and what they show inside the machines.
 
 | File in `public/media/straton` | Where it comes from |
 | --- | --- |
@@ -82,10 +82,31 @@ Everything flying, standing, sailing or diving on the page is real. Nothing on i
 | `ranger` | DVIDS video 897709: the crewless ship Ranger in the Pacific, 15 September 2023 |
 | `line`, `row` | DVIDS video 839665: 42 F-35As at Eielson Air Force Base, 25 March 2022 |
 | `vehicle`, `ledge` | NOAA Ocean Exploration, "Engineering for Discovery", Gulf of Mexico, 2017 |
-| `apart/` | Photographs of F-35s from dvidshub.net, cut along the aircraft's own panel lines by `f35/prepare.mjs`. `radar.webp`: "AN-APG-81 Antenna, 2005", Wikimedia Commons, by Daderot, CC0. `still.webp`: the page's own 3D scene without its text, for browsers that cannot draw it |
+| `apart/` | The F-35 that comes apart, cut along its own panel lines by `f35/prepare.mjs`. The aircraft: U.S. Air Force photograph 130516-F-XL333-450. Inside it: the engine "Sdd f135 018" (U.S. Air Force, 2003), and bare frames and a wing in primer (090831-D-7203C-028 and 090831-D-7203C-024, by Cherie Cullen, U.S. Department of Defense, 2009), all from Wikimedia Commons; pipes in a bay from DVIDS photograph 9879420 (U.S. Navy). All of these are in the public domain. `radar.webp`: "AN-APG-81 Antenna, 2005", Wikimedia Commons, by Daderot, CC0. `lines.webp`: the aircraft's panel lines as a drawing, made by `parts/lines.mjs` |
+| `parts/` | The five other machines that come apart, each cut from one photograph on dvidshub.net by `parts/cut.mjs`. `high`: 7857370, an RQ-4 Global Hawk, by Bryce Bennett. `team`: 6054347, an XQ-58A Valkyrie, U.S. Air Force. `post`: 8564895, an AN/TPS-80 radar, by Lance Cpl. Matthew Morales. `sea`: 7286070, the ship Ranger, by Tyler R. Fraser. `deep`: 1868255, a crewless submarine, Office of Naval Research |
+| `still.webp`, `*-still.webp` | The page's own 3D scenes without their text, for browsers that cannot draw them |
 | `cover`, `card`, `slide`, `image`, `work-cover` | Stills from the same footage, made by `f35/stills.mjs` |
 | `hero`, `snow`, `wake`, `coast`, `dishes` | Mixkit 4695, 3371, 40071, 44395 and 5287, Mixkit Free License |
 | `region` | NASA: city lights at night, cropped |
+
+## The machines that come apart
+
+Each machine is one photograph, cut into its parts. The parts lie exactly on the photograph until the visitor scrolls, so the picture seems to open. Every part exists twice: as the photograph and as a blueprint of it. What the camera could not see (what is under a wing, the far side of a panel) is filled in from its surroundings, and what is inside the machine is drawn.
+
+| File | What it is |
+| --- | --- |
+| `src/straton/drawings/<machine>.js` | The outline of every part, in pixels of the photograph, where each part goes, what the notes point at, and how the picture is framed on wide and upright screens. The entries are explained in `shapes.js` |
+| `src/straton/blueprint.js` | Builds the scene from that file |
+| `src/straton/plan.js` | The scroll positions at which things happen, the same for all five machines |
+| `parts/cut.mjs` | Cuts the photograph and draws the blueprint. It writes `public/media/straton/parts` and `src/straton/drawings/<machine>.sheet.js` |
+
+After changing an outline, or with a new photograph, run this in `brand/source`:
+
+```
+node parts/cut.mjs high <the photograph, in its original size>
+```
+
+Set `LOOK` to a file name ending in `.jpg` to get all the parts on one picture for checking. Names and texts of the parts are in `site/content.js`, under `drawing`.
 
 ## Conditions
 

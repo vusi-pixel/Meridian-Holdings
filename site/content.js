@@ -443,8 +443,9 @@ export const companies = [
         shown: 'Shown: an F-35A, from real photographs. Straton does not build this aircraft.',
         alt: 'An F-35 taken apart in the air: radar, canopy, wings, tail and engine stand apart from the body, and gold lines run from its sensors to the pilot',
       },
-      // Each system is shown with a real machine of the kind it is for. film: that machine; use.film: the system at work. Where each note points to
-      // is measured in the film (src/straton/paths.js, and SPOTS in src/straton/index.js). height: what the altimeter reads there
+      // Each system is shown with a real machine of the kind it is for. film: that machine; drawing: one that comes apart as you scroll, cut from a
+      // real photograph (src/straton/drawings, sizes and facts from the public pages of its maker or operator); use.film: the system at work.
+      // height: what the altimeter reads there
       systems: [
         {
           id: 'high', h: 'High Watch', role: 'For aircraft that fly without a crew', height: 18000, place: 'About 18,000 m', film: 'hawk',
@@ -455,17 +456,23 @@ export const companies = [
             { h: 'One map from every sensor', p: 'Radar, infrared and camera pictures usually go to different people. High Watch lays them over each other, on one map of the region.' },
           ],
           shown: 'Shown: an RQ-4 Global Hawk',
+          drawing: { list: 'Its parts', name: 'RQ-4 Global Hawk', shown: 'From a real photograph. What is inside is drawn freely. Straton does not build it', sizes: ['39.8 m'],
+            alt: 'A Global Hawk taken apart in the air: nose, wings, engine cover, tail and the pod under its belly stand apart from the body',
+            parts: [['nose', 'Nose'], ['wingR', 'Right wing'], ['wingL', 'Left wing'], ['pod', 'Sensor pod'], ['cover', 'Engine cover'], ['finR', 'Right fin'], ['finL', 'Left fin'], ['tail', 'Tail'], ['hull', 'Body']] },
           use: { h: 'Watch a whole region at once', p: 'From up here, one aircraft can follow ships, storms, fires and borders across an area that would take a fleet to patrol. High Watch points out what has changed.', list: ['Borders and coastlines', 'Wildfire and flood response', 'Communications after a disaster'], film: 'straton/region', finds: ['A fire line, growing', 'A ship that has gone quiet', 'A town without power'] },
         },
         {
           id: 'team', h: 'Wing Team', role: 'For pilots and crewless aircraft that fly together', height: 5000, place: 'About 5,000 m', film: 'four',
           p: 'Wing Team lets a group of aircraft plan as one. Give them an area and a goal, and they divide the work between themselves.',
           notes: [
-            { h: 'What one sees, all see', p: 'The gold lines show what the four would share: position, fuel, and whatever each of them has found.' },
-            { h: 'Old and new together', p: 'The two smaller ones are T-38 trainers, a type that first flew in 1959. Wing Team is designed to work with the aircraft you already have.' },
-            { h: 'If one turns back', p: 'The others close the gap and share out its work. Nobody has to tell them to.' },
+            { h: 'What one sees, all see', p: 'Every aircraft shares where it is, how much fuel it has left and whatever it has found. Wing Team turns that into one plan for the group.' },
+            { h: 'It needs no runway', p: 'Rockets push this one off a launcher on a trailer, then its own engine takes over. It lands under a parachute, so it can work where there is no airfield.' },
+            { h: 'Each brings something else', p: 'A camera on one, a radio relay on the next. Wing Team plans around what each aircraft carries, and shares out the work again if one has to turn back.' },
           ],
           shown: 'Shown: two F-35s and two T-38s over Oklahoma',
+          drawing: { list: 'Its parts', name: 'XQ-58A Valkyrie', shown: 'From a real photograph. What is inside is drawn freely. Straton does not build it', sizes: ['9.1 m', '8.2 m'],
+            alt: 'A crewless aircraft taken apart in the air: nose, engine cover, wings, fins, belly and tail stand apart from the body',
+            parts: [['nose', 'Nose'], ['cover', 'Air intake'], ['belly', 'Belly'], ['wingN', 'Left wing'], ['wingF', 'Right wing'], ['finN', 'Left fin'], ['finF', 'Right fin'], ['tail', 'Tail'], ['hull', 'Body']] },
           use: { h: 'Search a mountain before dark', p: 'The team sweeps the slopes in parallel lines. When one aircraft finds something warm, the nearest ones turn to confirm it and stay overhead until help arrives.', list: ['Search and rescue', 'Convoy and route protection', 'Surveys after a disaster'], film: 'straton/snow', finds: ['Two people, sheltering'] },
         },
         {
@@ -477,6 +484,9 @@ export const companies = [
             { h: 'It learns what is normal', p: 'Birds at dusk, the evening flight, the crane at the harbour. Once Ground Post knows the usual traffic, the unusual stands out.' },
           ],
           shown: 'Shown: an AN/TPS-80 radar in Lithuania',
+          drawing: { list: 'Its parts', name: 'AN/TPS-80', shown: 'From a real photograph. What is inside is drawn freely. Straton does not build it',
+            alt: 'A radar on a trailer taken apart: panel, struts, turntable, cabinet and trailer stand apart from each other',
+            parts: [['panel', 'Panel'], ['top', 'Upper antenna'], ['struts', 'Struts'], ['base', 'Turntable'], ['cabinet', 'Cabinet'], ['trailer', 'Trailer']] },
           use: { h: 'Tell a bird from a drone', p: 'Ground Post follows everything in the air around a site. It sets aside birds and scheduled flights, and raises only what should not be there.', list: ['Airports and airfields', 'Power and water sites', 'Bases and public events'], film: 'straton/field', finds: ['Birds', 'Airliner, on schedule', 'Small drone, no flight plan'] },
         },
         {
@@ -488,17 +498,23 @@ export const companies = [
             { h: 'Room to carry things', p: 'With no crew to house, the deck is free for whatever the task needs, such as containers of relief supplies.' },
           ],
           shown: 'Shown: Ranger, a ship that can sail without a crew',
+          drawing: { list: 'Its parts', name: 'Ranger', shown: 'From a real photograph. What is inside is drawn freely. Straton does not build it',
+            alt: 'A grey ship taken apart: containers, domes, mast and bridge stand above the hull',
+            parts: [['mast', 'Mast'], ['dome', 'Satellite dome'], ['boxes', 'Containers'], ['bridge', 'Bridge'], ['hull', 'Hull']] },
           use: { h: 'Know who is out there', p: 'Most ships say who they are. Sea Patrol looks for the ones that do not. It approaches, identifies them and stays with them until a person decides what happens next.', list: ['Coastguard and fisheries', 'Ports and offshore energy', 'Escort for merchant ships'], film: 'straton/wake', finds: ['Vessel under way, no signal'] },
         },
         {
           id: 'deep', h: 'Deep Survey', role: 'For vehicles that work on the sea floor', height: -3700, place: 'About 3,700 m down', film: 'vehicle',
           p: 'The sea floor lies about 3,700 metres down on average. No daylight gets there, and radio does not work. Deep Survey is for the vehicles that do.',
           notes: [
-            { h: 'It brings its own daylight', p: 'Everything you see here is lit by the vehicle’s own lamps. A few metres further on, it is completely dark.' },
-            { h: 'It can pick things up', p: 'The arm at the front lifts samples from the sea floor. Deep Survey keeps a record of where each one lay.' },
-            { h: 'A long cable, for now', p: 'People on a ship steer this vehicle through a cable. Deep Survey is designed for the ones that will have to decide for themselves.' },
+            { h: 'It finds its own way', p: 'Radio does not reach down here, so nobody can steer it from outside. It has to know where it is, and come home by itself.' },
+            { h: 'Away for weeks', p: 'The engineers behind this one were aiming for missions of more than 70 days, on the energy it carries with it.' },
+            { h: 'It holds its line', p: 'Fins and propellers at the tail keep it on a straight course. Deep Survey relies on that to lay each new survey exactly over the last.' },
           ],
           shown: 'Shown: Deep Discoverer, filmed by NOAA Ocean Exploration',
+          drawing: { list: 'Its parts', name: 'Crewless research submarine, U.S. Navy', shown: 'From a real photograph. What is inside is drawn freely. Straton does not build it',
+            alt: 'A yellow crewless submarine taken apart: nose, top cover, fins, tail, rudders and propellers stand apart from the body',
+            parts: [['nose', 'Nose'], ['cover', 'Top cover'], ['finB', 'Bow fin'], ['hull', 'Body'], ['finT', 'Stern fin'], ['tail', 'Tail'], ['drive', 'Rudders and propellers']] },
           use: { h: 'Guard what lies on the seabed', p: 'Nearly all data between continents travels through cables on the sea floor. Deep Survey follows them metre by metre, and shows what has changed since the last visit.', list: ['Cables and pipelines', 'Harbour floors', 'Searches for lost objects'], film: 'straton/ledge', finds: ['The edge it follows', 'Not here last time'] },
         },
       ],
@@ -537,7 +553,8 @@ export const companies = [
       credits: {
         h: 'About the pictures',
         p: [
-          'The F-35s, the Global Hawk, the radar and the ship come from films and photographs released by the U.S. military. We softened their unit markings and graded the colours. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.',
+          'The F-35s, the Global Hawk, the Valkyrie, the radar, the ship and the yellow submarine come from films and photographs released by the U.S. military. We softened their unit markings and graded the colours. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.',
+          'The machines that come apart are cut from those photographs. What you see inside them is our own illustration, not how they are really built.',
           'The sea floor was filmed by NOAA Ocean Exploration, and the Earth at night by NASA.',
           'Straton does not build any of the machines shown, and is not connected with those who make or operate them. In the simulated views, everything that is found is invented.',
         ],

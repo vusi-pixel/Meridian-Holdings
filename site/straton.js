@@ -1,5 +1,5 @@
 // Straton Technologies: one unbroken descent, from the edge of space to the sea floor. At each layer, real footage of a machine that works
-// there, then Straton's system for it in use. The motion is in src/straton; where the footage comes from is in brand/source/README.md.
+// there, a real one that turns into a drawing and comes apart, then Straton's system for it in use. The motion is in src/straton; where the footage comes from is in brand/source/README.md.
 // Without motion, or before the script runs, the page reads top to bottom, complete, with a still from every film.
 import { work, insights } from './content.js';
 import { COMPANY_LOGOS } from '../src/company-logos.js';
@@ -57,7 +57,11 @@ const apart = s => `
   </div>
 </section>`;
 
-// ---------- each system: a real machine of that layer, then the system in use ----------
+// ---------- each system: a real machine of that layer, its drawing, then the system in use ----------
+// The drawing itself is made by the 3D stage (src/straton/blueprint.js). Here are the numbers on its parts, their names and the sizes on it
+const drawing = d => `<i class="bp-scan" aria-hidden="true"></i>
+      <div class="bp" aria-hidden="true">${list(d.parts, ([id], i) => `<i class="bp-tag" data-part="${id}"><b>${i + 1}</b></i>`)}${list(d.sizes ?? [], t => `<b class="bp-size">${t}</b>`)}</div>`;
+const partList = d => `<div class="bp-foot"><ol class="bp-list" aria-label="${d.list}">${list(d.parts, ([id, name]) => `<li data-part="${id}">${name}</li>`)}</ol><p class="bp-shown"><b>${d.name}</b>${d.shown}</p></div>`;
 const finds = (u, cls, under) => list(u.finds, (f, i) => `<p class="${cls}" data-find="${i}"${i === under ? ' data-under' : ''}><span>${f}</span></p>`);
 const gate = (inside, cls = '') => `<div class="st-gate${cls}">${inside}<i class="st-gate-shade"></i><i class="st-gate-gold"></i></div>`;
 const inUse = {
@@ -76,7 +80,8 @@ const system = (k, i, all) => `
 <section id="${k.id}" class="st-sys st-sys-${k.id}" data-st-sys="${k.id}" data-height="${k.height}" data-name="${k.h}" aria-labelledby="${k.id}-name">
   <div class="st-hold">
     <div class="st-scene">
-      ${view(k.film)}${k.id === 'team' ? `<svg class="st-lines st-links" aria-hidden="true">${list([1, 2, 3], () => '<g><path pathLength="1"/><path pathLength="1"/><circle r="3"/></g>')}</svg>` : ''}
+      <img class="st-still" src="/media/straton/parts/${k.id}-still.webp" alt="${k.drawing.alt}" loading="lazy" decoding="async" width="1920" height="1080">
+      ${view(k.film)}${drawing(k.drawing)}${k.id === 'team' ? `<svg class="st-lines st-links" aria-hidden="true">${list([1, 2, 3], () => '<g><path pathLength="1"/><path pathLength="1"/><circle r="3"/></g>')}</svg>` : ''}
       <div class="wrap st-tech">
         <p class="st-label">Layer ${i + 1} of ${all.length}<span class="st-num">${k.place}</span></p>
         <h2 id="${k.id}-name" class="st-display st-name">${k.h}</h2>
@@ -85,6 +90,7 @@ const system = (k, i, all) => `
       </div>
       <ol class="st-notes">${list(k.notes, n => `<li class="st-note"><h3>${n.h}</h3><p>${n.p}</p></li>`)}</ol>
       ${lines(k.notes)}
+      ${partList(k.drawing)}
       <p class="st-shown">${k.shown}</p>
       ${inUse[k.id](k.use)}
       <div class="wrap st-use">

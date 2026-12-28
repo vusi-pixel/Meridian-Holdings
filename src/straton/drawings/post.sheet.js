@@ -1,0 +1,2 @@
+// Where each part lies on its sheet (written by brand/source/parts/cut.mjs): left, top, scale, the photograph's pixel at its corner, width, height
+export default {"w":2560,"h":2252,"at":{"panel":[0,0,0.40009,3734,184,2252,3126],"top":[1930,1254,0.40021,3762,0,972,1068],"base":[0,1917,0.40008,3238,2612,2512,834],"trailer":[0,1254,0.40008,880,2786,4814,1648],"cabinet":[1009,1917,0.4002,2298,2894,982,824],"struts":[905,0,0.4,3208,1052,1850,1966]}};

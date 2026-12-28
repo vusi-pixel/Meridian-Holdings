@@ -1,0 +1,2 @@
+// Where each part lies on its sheet (written by brand/source/parts/cut.mjs): left, top, scale, the photograph's pixel at its corner, width, height
+export default {"w":2560,"h":996,"at":{"drive":[0,0,1,2396,151,262,442],"tail":[0,446,1,1758,191,770,429],"hull":[744,0,1,505,187,1355,440],"nose":[266,0,1,86,187,474,442],"cover":[774,446,1,505,187,1355,156],"finT":[2133,446,1,2097,453,271,132],"finB":[0,879,1,332,417,216,114]}};

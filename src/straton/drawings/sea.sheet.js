@@ -1,0 +1,2 @@
+// Where each part lies on its sheet (written by brand/source/parts/cut.mjs): left, top, scale, the photograph's pixel at its corner, width, height
+export default {"w":2560,"h":2468,"at":{"hull":[0,0,0.80014,541,626,2932,1940],"bridge":[395,2108,0.79936,2578,666,628,336],"mast":[0,1556,0.8,2522,100,745,685],"dome":[1227,1556,0.8004,2647,630,496,571],"boxC":[2072,1556,0.79959,1960,985,484,482],"boxD":[0,2108,0.79959,2264,1093,489,447],"boxB":[600,1556,0.79974,1292,1352,779,676],"boxes":[1628,1556,0.8,944,1745,550,504]}};

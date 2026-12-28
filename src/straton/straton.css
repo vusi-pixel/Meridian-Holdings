@@ -97,7 +97,7 @@
   .st-flight-copy { padding-top: 2.5rem; }
   .st-flight-copy .st-display { margin-top: 1.1rem; }
   .st-flight-copy .st-body { margin-top: 1.1rem; max-width: 30rem; }
-  .st-lines, .st-find, .st-track, .st-search, .st-scan, .st-trails, .st-sim, .st-gate-shade, .st-gate-gold, .st-view-shade, .st-edge, .st-net, .st-climb, .st-row canvas { display: none; }
+  .st-lines, .st-find, .st-track, .st-search, .st-scan, .st-trails, .st-sim, .st-gate-shade, .st-gate-gold, .st-view-shade, .st-edge, .st-net, .st-climb, .st-row canvas, .bp, .bp-scan { display: none; }
 
   /* the real aircraft that comes apart */
   .st-apart .st-hold { padding-block: 5rem; }
@@ -122,12 +122,13 @@
   .st-live .st-hero-copy { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
   .st-live .st-idea { height: 340svh; }
   .st-live .st-apart { height: 800svh; }
-  .st-live :is(.st-sys, .st-flight) { height: 640svh; margin-top: -200svh; scroll-margin-top: -80svh; }   /* each begins over the last two screens of the one before, so that it can uncover itself on top of it */
+  .st-live :is(.st-sys, .st-flight) { height: 810svh; margin-top: -200svh; scroll-margin-top: -80svh; } .st-live .st-flight { height: 640svh; }   /* each begins over the last two screens of the one before, so that it can uncover itself on top of it */
   .st-live .st-core { height: 480svh; }
   .st-live .st-close { height: 340svh; }
   .st-live .st-still { display: none; }
   .st-flat .st-still { display: block; position: absolute; inset: 0; height: 100%; object-fit: cover; }   /* no 3D: the still stands in for the machine */
   .st-flat .st-still-core { opacity: .6; }
+  .st-live .st-sys .st-scene { isolation: isolate; } .st-flat .st-sys .st-still { z-index: -1; } .st-flat :is(.bp, .st-sys .st-lines:not(.st-links)) { display: none; }
   .st-flat .st-close > .st-hold { background: url(/media/straton/cover.webp) center / cover; }
 
   .st-live :is(.st-idea-words, .st-layers) { position: absolute; inset: 0; margin: auto; display: flex; flex-direction: column; justify-content: center; }
@@ -137,8 +138,10 @@
 
   /* a scene: the film, its shade, the words on top. The gold edge that uncovers it (src/straton/index.js) lies over it */
   .st-live .st-scene { position: absolute; inset: 0; background: var(--ground); visibility: hidden; }
-  .st-live .st-flight .st-scene { background: none; }
+  .st-live :is(.st-sys, .st-flight) .st-scene { background: none; }   /* the 3D stage is behind them */
+  .st-live .st-sys .st-view { background-color: var(--ground); }
   .st-live .st-view { position: absolute; inset: 0; aspect-ratio: auto; }
+  .st-live video { rotate: .001deg; }   /* too little to see. Windows gives a film that stands straight a surface of its own and builds it anew at every size it is zoomed to, which stutters */
   .st-live .st-view-shade { display: block; position: absolute; inset: 0; background: linear-gradient(to top right, rgb(9 11 14 / .82) 3%, rgb(9 11 14 / .5) 27%, rgb(9 11 14 / .08) 56%), linear-gradient(to top, rgb(9 11 14 / .5), transparent 34%); }
   .st-live :is(.st-edge, .st-for-edge) { display: block; position: absolute; top: 0; left: 0; height: 100%; width: calc(71.43lvh + 1.4rem); visibility: hidden; background: linear-gradient(180deg, #dcb871, #a07f40); clip-path: polygon(0 0, 1.4rem 0, 100% 100%, calc(100% - 1.4rem) 100%); }
   @media (orientation: portrait) {   /* a film that is not as tall as the screen keeps its shape and fades into its own colours */
@@ -151,19 +154,17 @@
   .st-live .st-notes { display: block; padding: 0; }
   .st-live .st-note { position: absolute; width: 21.5rem; }
   .st-live .st-note::before { content: ""; position: absolute; z-index: -1; inset: -5rem -6rem; background: radial-gradient(closest-side, rgb(9 11 14 / .74), rgb(9 11 14 / .4) 55%, transparent); }
+  .st-live .st-apart .st-note::before { background: radial-gradient(closest-side, rgb(5 15 32 / .8), rgb(5 15 32 / .44) 55%, transparent); }
   .st-live .st-apart .st-tech::before { content: ""; position: absolute; z-index: -1; inset: -7rem 20% 0 -30vw; background: radial-gradient(ellipse at 40% 75%, rgb(9 11 14 / .72), rgb(9 11 14 / .3) 48%, transparent 70%); }
   .st-live .st-note { --right: calc(var(--edge) + 5.5rem); }
-  .st-live .st-sys .st-note::before { inset: -24rem -17rem -24rem calc(var(--edge) * -1 - 6rem); background: radial-gradient(ellipse farthest-side at 0 50%, rgb(9 11 14 / .8), rgb(9 11 14 / .7) 24%, rgb(9 11 14 / .47) 46%, rgb(9 11 14 / .2) 68%, rgb(9 11 14 / .05) 87%, transparent); }
+  .st-live .st-sys .st-note::before { inset: -20rem -15rem -20rem calc(var(--edge) * -1 - 6rem); background: radial-gradient(ellipse farthest-side at 0 50%, rgb(5 15 32 / .86), rgb(5 15 32 / .74) 26%, rgb(5 15 32 / .46) 48%, rgb(5 15 32 / .18) 70%, rgb(5 15 32 / .04) 88%, transparent); }
   .st-live .st-note:nth-child(1) { left: var(--edge); top: 27svh; }
   .st-live .st-note:nth-child(2) { right: var(--right); bottom: calc(19svh + var(--bar)); }
   .st-live .st-note:nth-child(3) { left: var(--edge); bottom: calc(17svh + var(--bar)); }
   @media (width >= 48rem) {
-    .st-live .st-sys-team .st-note:nth-child(1) { top: 24svh; } .st-live .st-sys-team .st-note:nth-child(2) { top: 14svh; bottom: auto; }
-    .st-live :is(.st-sys-post, .st-sys-deep) .st-note { left: var(--edge); right: auto; }
-    .st-live .st-sys-post .st-note:nth-child(1) { top: 20svh; } .st-live .st-sys-post .st-note:nth-child(2) { bottom: calc(15svh + var(--bar)); } .st-live .st-sys-post .st-note:nth-child(3) { top: 34svh; bottom: auto; }
-    .st-live .st-sys-deep .st-note:nth-child(1) { top: 22svh; } .st-live .st-sys-deep .st-note:nth-child(2) { bottom: calc(14svh + var(--bar)); } .st-live .st-sys-deep .st-note:nth-child(3) { top: 36svh; bottom: auto; }
-    .st-live .st-sys-sea .st-note:nth-child(1) { left: auto; right: var(--right); top: 18svh; } .st-live .st-sys-sea .st-note:nth-child(2) { right: auto; left: var(--edge); bottom: calc(10svh + var(--bar)); } .st-live .st-sys-sea .st-note:nth-child(3) { top: 16svh; bottom: auto; }
-    .st-live :is(.st-sys-high .st-note:nth-child(2), .st-sys-team .st-note:nth-child(2), .st-sys-sea .st-note:nth-child(1))::before { inset-inline: -17rem calc(var(--right) * -1 - 6rem); background: radial-gradient(ellipse farthest-side at 100% 50%, rgb(9 11 14 / .8), rgb(9 11 14 / .7) 24%, rgb(9 11 14 / .47) 46%, rgb(9 11 14 / .2) 68%, rgb(9 11 14 / .05) 87%, transparent); }
+    .st-live .st-sys .st-note:nth-child(1) { top: 24svh; } .st-live .st-sys .st-note:nth-child(2) { top: 22svh; bottom: auto; } .st-live .st-sys .st-note:nth-child(3) { bottom: calc(24svh + var(--bar)); }
+    .st-live :is(.st-sys-high .st-note:nth-child(1), .st-sys-deep .st-note:nth-child(3)) { left: auto; right: var(--right); }   /* these two parts are the end of their machine: the empty side is on the right */
+    .st-live :is(.st-sys .st-note:nth-child(2), .st-sys-high .st-note:nth-child(1), .st-sys-deep .st-note:nth-child(3))::before { inset-inline: -15rem calc(var(--right) * -1 - 6rem); background: radial-gradient(ellipse farthest-side at 100% 50%, rgb(5 15 32 / .86), rgb(5 15 32 / .74) 26%, rgb(5 15 32 / .46) 48%, rgb(5 15 32 / .18) 70%, rgb(5 15 32 / .04) 88%, transparent); }
     .st-live .st-sys-sea .st-tech { max-width: none; padding-inline: 61% 0; }   /* the ship fills the left, so its name stands on the right */
     .st-live .st-sys-sea .st-name { font-size: clamp(2.6rem, 4.9vw, 5.2rem); white-space: nowrap; }
     .st-live .st-sys-sea .st-view-shade { background: linear-gradient(to top left, rgb(9 11 14 / .84) 3%, rgb(9 11 14 / .5) 26%, rgb(9 11 14 / .06) 54%), linear-gradient(to top, rgb(9 11 14 / .5), transparent 34%); }
@@ -178,10 +179,11 @@
   .st-shown { text-shadow: 0 0 .5rem var(--ground), 0 0 1rem var(--ground), 0 0 .25rem var(--ground); }
   .st-live .st-apart-end { position: absolute; right: var(--edge); bottom: 8svh; width: min(37rem, 45vw); padding: 0; margin: 0; max-width: none; }
   .st-live .st-apart-end .st-h1 { font-size: clamp(1.9rem, 2.9vw, 3rem); }
-  .st-live .st-apart-end::before { content: ""; position: absolute; z-index: -1; inset: -7rem -12rem -9rem -9rem; background: radial-gradient(closest-side, rgb(9 11 14 / .84), rgb(9 11 14 / .5) 55%, transparent); }
+  .st-live .st-apart-end::before { content: ""; position: absolute; z-index: -1; inset: -7rem -12rem -9rem -9rem; background: radial-gradient(closest-side, rgb(5 15 32 / .88), rgb(5 15 32 / .52) 55%, transparent); }
   .st-live .st-shown { position: absolute; right: var(--edge); bottom: calc(1.5rem + var(--bar)); margin: 0; padding: 0; opacity: 0; }
   .st-live .st-lines { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .st-flat .st-apart .st-lines { display: none; }   /* a still stays put, so its notes point at nothing */
+  .st-flat .st-sys .st-note { background: rgb(5 15 32 / .8); box-shadow: 0 0 1.5rem 1.5rem rgb(5 15 32 / .8); }   /* and may stand on the machine */
   .st-lines path { fill: none; stroke: #dcb871; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
   .st-lines path:first-child { stroke: rgb(9 11 14 / .4); stroke-width: 5; }   /* a dark edge, so that the gold can be read against a bright sky */
   .st-lines circle { fill: rgb(9 11 14 / .3); stroke: #dcb871; stroke-width: 1.5; }
@@ -211,6 +213,26 @@
   .st-track-name { position: absolute; left: 0; top: calc(100% + .6rem); width: max-content; line-height: 1.3; }
   .st-track-name span { display: block; padding: .25rem .6rem; background: rgb(9 11 14 / .7); clip-path: polygon(0 0, calc(100% - .5rem) 0, 100% .5rem, 100% 100%, 0 100%); }
   .st-sys-post .st-find:not([data-find="2"])::before { filter: grayscale(1) brightness(1.5); }
+
+  /* the drawing: numbers on the parts, their names in a strip at the foot, and the sizes along the dimension lines */
+  .bp-foot { display: grid; gap: 1.25rem; margin-top: 2rem; padding-inline: var(--edge); font-size: .9375rem; line-height: 1.4; }
+  .bp-list { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; counter-reset: part; color: var(--soft); }
+  .bp-list li { counter-increment: part; display: flex; align-items: baseline; gap: .5rem; transition: color .5s; }
+  .bp-list li::before { content: counter(part); font-variant-numeric: tabular-nums; color: #8fc1ee; transition: color .5s; }
+  .bp-list .is-real { color: var(--ink); } .bp-list .is-real::before { color: #e9bd68; }
+  .bp-shown { font-size: .875rem; color: var(--soft); } .bp-shown b { display: block; font-size: 1rem; font-weight: 580; color: var(--ink); }
+  .st-live .bp { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .st-live .bp-foot { position: absolute; inset: auto 0 calc(1.5rem + var(--bar)); margin: 0; grid-template-columns: 1fr minmax(0, 23rem); gap: 1rem 3rem; align-items: end; }
+  .st-live .bp-foot { isolation: isolate; } .st-live .bp-list::before { content: ""; position: absolute; z-index: -1; inset: -5.5rem 0 calc(-1.5rem - var(--bar)); background: linear-gradient(180deg, rgb(7 21 44 / 0), rgb(7 21 44 / .86) 62%); }
+  .st-live .bp-shown { text-align: right; opacity: 0; }
+  .st-live .bp-scan { display: block; position: absolute; top: 0; left: 0; height: 100%; width: calc(71.43lvh + 4px); visibility: hidden; background: linear-gradient(180deg, #ffe3a8, #dcb871); clip-path: polygon(0 0, 4px 0, 100% 100%, calc(100% - 4px) 100%); }
+  .st-live :is(.bp-tag, .bp-size, .st-lines) { will-change: transform, opacity; }   /* they move with the picture, and nothing round them has to be painted again */
+  .bp-tag { position: absolute; left: 0; top: 0; opacity: 0; font-style: normal; color: #cfe6ff; }
+  .bp-tag::before { content: ""; position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .bp-tag::after { content: ""; position: absolute; left: 0; top: 0; width: 1.5rem; height: 1px; background: currentColor; transform: rotate(-45deg); transform-origin: 0 50%; opacity: .7; }
+  .bp-tag b { position: absolute; left: .82rem; bottom: .82rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1px solid currentColor; border-radius: 50%; background: rgb(6 20 42 / .78); font-size: .8125rem; font-weight: 580; font-variant-numeric: tabular-nums; }
+  .bp-tag.is-real { color: #f1c878; }
+  .bp-size { position: absolute; left: 0; top: 0; padding: .1rem .6rem; background: #0a2140; color: #cfe6ff; font-size: .9375rem; font-weight: 560; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; }
 
   /* the flight line: the scroll turns the pages of a walk past it, then the view from above comes down over it */
   .st-live .st-row canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -274,7 +296,7 @@
   .st-live .st-for-half { position: absolute; inset: 0; min-height: 0; }
 
   /* ---------- how an engagement runs ---------- */
-  .st-run { padding-block: clamp(6rem, 12vw, 11rem); }
+  .st-run { padding-block: clamp(6rem, 12vw, 11rem); overflow-x: clip; }   /* its rows slide in from the right */
   .st-run .st-h1 { margin-top: 1.1rem; max-width: 14em; }
   .st-run ol { margin-top: clamp(3rem, 6vw, 5rem); }
   .st-run-row { position: relative; display: grid; gap: .5rem 2rem; align-items: baseline; padding-block: clamp(1.5rem, 3vw, 2.75rem); border-top: 1px solid var(--line); }
@@ -317,6 +339,13 @@
   /* the group's other companies, on the same dark ground */
   .st-others { position: relative; z-index: 1; background: #0e1217; color: #f4f5f7; --color-slate: #b3bbc7; --color-line: rgb(156 166 181 / .2); --color-mist: rgb(156 166 181 / .1); --color-orbit: #c5a059; }
 
+  /* an upright tablet: the machine above, the words below it */
+  @media (orientation: portrait) and (width >= 48rem) {
+    .st-live .st-apart .st-tech { inset-block: auto 0; padding-inline: var(--edge) 32%; padding-bottom: calc(6.5rem + var(--bar)); }
+    .st-live :is(.st-apart, .st-sys) .st-note:nth-child(n) { left: var(--edge); right: auto; top: auto; bottom: calc(11rem + var(--bar)); width: 27rem; }
+    .st-live :is(.st-apart, .st-sys) .st-note:nth-child(n)::before { inset: -16rem -12rem -14rem calc(var(--edge) * -1 - 6rem); background: radial-gradient(ellipse farthest-side at 0 50%, rgb(5 15 32 / .86), rgb(5 15 32 / .74) 26%, rgb(5 15 32 / .46) 48%, rgb(5 15 32 / .18) 70%, rgb(5 15 32 / .04) 88%, transparent); }
+  }
+
   /* small screens: the machine keeps the upper half, the words the lower */
   @media (width < 48rem) {
     .st-live .st-apart { height: 690svh; }
@@ -324,8 +353,10 @@
     .st-live .st-apart .st-tech { padding-inline: 1.5rem; inset-block: auto 0; padding-bottom: 9svh; }
     .st-live .st-apart-end { left: 1.5rem; right: 1.5rem; width: auto; bottom: 8svh; }
     .st-live .st-shown { left: 1.5rem; right: 1.5rem; bottom: calc(.7rem + var(--bar)); }
-    .st-live .st-note, .st-live .st-note:nth-child(n) { left: 1.5rem; right: 1.5rem; top: auto; bottom: calc(8svh + var(--bar)); width: auto; }
+    .st-live .st-note, .st-live .st-note:nth-child(n) { left: 1.5rem; right: 1.5rem; top: auto; bottom: calc(max(8svh, 5.75rem) + var(--bar)); width: auto; }   /* the caption under it can take three lines */
     .st-live .st-layers a { padding-block: .8rem; }
+    .st-live .bp-foot { inset-inline: 1.5rem; bottom: calc(.7rem + var(--bar)); padding: 0; grid-template-columns: 1fr; } .st-live .bp-list { display: none; } .st-live .bp-shown { text-align: left; } .st-live .bp-shown b { display: inline; font-size: inherit; margin-right: .4rem; }
+    .bp-tag b { width: 1.4rem; height: 1.4rem; font-size: .75rem; }
     .st-statement { font-size: clamp(1.45rem, 6.1vw, 2rem); }
     .st-live .st-view-shade { background: linear-gradient(to top, rgb(9 11 14 / .94) 20%, rgb(9 11 14 / .62) 42%, transparent 66%); }
     .st-gate-shade { background: linear-gradient(to top, rgb(9 11 14) 28%, rgb(9 11 14 / .7) 49%, transparent 70%); }

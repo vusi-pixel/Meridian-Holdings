@@ -2,10 +2,13 @@
 // along the aircraft's own panel lines, laid on a simple surface at its true place in space, and seen through the photograph's own camera.
 // While everything is in place the result is the photograph itself; when a part moves, it moves in depth, as it would in front of a lens.
 // What the gaps show are photographs too: the real engine, wing skin, frames, pipes and radar of the same type (credits in brand/source/README.md).
+// Before it opens, a gold edge turns its skin into a drawing on blue paper, like the machines of the five systems (blueprint.js). What a note speaks
+// about is real again, and a second edge brings back the rest.
 import { use } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BackSide, BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, Float32BufferAttribute, FrontSide, Group, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, Quaternion, ShaderMaterial, ShapeUtils, Texture, Vector2, Vector3 } from 'three';
+import { BackSide, BufferAttribute, BufferGeometry, CustomBlending, DoubleSide, Float32BufferAttribute, FrontSide, Group, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, Quaternion, RedFormat, ShaderMaterial, ShapeUtils, Texture, Vector2, Vector3, Vector4 } from 'three';
 import { ARCH, BAY, BODY, BOXES, CAMERA, CANOPY, ENGINE, GLASS, PARTS, PHOTO, TILES, WALLS, WING_SKIN } from './apart-parts.js';
+import { sheet as grid, PAPER } from './blueprint.js';
 import { path, curve } from './shots.js';
 import { store, clamp, span, soft, mix } from './store.js';
 
@@ -29,6 +32,9 @@ function onBody(u, v) {
 }
 const FIN = [[-13.332, 2.299, -2.2], [-14.594, 2.299, -2.2], [-11.263, .333, -1.478]];
 const ON = { body: onBody, wing: flat([0, 1, 0], [0, .025, 0]), tail: flat([0, 1, 0], [0, .312, 0]), finN: through(...FIN), finF: through(...FIN.map(([x, y, z]) => [x, y, -z])), chin: flat(R[2], [-1.95, -.62, -.1]) };
+// How far along the aircraft a point of the photograph lies: 0 at the nose, 1 at the end of the tail. Both gold edges travel this way
+const seenAt = ([x, y, z]) => { const d = [x - E[0], y - E[1], z - E[2]], k = -CAMERA.f / dot(R[2], d); return [MX + dot(R[0], d) * k, MY - dot(R[1], d) * k]; };
+const NOSE = seenAt([0, 0, 0]), TAIL = seenAt([-15.2, 0, 0]), DU = TAIL[0] - NOSE[0], DV = TAIL[1] - NOSE[1], LONG = DU * DU + DV * DV, run = (u, v) => ((u - NOSE[0]) * DU + (v - NOSE[1]) * DV) / LONG;
 const UV = (u, v) => [(u - PHOTO.left) / PHOTO.cw, (v - PHOTO.top) / PHOTO.ch];
 
 // A shape drawn on the photograph, cut into small triangles so that it can follow a curved surface. Two triangles that share an edge split it alike, so no gaps
@@ -63,6 +69,15 @@ const paint = (map, keep, extra = '') => new ShaderMaterial({ ...blend, side: Do
   fragmentShader: `uniform sampler2D uMap; uniform float uShow, uLit, uClear; varying vec2 vUv; varying float vDark; varying vec3 vP; ${tone}
     void main() { vec4 t = texture2D(uMap, vUv); vec3 c = tone(t.rgb / max(t.a, .002), ${keep}) * uLit; float a = t.a * uShow; ${extra} gl_FragColor = vec4(c * a, a); }` });
 
+// The skin: the photograph, or the drawing made from it. uGo and uBack: how far the two gold edges have come. uSpot: a round place that is real already (where, how far, how bright its rim)
+const skinned = (map, ink, edge, extra = '') => {
+  const m = paint(map, '.33', `float s = dot(vec3(vUv, 1.), vec3(${[PHOTO.cw * DU / LONG, PHOTO.ch * DV / LONG, run(PHOTO.left, PHOTO.top)].map(n => n.toFixed(5))})), e = s - uGo, g = s - uBack, plan = smoothstep(.014, -.014, e) * smoothstep(-.014, .014, g), warm = 0.;
+      vec2 at = vUv * vec2(${(PHOTO.cw / 1000).toFixed(3)}, ${(PHOTO.ch / 1000).toFixed(3)}); float d = length(at - uSpot.xy) - uSpot.z; plan *= smoothstep(-.012, .012, d); warm += exp(-d * d * 2600.) * uSpot.w;
+      vec3 raw = t.rgb / max(t.a, .002); c = mix(c, paper(dot(raw, vec3(.299, .587, .114)) * 1.12) + vec3(.52, .74, .96) * texture2D(uInk, vUv).r * .9, plan);
+      warm += exp(-e * e * 5200.) + exp(-g * g * 5200.); c += (vec3(1., .80, .46) * warm + vec3(.52, .37, .17) * (exp(-e * e * 210.) + exp(-g * g * 210.))) * .9; ${extra}`);
+  m.fragmentShader = `uniform sampler2D uInk; uniform float uGo, uBack; uniform vec4 uSpot; ${PAPER}\n` + m.fragmentShader; Object.assign(m.uniforms, edge, { uInk: { value: ink } }); return m;
+};
+
 const sided = (m, side) => { const n = new ShaderMaterial({ ...blend, side, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader }); n.uniforms = m.uniforms; return n; };
 
 // Lines of one width on the screen, whatever their distance. kind 0: a panel line that travels with its part; 1: dashes from a part's place to the part; 2: from a sensor to the pilot
@@ -71,10 +86,10 @@ const LINES = `attribute vec3 aTo; attribute vec4 aSet; attribute vec3 aRun; uni
     if (vKind < .5) { a += m; b += m; } else if (vKind < 1.5) { b = a + m * aRun.y; a += m * aRun.x; }
     vec4 p = projectionMatrix * modelViewMatrix * vec4(a, 1.), q = projectionMatrix * modelViewMatrix * vec4(b, 1.); vec2 d = (q.xy / q.w - p.xy / p.w) * uView; d = length(d) > .0001 ? normalize(d) : vec2(1., 0.);
     float w = uWide * (vKind < .5 ? 1. : vKind < 1.5 ? .42 : 1.25); vec4 e = aSet.w < .5 ? p : q; e.xy += (vec2(-d.y, d.x) * aSet.z + d * (aSet.w * 2. - 1.) * (vKind > .5 && vKind < 1.5 ? 0. : .35)) * w / uView * e.w; gl_Position = e; }`;
-const ruled = () => new ShaderMaterial({ ...blend, side: DoubleSide, uniforms: { uMove: { value: [...PARTS, 0, 0, 0].map(() => new Vector3()) }, uView: { value: new Vector2(1, 1) }, uWide: { value: 2 }, uSweep: { value: -1 }, uSeam: { value: 0 }, uDash: { value: 0 }, uTime: { value: 0 }, uJoin: { value: 0 } }, vertexShader: LINES,
-  fragmentShader: `uniform float uSweep, uSeam, uDash, uTime, uJoin; varying float vSide, vAt, vKind;
+const ruled = () => new ShaderMaterial({ ...blend, side: DoubleSide, uniforms: { uMove: { value: [...PARTS, 0, 0, 0].map(() => new Vector3()) }, uView: { value: new Vector2(1, 1) }, uWide: { value: 2 }, uSweep: { value: -1 }, uBack: { value: -1 }, uDash: { value: 0 }, uTime: { value: 0 }, uJoin: { value: 0 } }, vertexShader: LINES,
+  fragmentShader: `uniform float uSweep, uBack, uDash, uTime, uJoin; varying float vSide, vAt, vKind;
     void main() { float a, edge = 1. - smoothstep(.35, 1., abs(vSide)); vec3 c = vec3(.95, .76, .40);
-      if (vKind < .5) { float d = vAt - uSweep; a = (exp(-d * d * 190.) + step(d, 0.) * uSeam) * edge; c = mix(c, vec3(1., .93, .75), exp(-d * d * 700.)); }
+      if (vKind < .5) { float d = vAt - uSweep, b = vAt - uBack, w = max(exp(-d * d * 190.), exp(-b * b * 190.)); a = max(w, step(d, 0.) * step(0., b) * .86) * edge; c = mix(vec3(.64, .82, 1.), mix(c, vec3(1., .93, .75), w * w), w); }
       else if (vKind < 1.5) { a = uDash * edge * .62; c = vec3(.68, .72, .78); }
       else { float k = fract(vAt * 1.1 - uTime * .42 + aSeed()); a = step(1. - uJoin, 1. - vAt * .999) * (.42 + .6 * exp(-pow((k - .5) * 7., 2.))) * edge; c = mix(vec3(.90, .70, .36), vec3(1., .95, .82), exp(-pow((k - .5) * 9., 2.))); }
       gl_FragColor = vec4(c * a, a * .55); }`.replace(' + aSeed()', '') });
@@ -83,17 +98,18 @@ function rules(segments) {   // [from, to, part, kind, run from, run to]
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('aTo', new Float32BufferAttribute(to, 3)); g.setAttribute('aSet', new Float32BufferAttribute(set, 4)); g.setAttribute('aRun', new Float32BufferAttribute(run, 3)); g.setIndex(f); return g;
 }
 
-const bitmap = name => new Promise((done, fail) => new ImageBitmapLoader().setOptions({ premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }).load(`/media/straton/apart/${name}${store.small && name !== 'radar' ? '-small' : ''}.webp`, done, undefined, fail));
-const texture = async name => { const t = new Texture(await bitmap(name)); t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
+const bitmap = name => new Promise((done, fail) => new ImageBitmapLoader().setOptions({ premultiplyAlpha: name === 'lines' ? 'none' : 'premultiply', colorSpaceConversion: 'none' }).load(`/media/straton/apart/${name}${store.small && name !== 'radar' ? '-small' : ''}.webp`, done, undefined, fail));
+const texture = async name => { const t = new Texture(await bitmap(name)); if (name === 'lines') t.format = RedFormat; t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
 
 // ---------- the scene ----------
 const HELMET = onBody(1345, 1478), AXLE = -8.4, PIVOT = new Vector3(-8, .2, 0);
 const base = new Quaternion().setFromRotationMatrix(new Matrix4().set(R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, 0, 0, 0, 1));
 
-function build([skin, under, inside, radar]) {
+function build([skin, under, inside, radar, lined]) {
   const root = new Group(), index = Object.fromEntries(PARTS.map((p, i) => [p.id, i])), parts = {}, add = (geometry, material, order, of = null, side) => { const m = new Mesh(geometry, side === undefined ? material : sided(material, side)); m.renderOrder = order; m.frustumCulled = false; root.add(m); (parts[of] ??= []).push(m); return m; };
   const ORDER = { tailF: 10, finF: 12, aftF: 16, skinF: 19, flapF: 18, hull: 34, tailN: 40, finN: 42, aftN: 46, skinN: 49, flapN: 48, eye: 54, nose: 60, coverUp: 56, coverLow: 57, canopy: 64 };
-  const photo = paint(skin, '.33'), below = paint(under, '.33'), insides = extra => paint(inside, '.62', extra), sheets = [];
+  const place = (u, v) => ({ value: new Vector4((u - PHOTO.left) / 1000, (v - PHOTO.top) / 1000, -1, 0) }), edge = { uGo: { value: -1 }, uBack: { value: -1 }, uSpot: place(1330, 1540) }, eyeEdge = { ...edge, uSpot: place(955, 2130) }, leaf = grid(); leaf.renderOrder = 1.5; root.add(leaf);   // the round places: the cockpit on the aircraft, and all of the infrared eye
+  const photo = skinned(skin, lined, edge), eyed = skinned(skin, lined, eyeEdge), below = skinned(under, lined, edge), insides = extra => paint(inside, '.62', extra), sheets = [];
 
   const pool = new ShaderMaterial({ ...blend, uniforms: { uAt: { value: new Vector2() }, uFar: { value: 1.7 } }, vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: 'uniform vec2 uAt; uniform float uFar; varying vec2 vP; void main() { vec2 d = (vP - uAt) * vec2(uFar, 1.); float g = exp(-dot(d, d) * .62), n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5; gl_FragColor = vec4(max(vec3(0.), vec3(.092, .108, .132) * g + n * .008), 0.); }' });
@@ -101,11 +117,11 @@ function build([skin, under, inside, radar]) {
 
   // the photograph in one piece, for as long as everything is in its place
   const whole = add(mesh([[560, 220], [4000, 220], [4000, 2280], [560, 2280]], [], 4000, flat(R[2], [-8, .2, 0])), photo, 8, 'whole');
-  PARTS.forEach(p => { if (p.line && p.id !== 'canopy') p.mesh = add(mesh(p.line, p.holes ?? [], p.step ?? 300, ON[p.on]), p.map === 'under' ? below : photo, ORDER[p.id], p.id); });
+  PARTS.forEach(p => { if (p.line && p.id !== 'canopy') p.mesh = add(mesh(p.line, p.holes ?? [], p.step ?? 300, ON[p.on]), p.map === 'under' ? below : p.id === 'eye' ? eyed : photo, ORDER[p.id], p.id); });
 
   // the canopy: its frame and arch stay solid, its glass turns into real glass as it lifts, and the cockpit it covered stays where it was
   add(mesh(CANOPY, [GLASS], 48, onBody), photo, 65, 'canopy'); add(mesh(ARCH, [], 48, onBody), photo, 66, 'canopy');
-  const glass = paint(skin, '.33', 'float s = vUv.x * 3.1 + vUv.y * 4.4, g = exp(-pow((fract(s * 1.7) - .5) * 5., 2.)); vec3 tint = mix(vec3(.30, .27, .20), vec3(.78, .84, .92), g * .8); a = mix(a, t.a * (.13 + g * .30), uClear); c = mix(c, tint, uClear);');
+  const glass = skinned(skin, lined, edge, 'float f = vUv.x * 3.1 + vUv.y * 4.4, h = exp(-pow((fract(f * 1.7) - .5) * 5., 2.)); vec3 tint = mix(vec3(.30, .27, .20), vec3(.78, .84, .92), h * .8); a = mix(a, t.a * (.13 + h * .30), uClear); c = mix(c, tint, uClear);');
   add(mesh(GLASS, [], 48, onBody), glass, 64, 'canopy'); add(mesh(CANOPY.map(([u, v]) => { const [cu, cv] = [1330, 1570]; return [cu + (u - cu) * 1.012, cv + (v - cv) * 1.012]; }), [], 48, onBody), below, 33, 'still');
 
   // walls: real structure, running down (or in) from a cut and darker the deeper it goes
@@ -147,8 +163,8 @@ function build([skin, under, inside, radar]) {
   add(disc(AXLE - .04, .585, -.02), fan, 23, 'engine'); { const pts = [[AXLE + .26, .0, 0]], uvs = [sheet(30, 250)], dk = [1.15], f = []; for (let i = 0; i <= 32; i++) { const a = i / 32 * Math.PI * 2; pts.push([AXLE - .02, Math.sin(a) * .15, -Math.cos(a) * .15]); uvs.push(sheet(40, 230 - 30 * Math.sin(a))); dk.push(.55 + .55 * Math.max(0, Math.sin(a) * .8 + Math.cos(a) * .4)); if (i) f.push([0, i, i + 1]); } const cone = insides('c = vec3(.66, .67, .69) * vDark; a = 1. * uShow;'); sheets.push(cone); add(shape(pts, uvs, f, dk), cone, 24, 'engine', FrontSide); }
 
   // lines: panel lines, the way each part has come, and later what each sensor hands to the pilot
-  const seams = [], dashes = [], station = p => clamp(-p[0] / 15.2); PARTS.forEach((p, i) => { if (!p.line || p.id === 'hull') return; const on = ON[p.on], l = p.seam ?? p.line; for (let k = 0; k < l.length - (p.seam ? 1 : 0); k++) { const a = l[k], b = l[(k + 1) % l.length], n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 90)); for (let j = 0; j < n; j++) { const q = t => on(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), s = q(j / n), e = q((j + 1) / n); seams.push([s, e, i, 0, station(s), station(e)]); } } });
-  GLASS.forEach((a, k) => { const b = GLASS[(k + 1) % GLASS.length], s = onBody(...a), e = onBody(...b); seams.push([s, e, index.canopy, 0, station(s), station(e)]); });
+  const seams = [], dashes = []; PARTS.forEach((p, i) => { if (!p.line || p.id === 'hull') return; const on = ON[p.on], l = p.seam ?? p.line; for (let k = 0; k < l.length - (p.seam ? 1 : 0); k++) { const a = l[k], b = l[(k + 1) % l.length], n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 90)); for (let j = 0; j < n; j++) { const q = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], s = q(j / n), e = q((j + 1) / n); seams.push([on(...s), on(...e), i, 0, run(...s), run(...e)]); } } });
+  GLASS.forEach((a, k) => { const b = GLASS[(k + 1) % GLASS.length]; seams.push([onBody(...a), onBody(...b), index.canopy, 0, run(...a), run(...b)]); });
   const EXTRA = { radar: PARTS.length, engine: PARTS.length + 1 }, dash = (from, part) => { for (let k = 0; k < 22; k++) dashes.push([from, from, part, 1, k / 26, (k + .5) / 26]); };
   ['tailF', 'finF', 'skinF', 'flapF', 'coverUp', 'coverLow', 'tailN', 'finN', 'skinN', 'flapN', 'aftN', 'aftF', 'eye', 'canopy'].forEach(id => { const p = PARTS[index[id]]; dash(ON[p.on](...middle(p.line)), index[id]); }); dash([-.6, .02, 0], index.nose); dash([AXLE - .1, .02, 0], EXTRA.engine);
   const line = ruled(), lines = add(rules(seams), line, 70), ways = add(rules(dashes), line, 52.5);
@@ -160,13 +176,15 @@ function build([skin, under, inside, radar]) {
   const settle = open => { for (const p of Object.values(byId)) { p.at.set(0, 0, 0); if (p.move) p.at.fromArray(p.move).multiplyScalar(soft(open, ...p.when)); } for (const p of Object.values(byId)) if (p.with) p.at.add(byId[p.with].at); };
   const from = [[-1.25, .04, 0, 'radar'], [...ON.chin(955, 2136), 'eye'], [...onBody(1028, 1787), null], [...onBody(2210, 1500), null], [...onBody(2900, 1250), null]], hold = new Vector3();
   return { root, byId,
-    frame(q, time) {
+    frame(q, time, ratio) {
       const open = OPEN(q), rest = open < .0005; settle(open);
       whole.visible = rest; for (const [id, list] of Object.entries(parts)) if (id !== 'whole' && id !== 'null') list.forEach(m => { m.visible = !rest; if (byId[id]) m.position.copy(byId[id].at); });
       root.position.set(FLY(q), Math.sin(time * .6) * .05 * (1 - soft(open, 0, .1)), 0);
       glass.uniforms.uClear.value = soft(open, .25, .29); fan.uniforms.uClear.value = -time * .5;
       const u = line.uniforms; every.forEach((p, i) => u.uMove.value[i].copy(byId[p.id].at)); u.uView.value.set(store.w / 2, store.h / 2); u.uWide.value = store.small ? 1.5 : 1.9; u.uTime.value = time;
-      const sweep = span(q, 118, 178); u.uSweep.value = mix(-.2, 1.25, sweep); u.uSeam.value = .34 * (1 - soft(q, 190, 330)) * (sweep > 0 ? 1 : 0); u.uDash.value = soft(open, .02, .12); u.uJoin.value = soft(q, 505, 552) * (1 - soft(q, 604, 628)); lines.visible = q > 112; ways.visible = open > .02; pool.uniforms.uFar.value = Math.max(1, store.w / store.h); pool.uniforms.uAt.value.set(store.upright ? 0 : .12, store.upright ? .25 : .05); joined.visible = light.visible = u.uJoin.value > .001; glow.uniforms.uOn.value = u.uJoin.value * (.8 + .2 * Math.sin(time * 2.4));
+      const sweep = span(q, 118, 178); u.uSweep.value = edge.uGo.value = mix(-.2, 1.55, sweep); u.uBack.value = edge.uBack.value = mix(-.2, 1.55, span(q, 462, 514)); u.uDash.value = soft(open, .02, .12); u.uJoin.value = soft(q, 505, 552) * (1 - soft(q, 604, 628)); lines.visible = q > 112 && q < 518; ways.visible = open > .02; pool.uniforms.uFar.value = Math.max(1, store.w / store.h); pool.uniforms.uAt.value.set(store.upright ? 0 : .12, store.upright ? .25 : .05); joined.visible = light.visible = u.uJoin.value > .001; glow.uniforms.uOn.value = u.uJoin.value * (.8 + .2 * Math.sin(time * 2.4));
+      [[eyeEdge, 262, .24], [edge, 324, .40]].forEach(([e, from, far]) => { const g = soft(q, from, from + 24), at = e.uSpot.value; at.z = g > 0 ? far * g : -1; at.w = Math.sin(Math.PI * g); });   // it turns real while its note arrives
+      { const p = leaf.material.uniforms; p.uShow.value = soft(q, 118, 176) * (1 - soft(q, 612, 676)); leaf.visible = p.uShow.value > .002; p.uSize.value.set(store.w, store.h); p.uAt.value.set(...VIEW.at); p.uZoom.value = VIEW.zoom; p.uRatio.value = ratio; }
       if (joined.visible) {   // from each sensor, wherever it now is, over the aircraft to the pilot's helmet
         const p = joined.geometry.attributes.position, to = joined.geometry.attributes.aTo; let n = 0;
         from.forEach(([x, y, z, of]) => { hold.set(x, y, z); if (of) hold.add(byId[of].at); const far = hold.distanceTo(v.set(...HELMET)), rise = .22 * far + .2, at = s => [mix(hold.x, HELMET[0], s), mix(hold.y, HELMET[1], s) + Math.sin(Math.PI * s) * rise, mix(hold.z, HELMET[2], s)]; for (let k = 0; k < STEPS; k++) { const a = at(k / STEPS), b = at((k + 1) / STEPS); for (let c = 0; c < 4; c++) { p.setXYZ(n, ...a); to.setXYZ(n, ...b); n++; } } }); p.needsUpdate = to.needsUpdate = true;
@@ -174,13 +192,13 @@ function build([skin, under, inside, radar]) {
     },
   };
 }
-const v = new Vector3();
+const v = new Vector3(), VIEW = { at: [0, 0], zoom: 1 };
 const OPEN = curve([[176, 0], [226, .17], [272, .245], [330, .42], [372, .52], [424, .745], [500, 1], [596, 1], [640, .6], [684, 0]]), COME = curve([[0, -44], [52, -11], [104, 0]]), GO = curve([[688, 0], [712, 5], [740, 46]]), FLY = q => (q < 300 ? COME(q) : GO(q));
 
-let kit; export const fetchApart = () => (kit ??= Promise.all(['skin', 'under', 'inside', 'radar'].map(texture)).then(build));
+let kit; export const fetchApart = () => (kit ??= Promise.all(['skin', 'under', 'inside', 'radar', 'lines'].map(texture)).then(build));
 export function Apart() {
   const k = use(fetchApart());
-  useFrame(({ clock }) => { if (!(k.root.visible = store.chapter === 'apart')) return; k.frame(store.q.apart, clock.elapsedTime); const a = store.anchors.apart; if (a) SPOTS.forEach(([x, y, z, of], i) => { const p = a[i]; if (p) { p.x = k.root.position.x + x + (of ? k.byId[of].at.x : 0); p.y = k.root.position.y + y + (of ? k.byId[of].at.y : 0); p.z = z + (of ? k.byId[of].at.z : 0); } }); });
+  useFrame(({ clock, gl }) => { if (!(k.root.visible = store.chapter === 'apart')) return; k.frame(store.q.apart, clock.elapsedTime, gl.getPixelRatio()); const a = store.anchors.apart; if (a) SPOTS.forEach(([x, y, z, of], i) => { const p = a[i]; if (p) { p.x = k.root.position.x + x + (of ? k.byId[of].at.x : 0); p.y = k.root.position.y + y + (of ? k.byId[of].at.y : 0); p.z = z + (of ? k.byId[of].at.z : 0); } }); });
   return <primitive object={k.root} />;
 }
 // what the notes point at: the radar, the infrared eye, the helmet, the engine
@@ -188,7 +206,7 @@ const SPOTS = [[-1.28, .12, -.2, 'radar'], [...ON.chin(955, 2130), 'eye'], [...H
 
 // ---------- the camera: always the photograph's own, moved across the picture, closer or further, and a few degrees round the aircraft ----------
 // scroll position, point of the photograph in the middle of the screen, how many of its pixels span the screen, turn, tilt
-const wide = path([[0, 0, 0, 5200, 1500, 1480], [104, 0, 0, 5000, 1450, 1500], [178, 0, 0, 4900, 1480, 1500], [226, 1.5, -.5, 2500, 1080, 1800], [256, 2, -.6, 2400, 1080, 1800], [284, 2.4, -1, 2300, 960, 2050], [304, 2.4, -1, 2350, 980, 2030], [340, 0, .6, 2600, 1300, 1330], [366, -.4, .8, 2650, 1330, 1310], [424, -2, 1, 5200, 2900, 1080], [452, -2.4, 1.2, 5300, 2920, 1080], [508, -4, 2, 6700, 3080, 1520], [600, 4, 1, 6500, 3060, 1520], [684, 0, 0, 5000, 2100, 1400], [740, 0, 0, 4700, 2000, 1450]].map(([q, yaw, pitch, across, cu, cv]) => [q, yaw, pitch, across, cu, cv]));
+const wide = path([[0, 0, 0, 5600, 1400, 1480], [104, 0, 0, 5400, 1340, 1490], [178, 0, 0, 5300, 1370, 1500], [226, 1.5, -.5, 2500, 1080, 1800], [256, 2, -.6, 2400, 1080, 1800], [284, 2.4, -1, 2300, 960, 2050], [304, 2.4, -1, 2350, 980, 2030], [340, 0, .6, 2600, 1300, 1330], [366, -.4, .8, 2650, 1330, 1310], [424, -2, 1, 5200, 2900, 1080], [452, -2.4, 1.2, 5300, 2920, 1080], [508, -4, 2, 6700, 3080, 1520], [600, 4, 1, 6500, 3060, 1520], [684, 0, 0, 5000, 2100, 1400], [740, 0, 0, 4700, 2000, 1450]].map(([q, yaw, pitch, across, cu, cv]) => [q, yaw, pitch, across, cu, cv]));
 const tall = path([[0, 0, 0, 3000, 2200, 1500], [104, 0, 0, 2900, 2200, 1500], [178, 0, 0, 2800, 2200, 1480], [226, 1.5, -.5, 1300, 900, 1950], [256, 2, -.6, 1250, 900, 1950], [288, 2.4, -1, 1200, 880, 2080], [306, 2.4, -1, 1250, 900, 2060], [342, 0, .6, 1350, 1330, 1560], [366, -.4, .8, 1400, 1350, 1540], [424, -2, 1, 2300, 3100, 900], [452, -2.4, 1.2, 2350, 3150, 900], [508, -4, 2, 3800, 2450, 1330], [600, 4, 1, 3700, 2450, 1330], [684, 0, 0, 2900, 2200, 1450], [740, 0, 0, 2800, 2100, 1500]]);
 const turn = new Quaternion(), tilt = new Quaternion(), roll = new Quaternion(), Y = new Vector3(0, 1, 0), X = new Vector3(), Z = new Vector3(0, 0, 1);
 export function look(camera, q, mx, my) {
@@ -196,5 +214,5 @@ export function look(camera, q, mx, my) {
   X.set(R[0][0], 0, R[0][2]).normalize(); turn.setFromAxisAngle(Y, (yaw * loose + mx * 1.2 * loose) * rad); tilt.setFromAxisAngle(X, (pitch * loose + my * .8 * loose) * rad); turn.multiply(tilt); roll.setFromAxisAngle(Z, -r);
   camera.position.set(...E).sub(PIVOT).applyQuaternion(turn).add(PIVOT); camera.quaternion.copy(turn).multiply(base).multiply(roll);
   const dx = (cu - MX) * k, dy = -(cv - MY) * k, c = Math.cos(-r), s = Math.sin(-r), up = store.upright ? .13 * store.h : 0;   // the words stand in the lower part of an upright screen
-  camera.fov = 2 * Math.atan(store.h / 2 / (CAMERA.f * k)) / rad; camera.setViewOffset(store.w, store.h, dx * c + dy * s, -(-dx * s + dy * c) + up, store.w, store.h);
+  camera.fov = 2 * Math.atan(store.h / 2 / (CAMERA.f * k)) / rad; const x = dx * c + dy * s, y = dx * s - dy * c + up; camera.setViewOffset(store.w, store.h, x, y, store.w, store.h); VIEW.at = [x, -y]; VIEW.zoom = k;
 }

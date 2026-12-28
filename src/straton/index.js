@@ -1,14 +1,16 @@
 // Straton's page: one unbroken descent. Every section is driven by the scroll and runs backwards when you scroll back.
 // This file moves the words and the films, opens the gold gates, and tells the 3D stage (stage.jsx) where the scroll is.
-// A film scene is a timeline 640 units long, one for every hundredth of a screen scrolled: 100-152 a gold edge crosses the screen and uncovers
-// a real machine, 122-245 its name, 250-391 three notes whose lines stay on the machine while it moves, 385-434 a gold bar opens into the
-// system at work, 436-520 what it finds there. From 540 the next scene uncovers itself over this one, so everything is in its place by then.
+// A system is a timeline 810 units long, one for every hundredth of a screen scrolled (plan.js): 100-152 a gold edge crosses the screen and
+// uncovers a real machine on film, 122-206 its name, 206-250 a gold line turns the film into a drawing, 290-346 the drawing comes apart,
+// 360-493 three notes, each about a part that turns real meanwhile, 522-560 it goes back together, 555-604 a gold bar opens into the system at
+// work, 606-690 what it finds there. From 710 the next scene uncovers itself over this one, so everything is in its place by then.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { play, pause, load } from '../films.js';
 import { store, clamp, soft, climb } from './store.js';
-import { BOAT, SLOPE, HAWK, FOUR, RANGER, VEHICLE, LEDGE, LINE } from './paths.js';
+import { BOAT, SLOPE, FOUR, LEDGE, LINE } from './paths.js';
+import { SCAN, OPEN, STOPS, STAY, SHUT, LATER, LONG } from './plan.js';
 import { setUpTogether } from '../together.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -21,8 +23,9 @@ const SLANT = 10 / 14;   // the logo's gold bar: 10 across for every 14 down
 const covered = () => document.documentElement.classList.contains('splashing');
 let lifting = false, built = false, settled = performance.now() + 1600; document.addEventListener('splash:done', () => { lifting = true; settled = performance.now() + 2500; }, { once: true });   // settled: when the opening words have moved in
 const filmAt = async second => { while (covered() && !lifting && !(one('#splash video')?.currentTime >= second)) await new Promise(r => setTimeout(r, 30)); };
+const stage = import('./stage.jsx'); stage.catch(() => {});
 const opened = (async () => {
-  const { openStage, fetchApart } = await import('./stage.jsx'); measure(); fetchApart().catch(() => {});
+  const { openStage, fetchApart } = await stage; measure(); fetchApart().catch(() => {});
   await filmAt(6.5); if (covered()) { await document.fonts.ready; setUpStraton(); }
   return openStage(one('[data-st-stage]'));
 })();
@@ -71,19 +74,21 @@ async function openTheStage(page, ids) {
   const apart = one('.st-apart'), core = one('.st-core'), last = one('.st-close'), covers = all('[data-st-solid]', page), reached = s => s.getBoundingClientRect().top < store.h - 1;
   const look = () => {
     const { q } = store, over = covers.map(c => c.getBoundingClientRect()), end = last.getBoundingClientRect().bottom;
-    store.want = reached(last) ? 'close' : reached(core) || q.flight > 540 ? 'core' : reached(apart) ? 'apart' : 'open';
-    store.scene = store.want === 'close' ? 'close' : store.want === 'core' || q.flight >= 126 ? 'core' : ids.findLast(id => q[id] >= 126) ?? store.want;
+    const layer = ids.findLast((_, i) => veils[i].whole), flown = veils[ids.length].whole;   // the system whose scene covers the screen; has the flight line covered it?
+    store.want = reached(last) ? 'close' : reached(core) || flown ? 'core' : layer ?? (reached(apart) ? 'apart' : 'open');
+    store.scene = store.want === 'close' ? 'close' : store.want === 'core' || store.flight >= 126 ? 'core' : ids.findLast(id => q[id] >= 126) ?? (reached(apart) ? 'apart' : 'open');
     const upTo = over.reduce((y, r) => (r.top <= y + 1 ? Math.max(y, r.bottom) : y), 0);   // sections that follow each other cover the stage together
-    const films = veils[0].whole && q.flight < 545, seen = end > 0 && upTo < store.h && !films;   // from the first system to the flight line, films fill the screen
+    const drawing = layer && !flown && q[layer] > SCAN[0] - 2 && q[layer] < 436 + LATER, films = veils[0].whole && store.flight < 545 && !drawing, seen = end > 0 && upTo < store.h && !films;   // from the first system to the flight line films fill the screen, except where a machine is a drawing
     store.clear = end > store.h * .7 && !over.some(r => r.top < store.h * .72 && r.bottom > store.h * .28);
     if (seen !== store.live) { store.live = seen; box.style.visibility = seen ? '' : 'hidden'; }
   };
   look(); store.chapter = store.want;
-  gsap.ticker.add(time => {
-    look(); store.hold = store.chapter === 'open' && store.hero < .9 && ((lifting && covered()) || performance.now() < settled || ScrollTrigger.isScrolling());
+  let still = 0; store.now = id => still > 10 || (store.q[id] > 150 && store.q[id] < SHUT[1]);   // a drawing is prepared while the page stands still, at the latest when its own film is on
+  gsap.ticker.add((time, dt) => {
+    look(); still = ScrollTrigger.isScrolling() ? 0 : still + 1; store.hold = store.chapter === 'open' && store.hero < .9 && ((lifting && covered()) || performance.now() < settled || ScrollTrigger.isScrolling());
     if (document.hidden) return;
-    if (store.live && view) view.frame(time); else store.chapter = store.want;
-    live.forEach(f => f());
+    if (!store.live) store.chapter = store.want; if (view && (store.live || (store.busy && ids.some(id => !store.ready[id] && store.now(id))))) view.frame(time);
+    live.forEach(f => f(time, dt));
   });
 }
 
@@ -150,7 +155,7 @@ function pointNotes(tl, section, id, starts, stay, place) {
   live.push(() => {
     const q = store.q[id], i = starts.findLastIndex(t => q >= t - 2); if (i < 0 || q > starts[i] + stay + 10) return;
     const at = place(i); if (!at) return; const b = boxes[i], s = spots[i]; let d;
-    if (store.small) d = `M${b.l} ${b.t - 14}L${at.x.toFixed(1)} ${at.y.toFixed(1)}`;
+    if (store.small || store.upright) d = `M${b.l} ${b.t - 14}L${at.x.toFixed(1)} ${at.y.toFixed(1)}`;
     else if (at.x > b.l && at.x < b.l + b.w + 14 && (at.y > b.t + b.h || at.y < b.t)) { const down = at.y > b.t, y = down ? b.t + b.h + 14 : b.t - 14; d = `M${clamp(at.x - (at.y - y) * SLANT, b.l, b.l + b.w).toFixed(1)} ${y}L${at.x.toFixed(1)} ${at.y.toFixed(1)}`; }   // it is right below the words, or above them
     else { const left = at.x > b.l + b.w / 2, x = left ? b.l + b.w + 14 : b.l - 14, y = b.t + 16, run = Math.min(Math.abs(at.y - y) * SLANT, Math.max(0, Math.abs(at.x - x) - 20)) * (left ? 1 : -1); d = `M${x} ${y}L${(at.x - run).toFixed(1)} ${y}L${at.x.toFixed(1)} ${at.y.toFixed(1)}`; }
     if (d !== s.was) { s.was = d; s.paths.forEach(p => p.setAttribute('d', d)); s.dots.forEach(c => { c.style.translate = `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`; }); }
@@ -202,43 +207,59 @@ function setUpApart() {
 }
 
 // ---------- one system: a real machine of its kind, then the system in use ----------
-// Where its three notes point: places measured in the film, frame by frame. The radar turns on the spot, so its places are fixed
-const POINTS = {
-  high: [HAWK, 'nose', 'wing', 'chin'], team: [FOUR, 'lead', 'old', 'b'], sea: [RANGER, 'mast', 'dome', 'deck'], deep: [VEHICLE, 'lamp', 'arm', 'cable'],
-  post: { wide: [[.615, .42], [.62, .745], [.85, .7]], tall: [[.465, .42], [.48, .746], [.5, .16]] },
-};
 function setUpSystem(section, from) {
-  const id = section.dataset.stSys, tech = one('.st-tech', section), use = one('.st-use', section), film = one('.st-view video', section), shown = one('.st-shown', section), machine = picture(film), points = POINTS[id];
+  const id = section.dataset.stSys, tech = one('.st-tech', section), use = one('.st-use', section), film = one('.st-view video', section), shown = one('.st-shown', section), machine = picture(film);
   const letters = SplitText.create(one('.st-name', section), { type: 'lines,chars', mask: 'lines', linesClass: 'st-line' }).chars;
   const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: () => { store.q[id] = tl.time(); }, scrollTrigger: { trigger: section, ...BY_SVH } });
   unveil(section);
   tl.fromTo(height, { v: from }, { v: +section.dataset.height, duration: 60, ease: 'power1.inOut', immediateRender: false }, 96)
     .fromTo(machine, { zoom: 1.25 }, { zoom: 1, duration: 130, ease: 'power2.out', onUpdate: machine.show }, 100)
-    .to(machine, { zoom: 1.07, duration: 170, ease: 'sine.inOut', onUpdate: machine.show }, 236)
     .fromTo(letters, { yPercent: 128 }, { yPercent: 0, duration: 15, stagger: .9, ease: 'power3.out' }, 122)
     .fromTo([one('.st-label', tech), one('.st-role', tech), one('.st-body', tech)], { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 15, stagger: 4, ease: 'power2.out' }, 131)
     .fromTo(shown, { autoAlpha: 0 }, { autoAlpha: 1, duration: 12 }, 142)
-    .to(tech, { autoAlpha: 0, y: -44, duration: 13, ease: 'power2.in' }, 232);
-  pointNotes(tl, section, id, [250, 300, 350], 41, i => { const [x, y] = machine.at(...(Array.isArray(points) ? follow(points[0], points[i + 1], film) : points[cutOf(film)][i])); return { x, y }; });
+    .to([tech, shown], { autoAlpha: 0, y: i => (i ? 0 : -44), duration: 13, ease: 'power2.in' }, 196);
+  setUpDrawing(tl, section, id);
+  pointNotes(tl, section, id, STOPS, STAY, i => { const at = store.chapter === id && store.notes[id]?.notes?.[i]; return at?.ok ? at : null; });
   if (id === 'team') linkTeam(tl, section, machine, film);
-  tl.to(shown, { autoAlpha: 0, duration: 10 }, 386)
-    .fromTo([...use.children], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 15, stagger: 4, ease: 'power2.out' }, 424)
-    .fromTo(one('.st-sim', section), { autoAlpha: 0 }, { autoAlpha: 1, duration: 10 }, 438)
-    .to({}, { duration: .01 }, 639.99);
-  setUpGate(tl, one('.st-gate', section), id, section);
-  soon(section, 'top 230%', () => load(film)); plays(film, tl, 92, 440);
+  const later = gsap.timeline({ defaults: { ease: 'none' } });   // the system at work: its own timeline, set into this one behind the drawing
+  later.fromTo([...use.children], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 15, stagger: 4, ease: 'power2.out' }, 424)
+    .fromTo(one('.st-sim', section), { autoAlpha: 0 }, { autoAlpha: 1, duration: 10 }, 438);
+  setUpGate(later, tl, one('.st-gate', section), id, section); tl.add(later, LATER).to({}, { duration: .01 }, LONG - .01);
+  soon(section, 'top 330%', () => stage.then(m => m.fetchMachine(id)).then(() => { store.busy = true; }).catch(() => {})); soon(section, 'top 230%', () => load(film)); plays(film, tl, 92, SCAN[1] + 4);
+}
+
+// A gold line crosses the film. Behind it the machine is a drawing on blue paper, which the 3D stage shows through the scene (blueprint.js).
+// Its parts carry numbers, and a strip at the foot of the screen names them; a name lights up when its part has turned from a drawing into the real thing
+function setUpDrawing(tl, section, id) {
+  const view = one('.st-view', section), line = one('.bp-scan', section), box = one('.bp', section), names = one('.bp-list', section), about = one('.bp-shown', section), tags = all('.bp-tag', box), sizes = all('.bp-size', box), items = all('li', names), scan = { v: 0 }, px = n => `${n.toFixed(1)}px`, speaks = [box, names.parentElement, one('.st-lines:not(.st-links)', section)]; let come = 0, was = -1;
+  tl.fromTo(scan, { v: 0 }, { v: 1, duration: SCAN[1] - SCAN[0], ease: 'power1.inOut' }, SCAN[0]).fromTo(about, { autoAlpha: 0 }, { autoAlpha: 1, duration: 12 }, SCAN[1] - 6).to(about, { autoAlpha: 0, duration: 10 }, SHUT[1] - 14)
+    .fromTo(names, { autoAlpha: 0 }, { autoAlpha: 1, duration: 12 }, OPEN[0] + 10).fromTo(items, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 10, stagger: 2.4, ease: 'power2.out' }, OPEN[0] + 14).to(names, { autoAlpha: 0, duration: 12 }, SHUT[0] + 8);
+  if (sizes.length) tl.fromTo(sizes, { opacity: 0 }, { opacity: 1, duration: 10 }, SCAN[1] + 14).to(sizes, { opacity: 0, duration: 8 }, OPEN[0] - 4);
+  const paint = v => {
+    const { w, h } = full, s = h * SLANT, x = (w + s) * v - s; view.style.visibility = v >= 1 ? 'hidden' : ''; view.style.clipPath = v <= 0 ? 'none' : `polygon(${px(x)} 0, 100% 0, 100% 100%, ${px(x + s)} 100%)`;
+    line.style.visibility = v > 0 && v < 1 ? 'inherit' : 'hidden'; line.style.transform = `translateX(${px(x)})`; speaks.forEach(e => { e.style.opacity = soft(v, .7, 1); });
+  };
+  ScrollTrigger.addEventListener('refresh', () => { was = -1; });
+  live.push((time, dt) => {
+    const q = store.q[id]; if (q < SCAN[0] - 20) { if (was > 0) paint(was = 0); return; } if (q > SHUT[1] + 60) return;
+    come = store.ready[id] ? Math.min(1, come + dt / 450) : 0; const v = scan.v * soft(come, 0, 1); if (v !== was) paint(was = v);   // the film waits until there is a drawing to show, and nothing speaks about its parts before
+    const at = store.chapter === id && store.notes[id]; if (!at?.tags) return; const stop = STOPS.findLastIndex(t => q >= t - 2), telling = stop >= 0 && q < STOPS[stop] + STAY + 6, calm = soft(q, OPEN[1] - 14, OPEN[1] + 4) * (1 - soft(q, SHUT[0] - 4, SHUT[0] + 6));
+    tags.forEach((t, i) => { const p = at.tags.find(k => k.id === t.dataset.part); if (!p) return; t.style.transform = `translate(${px(p.x)}, ${px(p.y)})`; t.style.opacity = (telling && at.notes[stop]?.id === p.id ? 0 : calm * (telling ? .5 : 1)).toFixed(3); t.classList.toggle('is-real', p.real > .6); });
+    items.forEach(t => t.classList.toggle('is-real', (at.tags.find(k => k.id === t.dataset.part)?.real ?? 0) > .6));
+    sizes.forEach((t, i) => { const p = at.dims[i]; if (p) t.style.transform = `translate(${px(p.x)}, ${px(p.y)}) translate(-50%, -50%)`; });
+  });
 }
 
 // gold lines from one aircraft of the team to the next; a point of light runs along each
 function linkTeam(tl, section, machine, film) {
   const svg = one('.st-links', section), lines = all('g', svg).map(g => all('path', g)), lights = all('circle', svg), pairs = [['a', 'b'], ['b', 'd'], ['d', 'c']];
-  lines.forEach((line, i) => tl.fromTo(line, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 14, ease: 'power1.inOut' }, 254 + i * 9));
-  tl.to(svg, { autoAlpha: 0, duration: 9 }, 384);
+  lines.forEach((line, i) => tl.fromTo(line, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 12, ease: 'power1.inOut' }, 146 + i * 7));
+  tl.to(svg, { autoAlpha: 0, duration: 9 }, SCAN[0] - 8);
   live.push(() => {
-    const q = store.q.team; if (q < 250 || q > 395) return; const t = gsap.ticker.time, gap = machine.wide() * (store.upright ? .038 : .021);
+    const q = store.q.team; if (q < 140 || q > SCAN[0] + 4) return; const t = gsap.ticker.time, gap = machine.wide() * (store.upright ? .038 : .021);
     pairs.forEach(([from, to], i) => {
       const [ax, ay] = machine.at(...follow(FOUR, from, film)), [bx, by] = machine.at(...follow(FOUR, to, film)), far = Math.hypot(bx - ax, by - ay) || 1, k = Math.min(.34, gap / far), at = p => [ax + (bx - ax) * p, ay + (by - ay) * p].map(n => n.toFixed(1)), run = (t * .4 + i * .31) % 1;
-      lines[i].forEach(l => l.setAttribute('d', `M${at(k)}L${at(1 - k)}`)); const [x, y] = at(k + (1 - 2 * k) * run); lights[i].setAttribute('transform', `translate(${x} ${y})`); lights[i].style.opacity = Math.sin(Math.PI * run) * soft(q, 268 + i * 9, 276 + i * 9);
+      lines[i].forEach(l => l.setAttribute('d', `M${at(k)}L${at(1 - k)}`)); const [x, y] = at(k + (1 - 2 * k) * run); lights[i].setAttribute('transform', `translate(${x} ${y})`); lights[i].style.opacity = Math.sin(Math.PI * run) * soft(q, 158 + i * 7, 166 + i * 7);
     });
   });
 }
@@ -252,7 +273,7 @@ function label(el, x, y) {
 }
 
 // ---------- the gold bar that opens into the system at work ----------
-function setUpGate(tl, gate, id, section) {
+function setUpGate(tl, whole, gate, id, section) {
   const media = one('video, .st-gate-still', gate), film = media.tagName === 'VIDEO' ? media : null, bar = { h: 0, open: 0 }; let was = '';
   const lift = () => (store.upright ? { sea: -.17, team: -.26 }[id] ?? 0 : 0);   // on an upright screen what is found has to stand above the words
   const view = picture(media, { move: () => [id === 'deep' && !store.upright ? .085 : 0, lift()], side: () => (store.upright && !film ? .22 : .5) });   // .22: the part of the still an upright screen shows (straton.css)
@@ -269,7 +290,7 @@ function setUpGate(tl, gate, id, section) {
     .fromTo(view, { zoom: 1.3 }, { zoom: 1, duration: 140, ease: 'power2.out', onUpdate: view.show }, 396)
     .fromTo(one('.st-gate-shade', gate), { opacity: 0 }, { opacity: 1, duration: 18 }, 416);
   paint(); view.show();
-  if (film) { soon(section, 'top 60%', () => load(film)); plays(film, tl, 378, 604); }
+  if (film) { soon(section, 'top 60%', () => load(film)); plays(film, whole, 378 + LATER, 604 + LATER); }
   const put = (el, u, v) => { const [x, y] = view.at(u, v); if (el.classList.contains('st-find')) label(el, x, y); else el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; return [x, y]; }; put.at = view.at;
   ({ high: overHigh, team: overTeam, post: overPost, sea: overSea, deep: overDeep })[id](tl, gate, put, film, lift);
 }
@@ -279,7 +300,7 @@ const track = ({ fps, xy, cut }, film) => {
   const [x, y] = between(xy, 2, (film.currentTime || 0) * fps), left = (film.duration || 99) - film.currentTime, tall = cutOf(film) === 'tall';
   return { x: tall ? (x - cut[0]) / cut[1] : x, y: tall ? (y - cut[2]) / cut[3] : y, seam: Math.min(clamp(film.currentTime / .5), clamp((left - .9) / .4)) };
 };
-const during = (id, work) => live.push(() => { const q = store.q[id]; if (q > 394 && q < 639) work(q); });   // while the gate stands open
+const during = (id, work) => live.push(() => { const q = store.q[id]; if (q > 394 + LATER && q < LONG - 1) work(q); });   // while the gate stands open
 
 // a slanted band of light crosses the Earth at night and leaves what it noticed behind it
 function overHigh(tl, gate, put) {
@@ -396,7 +417,7 @@ function setUpFlight() {
   const section = one('[data-st-flight]'), side = one('.st-row', section), above = one('.st-above', section), film = one('video', above), [first, then] = all('.st-flight-copy', section), shown = one('.st-shown', section);
   const words = [first, then].map(b => SplitText.create(one('.st-display', b), { type: 'lines,words', mask: 'lines', linesClass: 'st-line' }).words), rest = b => [...b.children].filter(e => !e.matches('.st-display'));
   const book = flipBook(one('canvas', side)), walk = { page: 0 }, view = picture(film, { from: [.54, .74], move: () => [0, store.upright ? -.07 : 0] }), net = { woven: -1, show: 1 }, draw = goldNet(one('.st-net', section), view, film);
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: () => { store.q.flight = tl.time(); }, scrollTrigger: { trigger: section, ...BY_SVH } });
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: () => { store.flight = tl.time(); }, scrollTrigger: { trigger: section, ...BY_SVH } });
   unveil(section);
   tl.fromTo(walk, { page: 0 }, { page: 59, duration: 250 }, 104)
     .fromTo(words[0], { yPercent: 128 }, { yPercent: 0, duration: 16, stagger: 2.4, ease: 'power3.out' }, 126).fromTo(rest(first), { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 15, stagger: 5, ease: 'power2.out' }, 131)
@@ -414,7 +435,7 @@ function setUpFlight() {
   soon('#sea', 'top bottom', () => book.load()); soon('#deep', 'top bottom', () => load(film)); plays(film, tl, 306, 606);
   let turning = false, netted = false;
   live.push(() => {
-    const q = store.q.flight, turn = q > 60 && q < 372; if (turn) book.turnTo(walk.page); else if (turning) book.shut(); turning = turn;
+    const q = store.flight, turn = q > 60 && q < 372; if (turn) book.turnTo(walk.page); else if (turning) book.shut(); turning = turn;
     const drawing = q > 380 && q < 639.9; if (drawing || netted) draw(drawing ? net.woven : -1, net.show); netted = drawing;
   });
 }
@@ -478,7 +499,7 @@ function setUpAltimeter(systems) {
   const box = one('[data-st-alt]'), number = one('[data-st-height]', box), tape = one('.st-alt-tape', box), name = one('[data-st-layer]', box), write = new Intl.NumberFormat('en-GB'); let shown = null, label = '', on = null;
   const names = Object.fromEntries(systems.map(s => [s.dataset.stSys, s.dataset.name]));
   gsap.ticker.add(() => {
-    const v = Math.round(height.v), at = store.scene, want = store.clear !== false && at !== 'core' && at !== 'apart' && !(at === 'open' && store.idea > 196);
+    const v = Math.round(height.v), at = store.scene, q = store.q[at], want = store.clear !== false && at !== 'core' && at !== 'apart' && !(at === 'open' && store.idea > 196) && !(store.ready[at] && q > SCAN[0] + 14 && q < SHUT[1] + 14);   // a drawing has the screen to itself
     if (want !== on) { on = want; gsap.to(box, { autoAlpha: on ? 1 : 0, duration: .4, overwrite: true }); }
     if (v !== shown) { shown = v; number.textContent = (v < 0 ? '−' : '') + write.format(Math.abs(v)); tape.style.setProperty('--tape', `${(Math.sign(v) * Math.abs(v) ** .62 * 5.2 % 60).toFixed(1)}px`); }
     const next = at === 'close' ? (v > 26000 ? 'Edge of space' : v > 11000 ? names.high : v > 1500 ? names.team : v > 60 ? names.post : v > -400 ? names.sea : names.deep) : names[at] ?? 'Edge of space';

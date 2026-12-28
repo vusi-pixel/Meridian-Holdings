@@ -13,9 +13,10 @@ import { store, clamp, span, soft, mix, climb } from './store.js';
 import { CORE } from './shots.js';
 import { backdrop, CLIMB, PLACES, setPlace } from './world.js';
 import { Apart, fetchApart, look } from './apart.jsx';
+import { machines, fetchMachine, sheet } from './blueprint.js';
 
 extend({ DirectionalLight, Group, Mesh, Points, LineSegments });
-export { fetchApart };
+export { fetchApart, fetchMachine };
 const v = new Vector3(), RAD = Math.PI / 180, GOLD = '#c5a059', LAYER = 30;   // LAYER: from one layer to the next, in the climb
 const at = c => store.chapter === c;
 
@@ -26,6 +27,7 @@ function Eye() {
     const [mx, my] = held.current = held.current.map((h, i) => h + (store.mouse[i] - h) * Math.min(1, dt * 2.6)), t = clock.elapsedTime;
     camera.up.set(0, 1, 0); let fov = 30, sx = 0;
     if (at('apart')) { look(camera, store.q.apart, mx, my); camera.updateMatrixWorld(); return; }
+    if (store.chapter in store.q) { machines[store.chapter]?.look(camera, store.q[store.chapter], mx, my); camera.updateMatrixWorld(); return; }
     if (at('open')) { camera.position.set(mx * .8, my * .5, 0); camera.lookAt(mx * 1.5, 1.2 + my, -60); }
     else if (at('close')) { const y = climb(); camera.position.set(mx * 2, y - 2, store.upright ? 78 : 46); camera.lookAt(mx * 3, y + 1.5, 0); fov = 36; }
     else {
@@ -37,9 +39,10 @@ function Eye() {
   return null;
 }
 
-// Where the notes about the aircraft point, in pixels of the screen
+// Where the notes point, in pixels of the screen
 function Pointers() {
   useFrame(({ camera }) => {
+    const machine = machines[store.chapter]; if (machine) { machine.point(camera, store.notes[machine.id] ??= {}); return; }
     if (!at('apart') || !store.anchors.apart) return; const to = store.notes.apart ??= [];
     store.anchors.apart.forEach((a, i) => { const p = to[i] ??= {}; v.copy(a).project(camera); p.x = (v.x + 1) / 2 * store.w; p.y = (1 - v.y) / 2 * store.h; p.ok = v.z < 1; });
   });
@@ -50,13 +53,24 @@ function Pointers() {
 function World() {
   const { geometry, material } = useMemo(backdrop, []), last = useRef(''), mesh = useRef();
   useFrame(({ camera, clock }) => {
-    const u = material.uniforms, id = store.chapter; if (id === 'apart') { last.current = id; mesh.current.visible = false; return; }
+    const u = material.uniforms, id = store.chapter; if (id in store.q) { last.current = id; mesh.current.visible = false; return; }
     u.uInv.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse); u.uEye.value.copy(camera.position); u.uTime.value = clock.elapsedTime;
     if (id === 'close') { const h = clamp((climb() + 4) / (LAYER * 4 + 6)) * 3.999, i = Math.floor(h); setPlace(u, CLIMB[i], CLIMB[i + 1], h - i); u.uWater.value = 1 - soft(h, .45, .75); last.current = id; }
     else if (last.current !== id) { last.current = id; setPlace(u, PLACES[id]); u.uWater.value = 0; }
     u.uAlpha.value = id === 'open' ? soft(store.hero, .12, .42) : 1; mesh.current.visible = u.uAlpha.value > 0;   // over the opening film there is nothing of it to draw
   }, -1);
   return <mesh ref={mesh} geometry={geometry} material={material} frustumCulled={false} renderOrder={-1000} />;
+}
+
+// ---------- the machines that turn into drawings and come apart (blueprint.js) ----------
+function Machines() {
+  const paper = useMemo(sheet, []), known = useMemo(() => new Set(), []);
+  useFrame(({ scene, gl }) => {
+    for (const [id, m] of Object.entries(machines)) if (!known.has(id)) { known.add(id); m.root.name = id; m.root.visible = false; scene.add(m.root); }
+    const on = machines[store.chapter]; for (const m of Object.values(machines)) m.root.visible = m === on; if (!(paper.visible = !!on)) return;
+    on.frame(store.q[on.id]); const u = paper.material.uniforms; u.uSize.value.set(store.w, store.h); u.uAt.value.set(...on.view.at); u.uZoom.value = on.view.zoom; u.uRatio.value = gl.getPixelRatio();
+  });
+  return <primitive object={paper} />;
 }
 
 // ---------- the opening: loose strata that settle into five lines, one for each layer ----------
@@ -198,25 +212,26 @@ function Key() {
 }
 
 // A graphics driver does its preparations for a new thing the first time it is drawn, and the picture halts meanwhile. So whatever arrives
-// is left out until its shaders are ready, and is then drawn once, one thing per frame, inside a single pixel that the real picture covers at once
+// is left out until its shaders are ready, and is then drawn once, one thing per frame, inside a single pixel that the real picture covers at once.
+// The machines wait for a moment in which the page stands still, or until their own scene has begun
 function Warm() {
   const { gl, scene, camera } = useThree(), known = useMemo(() => new WeakSet(), []), waiting = useMemo(() => new Set(), []), queue = useMemo(() => [], []);
   useMemo(() => { scene.onBeforeRender = () => waiting.forEach(o => { o.visible = false; }); }, [scene, waiting]);
   const showAll = (root, work) => { const was = []; root.traverse(o => { was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; }); work(); was.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; }); };
   useFrame(() => {
-    const fresh = scene.children.filter(o => !o.isLight && !known.has(o));
+    const fresh = scene.children.filter(o => !o.isLight && !known.has(o)); store.busy = fresh.length > 0 || waiting.size > 0;
     if (fresh.length) { fresh.forEach(o => { known.add(o); waiting.add(o); }); showAll(scene, () => gl.compileAsync(scene, camera).catch(() => {}).then(() => queue.push(...fresh))); }
-    const next = store.hold ? null : queue.shift(); if (!next) return; waiting.delete(next);
+    const i = store.hold ? -1 : queue.findIndex(o => !o.name || store.now(o.name)); if (i < 0) return; const [next] = queue.splice(i, 1); waiting.delete(next);
     const others = scene.children.filter(o => o !== next && !o.isLight), was = others.map(o => o.visible); others.forEach(o => { o.visible = false; });
     gl.setScissor(0, 0, 1, 1); gl.setScissorTest(true); showAll(next, () => gl.render(scene, camera)); gl.setScissorTest(false);
-    others.forEach((o, i) => { o.visible = was[i]; });
+    others.forEach((o, i) => { o.visible = was[i]; }); if (next.name) store.ready[next.name] = true;
   }, -3);
   return null;
 }
 
 const Everything = () => <>
   <Eye /><Key /><World /><Strata /><Futures /><Mark /><Floors /><Specks /><Warm />
-  <Suspense fallback={null}><Apart /></Suspense><Pointers />
+  <Machines /><Suspense fallback={null}><Apart /></Suspense><Pointers />
 </>;
 
 /** Starts the stage in `box`. Returns { frame(time) }. Throws when the browser cannot draw in 3D. */
@@ -226,7 +241,7 @@ export async function openStage(box) {
   const best = Math.min(devicePixelRatio, store.small ? 1.6 : 1.3); let sharp = best;
   const camera = new PerspectiveCamera(30, 1, .1, 700), scene = new Scene(), root = createRoot(canvas), size = () => ({ width: store.w, height: store.h, top: 0, left: 0 });
   await root.configure({ frameloop: 'never', dpr: best, camera, scene, size: size(), gl: { canvas, alpha: true, antialias: true, powerPreference: 'high-performance' },
-    onCreated: ({ gl, scene }) => { gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.12; gl.outputColorSpace = SRGBColorSpace; gl.setClearColor(0, 0); scene.environment = studio(gl); } });
+    onCreated: ({ gl, scene }) => { gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1.12; gl.outputColorSpace = SRGBColorSpace; gl.setClearColor(0, 0); gl.debug.checkShaderErrors = import.meta.env.DEV; scene.environment = studio(gl); } });
   // A slower graphics chip gets a softer picture rather than a stuttering one. If fewer pixels bring nothing, the browser itself holds
   // the pace (battery savers do, at 30 a second), so the sharp picture comes back. When the pace picks up later, it is judged afresh
   let sum = 0, n = 0, runs = 0, before = 0, settled = 0;
