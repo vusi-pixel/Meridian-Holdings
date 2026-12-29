@@ -1,8 +1,10 @@
 import { createServer } from 'node:http';
-import { appendFile, mkdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { readContact, readNewsletter, THANKS } from './server/enquiry.js';
+import { openDatabase } from './server/local-database.js';
 
 const production = process.argv.includes('--production');
 const port = Number(process.env.PORT) || 3000;
@@ -13,14 +15,8 @@ app.disable('x-powered-by');
 const server = createServer(app);
 
 // ---------- forms ----------
-// Submissions are saved as one JSON object per line in data/
-const DATA = local('./data');
-const save = async (file, entry) => {
-  await mkdir(DATA, { recursive: true });
-  await appendFile(`${DATA}/${file}.jsonl`, `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`);
-};
-const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
-const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+// Entries are saved in data/meridian.db. The copy on Netlify saves them in Supabase (netlify/functions)
+const { save } = openDatabase(local('./data/meridian.db'));
 
 // At most 5 submissions a minute from one address
 const recent = new Map();
@@ -33,23 +29,14 @@ const limit = (req, res, next) => {
 };
 
 app.use('/api', express.json({ limit: '20kb' }));
-app.post('/api/contact', limit, async (req, res) => {
-  const b = req.body ?? {};
-  const entry = {
-    name: text(b.name, 120), email: text(b.email, 200), phone: text(b.phone, 40),
-    company: text(b.company, 40), message: text(b.message, 4000),
-  };
-  if (!entry.name || !entry.message) return res.status(400).json({ message: 'Please add your name and a message.' });
-  if (!validEmail(entry.email)) return res.status(400).json({ message: 'Please check your email address.' });
-  if (!text(b.website, 10)) await save('messages', entry); // "website" is a hidden field only bots fill in
-  res.json({ message: 'Thank you. Your message has reached us.' });
-});
-app.post('/api/newsletter', limit, async (req, res) => {
-  const email = text(req.body?.email, 200);
-  if (!validEmail(email)) return res.status(400).json({ message: 'Please check your email address.' });
-  await save('newsletter', { email });
-  res.json({ message: 'Thank you. You are on the list.' });
-});
+for (const [kind, read] of [['contact', readContact], ['newsletter', readNewsletter]]) {
+  app.post(`/api/${kind}`, limit, (req, res) => {
+    const { error, entry } = read(req.body);
+    if (error) return res.status(400).json({ message: error });
+    if (entry) save[kind](entry);
+    res.json({ message: THANKS[kind] });
+  });
+}
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found.' }));
 
 // ---------- pages ----------

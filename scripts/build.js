@@ -26,7 +26,7 @@ for (const { path } of [...routes, missing]) {
 await writeFile(local('dist/pages/manifest.json'), JSON.stringify(manifest, null, 2));
 
 // The same site for static hosts such as Netlify (publish dist/site): every page at its own address,
-// and the two forms sent to Netlify Forms instead of the Node server (see setUpForm in src/motion.js)
+// and the two forms also known to Netlify Forms, which takes over when the database cannot (see setUpForm in src/motion.js)
 const FORMS = {
   '/api/contact': ['contact', 'Thank you. Your message has reached us.', ' netlify-honeypot="website"'],
   '/api/newsletter': ['newsletter', 'Thank you. You are on the list.', ''],

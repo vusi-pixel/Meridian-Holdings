@@ -70,16 +70,18 @@ function setUpForm(form) {
     e.preventDefault();
     button.disabled = true;
     status.textContent = 'Sending…';
-    // The copy built for Netlify posts to Netlify Forms, which replies with a page rather than a message
     const { thanks } = form.dataset;
+    const entry = new FormData(form);
     try {
-      const res = thanks
-        ? await fetch('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)) })
-        : await fetch(form.dataset.form, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-      status.textContent = thanks
-        ? (res.ok ? thanks : 'That did not go through. Please try again in a moment.')
-        : (await res.json()).message;
-      if (res.ok) form.reset();
+      const res = await fetch(form.dataset.form, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(entry)) }).catch(err => { if (!thanks) throw err; });
+      let done = res?.ok, message = (await res?.json().catch(() => null))?.message;
+      // On Netlify, an entry the database could not take goes to Netlify Forms, so it is never lost
+      if (thanks && !done && ![400, 429].includes(res?.status)) {
+        done = (await fetch('/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(entry) })).ok;
+        message = done ? thanks : '';
+      }
+      status.textContent = message || (res?.status === 429 ? 'That is a lot of messages. Please wait a minute and try again.' : 'That did not go through. Please try again in a moment.');
+      if (done) form.reset();
     } catch {
       status.textContent = 'That did not go through. Check your connection and try again.';
     } finally {

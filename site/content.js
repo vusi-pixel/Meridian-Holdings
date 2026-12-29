@@ -864,12 +864,12 @@ export const team = [];
 
 export const legal = {
   privacy: {
-    title: 'Privacy policy', updated: '19 December 2026',
+    title: 'Privacy policy', updated: '29 December 2026',
     summary: 'What we collect when you use this site, why, and what you can ask us to do about it.',
     body: [
       ['What we collect', 'If you send the contact form we receive the name, email, phone number and message you enter, and which company you chose. If you join the newsletter we receive your email address.'],
       ['Why we collect it', 'We use contact details to reply to you, and newsletter addresses to send the newsletter. We do not sell personal information.'],
-      ['Sharing', 'Your message may be passed between Meridian Holdings and its companies (NovAxis Holdings, VXCapital, Neon, Vantage Properties, Terra Systems and Straton Technologies) so that the right team can answer it.'],
+      ['Sharing', 'Your message may be passed between Meridian Holdings and its companies (NovAxis Holdings, VXCapital, Neon, Vantage Properties, Terra Systems and Straton Technologies) so that the right team can answer it. Messages and newsletter addresses are stored with the companies that host our website and database, which keep them on our behalf.'],
       ['Cookies', 'This site does not use advertising or tracking cookies.'],
       ['How long we keep it', 'We keep messages for as long as we need them to deal with your enquiry, and newsletter addresses until you unsubscribe.'],
       ['Your choices', 'You can ask to see, correct or delete the information we hold about you by sending a message through the contact form.'],
