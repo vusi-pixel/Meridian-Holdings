@@ -170,7 +170,7 @@ export const companies = [
     ],
     story: {
       film: 'neon/orbit',
-      credit: 'Footage: NASA. SpaceX vehicles are shown for illustration; this does not suggest endorsement by NASA or SpaceX.',
+      credit: 'Footage: NASA. The opening film shows NASA’s Artemis II, SpaceX’s Falcon Heavy and Falcon 9, and Firefly Aerospace’s Blue Ghost coming down on the Moon. Vehicles are shown for illustration: Neon did not build or launch them, and this does not suggest endorsement by NASA, SpaceX or Firefly Aerospace.',
       title: 'Making orbit practical',
       statement: 'Small satellites have brought orbit within reach of organisations that are not space agencies. What remains hard is everything around the spacecraft, and that is the work Neon takes on.',
       // The launch that plays as the page scrolls: 84 frames, 8 a second, liftoff on frame 28

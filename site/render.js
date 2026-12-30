@@ -9,7 +9,7 @@ const FILMS = {
   meridian: { backdrop: '#03060f', open: 5.65, upright: 1.15 },
   novaxis: { backdrop: '#070b11', open: 5.2, upright: .9 },
   vxcapital: { backdrop: '#fcfcfe', open: 5.2, upright: .9 },
-  neon: { backdrop: '#04050c', open: 5.2, upright: .9 },
+  neon: { backdrop: '#04050c', open: 7.4, upright: .9 },
   vantage: { backdrop: '#030507', open: 5.2, upright: .9 },
   terra: { backdrop: '#edefea', open: 5.2, upright: .9 },
   straton: { backdrop: '#090b0e', open: 7.05, upright: .9 },   // still from 6.5: its page is built behind it (src/straton/index.js)

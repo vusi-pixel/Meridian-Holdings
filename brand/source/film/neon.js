@@ -1,230 +1,184 @@
 /*
- * Neon: "First light"
- * The sun rises behind a planet. The camera pulls back and rolls until the lit edge of the planet is the circle of
- * the logo; a satellite's light draws the ring, a launch draws the needle, and the name lights up like a neon tube.
- * World units: 100 px of the 3840x2160 artwork = 1. Origin = centre of the planet.
+ * Neon: "One light"
+ * One light, followed from the launch pad to the logo. NASA's engines start in the dark; the fire becomes the flame of a Falcon Heavy, then of a
+ * Falcon 9 that lights the clouds from inside, then the light in which a start-up's lander comes down on the Moon. Its dust closes over the camera,
+ * and the light returns as a sunrise seen from orbit: the edge of the Earth curls up into the circle of the mark, a launch climbs through it on a
+ * fan of blue and hardens into the needle, and the name glides out from behind.
+ * All of the footage is NASA's own (see brand/source/README.md), prepared by film/footage-neon.mjs.
+ * Units of the mark: 100 px of the 3840x2160 artwork = 1, origin in the middle of its circle.
  */
-import { THREE, bezier, lerp, span, smooth, E, track, rgb, flat, loops } from './engine.js';
-import { RAD, V, adder, ink, tagline, cornerMarks } from './kit.js';
+import { THREE, bezier, clamp, lerp, span, smooth, E, track, rgb, flat } from './engine.js';
+import { RAD, V } from './kit.js';
 
-const C = [1391.2, 1029.35], at = (x, y) => [(x - C[0]) / 100, (C[1] - y) / 100], R = 2;
-const WHITE = rgb('#f5f9fc'), BLUE = rgb('#34bdf3'), CYAN = rgb('#72fbfd'), TAG = rgb('#94a3b8');
+const SET = '/pieces/neon-real/', C = [1391.2, 1029.35], at = (x, y) => [(x - C[0]) / 100, (C[1] - y) / 100], R = 2;
+const WHITE = rgb('#f5f9fc'), BLUE = rgb('#34bdf3'), CYAN = rgb('#72fbfd'), GROUND = V(.0012, .0020, .0042);
 
-const CLIMB = bezier(.42, 0, .75, .72);
+// ---------- timing: seconds of the film, and which picture of each stretch is shown then ----------
+const T = { heavy: [1.32, 1.84], clouds: [2.42, 2.86], moon: [3.34, 3.80], dust: [4.12, 4.66], dawn: [4.34, 4.74], pull: [4.74, 6.12], climb: [5.40, 6.08], arcs: 5.72, ring: 5.78, solid: 6.02, word: 6.44, end: 7.8 };
+const fireAt = track([[0, 5], [.4, 24], [.8, 64], [1.2, 118], [1.6, 170], [1.9, 206]]), heavyAt = track([[1.2, 44], [2.0, 128], [2.9, 252]]), cloudsAt = track([[2.4, 78], [2.9, 170], [3.4, 262], [3.85, 318]]);
+const moonAt = track([[3.3, 12], [3.7, 44], [4.1, 98], [4.4, 132], [4.75, 150]]), earthAt = track([[4.3, 92], [4.9, 164], [5.5, 242], [6.1, 312]]);
 
-export default function ({ w, h, logo, type }) {
-  const tall = h > w, scene = new THREE.Scene(), corners = new URLSearchParams(location.search).get('corners') !== '0', add = adder(scene);
-  const L = tall
-    ? { mark: 1.2, word: { s: .98, x: 0, y: -5.15 }, tag: { s: 1, x: 0, y: -7.5 }, view: { x: 0, y: -2.2, h: 21.6 } }
-    : { mark: 1, word: null, tag: { s: 1, x: 5.288, y: -3.527 }, view: { x: 5.288, y: -.28, h: 21.6 } };
-  const END = L.view, HALF = END.h * w / h / 2, M = L.mark;
-
-  // ---------- space, planet, atmosphere, sun ----------
-  const u = {
-    uView: { value: new THREE.Vector4(0, 0, 1, 0) }, uAsp: { value: w / h }, uPx: { value: 1 / h }, uR: { value: R * M },
-    uSun: { value: new THREE.Vector4(0, 0, 0, 0) },   // x,y = position, z = how far above the edge, w = strength
-    uSunA: { value: 0 }, uSpread: { value: .3 }, uAir: { value: 1 }, uBody: { value: 1 }, uStars: { value: 1 }, uDeep: { value: 0 }, uC: { value: new THREE.Vector2() }, uStar: { value: new THREE.Vector4(0, 0, 1, 0) },
+// a stretch of footage: the picture before and the picture after this moment, ready for the graphics chip
+function reel(folder, count) {
+  const make = () => { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; return t; }, r = { a: make(), b: make(), k: 0 }, kept = new Map();
+  const get = i => {
+    if (!kept.has(i)) kept.set(i, fetch(`${SET}${folder}/${String(i + 1).padStart(4, '0')}.jpg`).then(q => q.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' })));
+    for (const [k, old] of kept) if (kept.size > 5 && Math.abs(k - i) > 1) { kept.delete(k); old.then(m => m.close()); } return kept.get(i);
   };
-  const space = add(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    depthTest: false, depthWrite: false, uniforms: u,
-    vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy + vec2(projectionMatrix[2][0], projectionMatrix[2][1]) * 0., .9999, 1.); }',
-    fragmentShader: `precision highp float; varying vec2 vP;
-      uniform vec4 uView, uSun, uStar; uniform vec2 uC; uniform float uAsp, uPx, uR, uSunA, uSpread, uAir, uBody, uStars, uDeep;
-      float h1(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-      vec3 h3(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
-      float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-        return mix(mix(mix(h1(i), h1(i + vec3(1, 0, 0)), f.x), mix(h1(i + vec3(0, 1, 0)), h1(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h1(i + vec3(0, 0, 1)), h1(i + vec3(1, 0, 1)), f.x), mix(h1(i + vec3(0, 1, 1)), h1(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
-      float fbm(vec3 p) { float s = 0., a = .5; for (int i = 0; i < 6; i++) { s += a * noise(p); p = p * 2.03 + 11.7; a *= .5; } return s; }
-      vec3 stars(vec2 p, float cell, float keep, float size, float gain) {
-        vec2 g = p / cell, i = floor(g); vec3 r = h3(i + cell * 913.); if (r.z > keep) return vec3(0.);
-        vec2 c = (i + .2 + .6 * r.xy) * cell; float s = max(size * (.55 + .9 * fract(r.z * 71.)), uPx * 1.1), d = length(p - c) / s, e = size / s;
-        return mix(vec3(.72, .86, 1.), vec3(1., .97, .92), fract(r.z * 37.)) * exp(-d * d) * gain * e * e * (.35 + 1.4 * pow(fract(r.z * 117.), 3.));
+  r.show = async place => { const p = clamp(place, 0, count - 1.001), i = Math.floor(p); for (const [t, j] of [[r.a, i], [r.b, i + 1]]) { const m = await get(j); if (t.image !== m) { t.dispose(); t.image = m; t.needsUpdate = true; } } r.k = p - i; };
+  return r;
+}
+
+export default async function ({ w, h, logo }) {
+  const tall = h > w, asp = w / h, scene = new THREE.Scene(), where = await fetch(SET + 'where.json').then(r => r.json());
+  const reels = Object.fromEntries(Object.entries(where.n).map(([k, n]) => [k, reel(k, n)])), [rx, ry, R0, earthAsp] = where.rim;
+  const add = (geo, mat, order = 0, parent = scene) => { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = order; parent.add(m); return m; };
+  const from = (list, i) => { const p = clamp(i, 0, list.length - 1), a = Math.floor(p), b = Math.min(list.length - 1, a + 1); return list[a].map((v, k) => lerp(v, list[b][k], p - a)); };
+
+  // ---------- the footage ----------
+  // Two scenes at a time: the one that is on, and the one that spreads out of its light. A picture is placed by the point of it that stands in the
+  // middle of the screen, how many picture heights fill the screen, and its turn
+  const ASP = { fire: 2304 / 2152, heavy: 16 / 9, clouds: 16 / 9, moon: 508 / 380, earth: earthAsp }, KIND = { fire: 0, heavy: 1, clouds: 2, moon: 3, earth: 4 };
+  const slot = () => ({ a: { value: null }, b: { value: null }, k: { value: 0 }, kind: { value: 0 }, ar: { value: 1 }, at: { value: new THREE.Vector4(.5, .5, 1, 0) }, gain: { value: 1 } }), S = slot(), N = slot();
+  const U = { uSa: S.a, uSb: S.b, uSk: S.k, uSn: S.kind, uSr: S.ar, uSp: S.at, uSg: S.gain, uNa: N.a, uNb: N.b, uNk: N.k, uNn: N.kind, uNr: N.ar, uNp: N.at, uNg: N.gain,
+    uAsp: { value: asp }, uPx: { value: 1 / h }, uLight: { value: new THREE.Vector2() }, uJoin: { value: 0 }, uHold: { value: 0 }, uSwell: { value: 0 }, uTall: { value: tall ? 1 : 0 },
+    uGlobe: { value: new THREE.Vector4(0, 0, 1, 1) }, uArc: { value: new THREE.Vector2(...where.arc) }, uBend: { value: new THREE.Vector4(...where.bend) }, uJit: { value: new THREE.Vector2() }, uRim: { value: new THREE.Vector4(rx, ry, R0, earthAsp) }, uBall: { value: 0 }, uReal: { value: 1 }, uAir: { value: 0 }, uGround: { value: 0 }, uC: { value: new THREE.Vector2() }, uTurn: { value: 0 }, uDust: { value: 0 } };
+  add(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: U, vertexShader: 'varying vec2 vS; void main() { vS = position.xy * .5; gl_Position = vec4(position.xy, .99999, 1.); }',
+    fragmentShader: `precision highp float; varying vec2 vS; uniform sampler2D uSa, uSb, uNa, uNb; uniform float uSk, uSn, uSr, uSg, uNk, uNn, uNr, uNg, uAsp, uPx, uJoin, uHold, uSwell, uTall, uBall, uReal, uAir, uGround, uTurn, uDust; uniform vec4 uSp, uNp, uGlobe, uRim; uniform vec4 uBend; uniform vec2 uLight, uC, uArc, uJit;
+      const vec3 W = vec3(.2126, .7152, .0722);
+      vec2 fold(vec2 v) { v = abs(v); return 1. - abs(1. - v); }
+      vec3 two(sampler2D a, sampler2D b, float k, vec2 v) { v = clamp(fold(v), .0015, .9985); return mix(texture2D(a, v).rgb, texture2D(b, v).rgb, k); }
+      vec3 tone(vec3 c, float black, float gain, float bite, float sat, vec3 cool, vec3 warm) { c = max(c - black, 0.) * gain; float l = dot(c, W); c = mix(vec3(l), c, sat); c = pow(max(c, 0.), vec3(bite)); return c * mix(cool, warm, smoothstep(.02, .55, l)); }
+      vec3 grade(float kind, vec3 c, vec2 v, float g) {
+        if (kind < .5) return tone(c, .0006, g, 1.10, .96, vec3(.80, .94, 1.24), vec3(1.04, .93, .92));                                  // NASA's engines: blue-black shadows, fire as the camera saw it
+        if (kind < 1.5) { c = tone(c, .012, g, 1.66, .90, vec3(.60, .84, 1.12), vec3(1.10, .90, .82)); return c; }                       // Falcon Heavy: the day falls to dusk around its flame
+        if (kind < 2.5) return tone(c, .016, g, 1.34, .80, vec3(.62, .84, 1.22), vec3(1.05, .95, .93));                                   // Falcon 9: night, and cloud lit from inside
+        if (kind < 3.5) { c = tone(vec3(dot(c, W)), .0075, g, 1.12, 1., vec3(.72, .90, 1.16), vec3(.96, 1., 1.05)); return c * smoothstep(.15, .20, 1. - v.y + .02 * v.x); }   // the Moon: silver
+        return tone(c, .0010, g, 1.06, 1.06, vec3(.80, .98, 1.22), vec3(.96, 1., 1.05));                                                  // the Earth
       }
+      vec3 look(float kind, sampler2D a, sampler2D b, float k, float ar, vec4 m, float g, vec2 p) {
+        vec2 v; float night = 1.;
+        if (kind > 3.5) {   // the Earth: its picture is laid along the edge of a circle, first the true one, then an ever smaller one
+          vec2 d = p - uGlobe.xy; float r = length(d), th = atan(d.x, -d.y), z = uGlobe.w, w = uArc.y - uArc.x, f = mod(th * uGlobe.z * z / uRim.z + uTurn - uArc.x, 2. * w); f = uArc.x + (f > w ? 2. * w - f : f); float e = f * 5., q = uRim.z + (r - uGlobe.z) * z + uBend.x + e * (uBend.y + e * (uBend.z + e * uBend.w));
+          v = vec2(uRim.x + q * sin(f), uRim.y - q * cos(f)) / vec2(ar, 1.);
+          night = smoothstep(0., .07, v.y) * mix(1., smoothstep(1.02, .72, v.y) * smoothstep(2.35, 1.25, abs(th)) * smoothstep(.26, .05, (r - uGlobe.z) * z), uBall);
+        } else { float c = cos(m.w), s = sin(m.w); v = m.xy + mat2(c, s, -s, c) * p * m.z / vec2(ar, 1.); }
+        return grade(kind, two(a, b, k, v), v, g) * night;
+      }
+      vec3 h3(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
+      vec3 stars(vec2 p, float cell, float keep, float size, float gain) { vec2 i = floor(p / cell); vec3 r = h3(i + cell * 913.); if (r.z > keep) return vec3(0.); vec2 c = (i + .2 + .6 * r.xy) * cell; float s = max(size * (.55 + .9 * fract(r.z * 71.)), uPx * 1.1), d = length(p - c) / s, e = size / s; return mix(vec3(.72, .86, 1.), vec3(1., .97, .92), fract(r.z * 37.)) * exp(-d * d) * gain * e * e * (.35 + 1.4 * pow(fract(r.z * 117.), 3.)); }
       void main() {
-        vec2 s = vP * vec2(uAsp, 1.) * .5;                         // screen, in frame heights
-        float cr = cos(uView.w), sr = sin(uView.w); mat2 rot = mat2(cr, sr, -sr, cr);
-        vec2 P = uView.xy + rot * s * uView.z, q = P / uR; float r = length(q), a = r - 1., ang = atan(q.y, q.x);
-        float da = abs(mod(ang - uSunA + 3.14159265, 6.2831853) - 3.14159265), px = uPx * uView.z / uR;
-        float disc = smoothstep(px, -px, a) * uBody;
-
-        // deep space
-        vec2 fc = (vP - uC) * vec2(uAsp, 1.) / min(uAsp, 1.15); float fr = length(fc);
-        vec3 c = mix(vec3(.0012, .0020, .0042), vec3(.0022, .0062, .0118), exp(-dot(vP, vP) * .5)) + vec3(.0036, .0185, .0300) * exp(-fr * fr * 2.1) * uDeep;
-        vec2 sp = rot * s * uStar.z + uStar.xy;
-        c += (stars(sp, .031, .34, .00075, .50) + stars(sp + 7.3, .083, .40, .00105, 1.1) + stars(sp + 3.1, .24, .40, .0015, 2.4)) * uStars * (1. - .75 * exp(-max(a, 0.) * 9.) * uAir);
-
-        // body of the planet: night side, cloud tops near the edge catch a little of the light
-        vec3 n = vec3(q, sqrt(max(0., 1. - r * r)));
-        float near = exp(-da * da / (uSpread * uSpread * 2.2));
-        if (disc > 0.) {
-          float cl = uBody > .01 ? fbm(n * vec3(9., 9., 9.) + vec3(4., 2., 1.)) : .5, cl2 = fbm(n * 34. + cl * 2.); cl = smoothstep(.36, .74, cl * .68 + cl2 * .32);
-          vec3 body = vec3(.0008, .0020, .0040) + vec3(.004, .030, .060) * exp(a / .16) * near + (vec3(.02, .15, .27) * exp(a / .05) + vec3(.16, .62, .86) * exp(a / .013)) * (.18 + .95 * cl) * near;
-          c = mix(c, body, disc);
+        vec2 p = vec2(vS.x * uAsp, vS.y) + uJit; vec3 c = look(uSn, uSa, uSb, uSk, uSr, uSp, uSg, p);
+        if (uDust > 0.) { vec2 e = p - vec2(-.08, .18); c *= mix(vec3(1.), vec3(.50, .74, 1.10), uDust) * exp(-dot(e, e) * 9. * uDust) * pow(1. - uDust, 1.5); }
+        if (uJoin > 0.) {   // the next scene opens out of the light. uHold: how much longer (or, below 0, shorter) the brightest parts of the old one stay
+          vec3 d = look(uNn, uNa, uNb, uNk, uNr, uNp, uNg, p); float r = length((p - uLight) * vec2(mix(.82, 1.25, uTall), 1.)), l = min(dot(c, W), 1.), f = uJoin * 2.02 - .5 - r * .92 - uHold * l * sin(3.14159 * uJoin); float m = smoothstep(0., mix(.10, .5, smoothstep(.22, .62, uJoin)), f), go = smoothstep(.45, 1., uJoin); c = uNn > 2.5 ? mix(c, l * vec3(.62, .74, .92), go) : c * mix(vec3(1.), uNn < 1.5 ? vec3(.20, .045, .008) : vec3(.95, .36, .10), max(m, go)); if (uNn < 2.5) d *= mix(vec3(1.10, .62, .34), vec3(1.), smoothstep(0., .7, m)); c = uNn > 3.5 ? c * (1. - smoothstep(.30, 1., uJoin)) + d * m : mix(c, d, m);
         }
-        // air: a hard bright line, a cyan band and a wide blue haze
-        float o = max(a, 0.), in_ = max(-a, 0.), wide = exp(-da * da / (uSpread * uSpread * 5.));
-        vec3 air = vec3(.80, .98, 1.) * 1.9 * exp(-o / .0026) * exp(-in_ / .0018) * near
-          + vec3(.10, .60, 1.) * .78 * exp(-o / .0098) * exp(-in_ / .0050) * mix(near, wide, .3)
-          + vec3(.020, .17, .46) * .42 * exp(-o / .040) * exp(-in_ / .016) * wide
-          + vec3(.004, .035, .11) * .5 * exp(-o / .17) * exp(-in_ / .03) * wide;
-        c += air * uAir;
-
-        // sun: hidden by the planet itself, while its glare belongs to the lens
-        vec2 e = P - uSun.xy; float d = length(e) / uView.z, k = uSun.w;
-        vec2 es = vec2(dot(e, rot * vec2(1., 0.)), dot(e, rot * vec2(0., 1.))) / uView.z;
-        c += (1. - disc) * vec3(1., .98, .94) * 40. * exp(-pow(d / .0135, 2.)) * k;
-        c += vec3(.72, .93, 1.) * (1.15 / (1. + pow(d / .024, 2.)) + .17 / (1. + pow(d / .13, 2.))) * k;
-        float sa = atan(es.y, es.x); c += vec3(.62, .90, 1.) * .5 * pow(abs(cos(sa * 3. + .4)), 60.) / (1. + pow(d / .05, 2.)) * k;
-        c += vec3(.36, .80, 1.) * .95 * exp(-abs(es.y) / .0020) / (1. + pow(es.x / .17, 2.)) * k;
+        c *= 1. + uSwell; c *= 1. - .46 * smoothstep(.10, .62, dot(vS, vS) * mix(1.25, 1., uTall)) * (1. - uGround);
+        c *= uReal;
+        // the edge of the Earth as the mark draws it: a hard line of light, a band of cyan and a wide blue haze
+        if (uAir > 0.) {
+          vec2 d = p - uGlobe.xy; float r = length(d) / uGlobe.z - 1., a = abs(atan(d.x, -d.y)), near = exp(-a * a / 1.5), wide = exp(-a * a / 3.4), o = max(r, 0.), i = max(-r, 0.);
+          c += uAir * (vec3(.10, .60, 1.) * .62 * exp(-o / .016) * exp(-i / .010) * mix(near, wide, .3) + vec3(.020, .17, .46) * .40 * exp(-o / .070) * exp(-i / .045) * wide + vec3(.004, .035, .11) * .42 * exp(-o / .30) * exp(-i / .09) * wide);
+        }
+        if (uGround > 0.) { vec2 e = p - uC; vec3 g = mix(vec3(.0012, .0020, .0042), vec3(.0022, .0062, .0118), exp(-dot(vS, vS) * 2.)) + vec3(.0036, .0185, .0300) * exp(-dot(e, e) * 3.2); g += (stars(p, .031, .34, .00075, .30) + stars(p + 7.3, .083, .40, .00105, .7) + stars(p + 3.1, .24, .40, .0015, 1.5)); c += g * uGround * .72; }
         gl_FragColor = vec4(c, 1.);
-      }`,
-  }), scene, -10);
-  void space;
+      }` }), -10);
 
-  // ---------- pieces of the mark, drawn by light ----------
-  const mark = new THREE.Group(); mark.scale.setScalar(M); scene.add(mark);
-  const part = id => logo.mark.find(m => m.id === id).d;
-  const traced = o => new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+  // ---------- the mark and the name, on a sheet that hangs in front of the camera ----------
+  const sheet = new THREE.Group(), mark = new THREE.Group(), word = new THREE.Group(); scene.add(sheet); sheet.add(mark, word);
+  // Screens cut the sides off: a phone (20:9) shows the middle 80% of the upright film, a 4:3 tablet the middle 75% of the wide one. Mark and name stay inside that
+  const M = tall ? 1.2 : 1, WS = tall ? .98 : 1, END = tall ? { x: 0, y: -1.65, h: 28 } : { x: 5.30, y: .15, h: 21.6 }, lockH = tall ? 22.6 : 11.2; mark.scale.setScalar(M);
+  const part = id => flat(logo.mark.find(m => m.id === id).d, { map: at });
+  const traced = o => new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
     uniforms: { uColor: { value: o.color }, uCtr: { value: new THREE.Vector2(...(o.c ?? [0, 0])) }, uFlatten: { value: o.flat ?? 1 }, uA0: { value: o.a0 ?? 0 }, uDir: { value: o.dir ?? 1 }, uHead: { value: 0 }, uMid: { value: o.mid ?? R }, uW: { value: 9 }, uHot: { value: 0 }, uTail: { value: o.tail ?? 3 }, uTip: { value: 1 }, uShow: { value: 1 }, uGlint: { value: new THREE.Vector2(-9, 0) } },
     vertexShader: 'varying vec2 vL; void main() { vL = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `precision highp float; varying vec2 vL; uniform vec3 uColor; uniform vec2 uCtr, uGlint; uniform float uFlatten, uA0, uDir, uHead, uMid, uW, uHot, uTail, uTip, uShow;
       void main() {
-        vec2 p = (vL - uCtr) * vec2(1., uFlatten); float s = mod(uDir * (atan(p.y, p.x) - uA0), 6.2831853), b = uHead - s; if (b < 0.) discard;
-        if (abs(length(p) - uMid) > uW) discard;
-        float g = exp(-pow((s - uGlint.x) / .22, 2.)) * uGlint.y;
-        gl_FragColor = vec4(uColor * (1. + uHot) + (uColor * .4 + .6) * 5. * uTip * exp(-b * uTail) + (uColor * .3 + .7) * g, uShow);
-      }`,
-  });
-  const ar = (x, y, cx, cy, k = 1) => { const p = at(x, y); return Math.atan2((p[1] - cy) * k, p[0] - cx); };
-  const cyC = (C[1] - 1036.5) / 100, rc = [0, (C[1] - 1021.6) / 100], FL = 3.06 / .716;   // centre line of the ring and its flattening
-  const cyan = add(flat(part('cyan'), { map: at }), traced({ color: CYAN, c: [0, cyC], mid: 1.9685 }), mark, 4);
-  const arcL = add(flat(part('arcL'), { map: at }), traced({ color: WHITE, a0: ar(1172, 1042, 0, 0) + .0, dir: -1, mid: 1.995 }), mark, 4);
-  const arcR = add(flat(part('arcR'), { map: at }), traced({ color: WHITE, a0: ar(1610, 1042, 0, 0), dir: 1, mid: 1.995 }), mark, 4);
-  const ringA = ar(1161, 974, ...rc, FL);
-  const ringL = add(flat(part('ringL'), { map: at }), traced({ color: WHITE, c: rc, flat: FL, a0: ringA - .06, dir: 1, mid: 3.06, tail: 2.6 }), mark, 6);
-  const ringR = add(flat(part('ringR'), { map: at }), traced({ color: WHITE, c: rc, flat: FL, a0: ringA - .06, dir: 1, mid: 3.06, tail: 2.6 }), mark, 6);
-
-  const needleMat = c => new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { uColor: { value: c }, uY: { value: -9 }, uHot: { value: 0 }, uTip: { value: 1 } },
+        vec2 p = (vL - uCtr) * vec2(1., uFlatten); float s = mod(uDir * (atan(p.y, p.x) - uA0), 6.2831853), b = uHead - s; if (b < 0.) discard; if (abs(length(p) - uMid) > uW) discard;
+        gl_FragColor = vec4(uColor * (1. + uHot) + (uColor * .4 + .6) * 5. * uTip * exp(-b * uTail) + (uColor * .3 + .7) * exp(-pow((s - uGlint.x) / .22, 2.)) * uGlint.y, uShow);
+      }` });
+  const ar = (x, y, cx, cy, k = 1) => { const p = at(x, y); return Math.atan2((p[1] - cy) * k, p[0] - cx); }, cyC = (C[1] - 1036.5) / 100, rc = [0, (C[1] - 1021.6) / 100], FL = 3.06 / .716, ringA = ar(1161, 974, ...rc, FL);   // centre line of the ring and its flattening
+  const cyan = add(part('cyan'), traced({ color: CYAN, c: [0, cyC], mid: 1.9685, a0: -Math.PI }), 4, mark);
+  const arcL = add(part('arcL'), traced({ color: WHITE, a0: ar(1172, 1042, 0, 0), dir: -1, mid: 1.995 }), 4, mark), arcR = add(part('arcR'), traced({ color: WHITE, a0: ar(1610, 1042, 0, 0), dir: 1, mid: 1.995 }), 4, mark);
+  const [ringL, ringR] = ['ringL', 'ringR'].map(id => add(part(id), traced({ color: WHITE, c: rc, flat: FL, a0: ringA - .06, dir: 1, mid: 3.06, tail: 2.6 }), 6, mark));
+  // the needle hardens from its point downwards
+  const needle = c => new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { uColor: { value: c }, uY: { value: 9 }, uSoft: { value: 1 }, uHot: { value: 0 }, uTip: { value: 1 } },
     vertexShader: 'varying vec2 vL; void main() { vL = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'precision highp float; varying vec2 vL; uniform vec3 uColor; uniform float uY, uHot, uTip; void main() { float b = uY - vL.y; if (b < 0.) discard; gl_FragColor = vec4(uColor * (1. + uHot) + (uColor * .5 + .5) * 4. * uTip * exp(-b * 1.3), 1.); }',
-  });
-  const blue = add(flat(part('blue'), { map: at }), needleMat(BLUE), mark, 8), white = add(flat(part('white'), { map: at }), needleMat(WHITE), mark, 8);
-
-  // ---------- moving lights ----------
-  const spark = () => add(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uG: { value: 1 }, uK: { value: V(.6, .92, 1) } },
+    fragmentShader: 'precision highp float; varying vec2 vL; uniform vec3 uColor; uniform float uY, uSoft, uHot, uTip; void main() { float b = vL.y - uY; gl_FragColor = vec4(uColor * (1. + uHot) + (uColor * .5 + .5) * 2.4 * uTip * exp(-max(b, 0.) * 1.1), smoothstep(0., uSoft, b)); }' });
+  const blue = add(part('blue'), needle(BLUE), 8, mark), white = add(part('white'), needle(WHITE), 8, mark);
+  // the launch: the blue fan of a real one, high above the coast at night. Its bright point stands on top
+  const fanTex = await new THREE.TextureLoader().loadAsync(SET + 'plume.png'); fanTex.colorSpace = THREE.SRGBColorSpace; fanTex.minFilter = THREE.LinearFilter; fanTex.generateMipmaps = false;
+  const fan = add(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: fanTex }, uO: { value: new THREE.Vector2(...where.plume) }, uS: { value: 7.6 }, uTight: { value: 1 }, uK: { value: 0 }, uBlue: { value: 0 }, uLong: { value: 1 } },
+    vertexShader: 'varying vec2 q; void main() { q = position.xy * vec2(5., 5.6) + vec2(0., -4.2); gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 0., 1.); }',
+    fragmentShader: `precision highp float; varying vec2 q; uniform sampler2D uT; uniform vec2 uO; uniform float uS, uTight, uK, uBlue, uLong;
+      void main() {
+        vec2 v = uO + vec2(q.x * uTight / 1.77778, -q.y) / uS; float down = max(-q.y, 0.), in_ = smoothstep(.02, .14, v.x) * smoothstep(.98, .86, v.x) * smoothstep(.93, .74, v.y) * smoothstep(.0, .10, v.y);
+        vec3 c = max(texture2D(uT, v).rgb - .0085, 0.); float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(c * vec3(.80, 1.05, 1.15), l * vec3(.55, 1.65, 2.3), uBlue); float cone = exp(-pow(abs(q.x) / (.012 + down * mix(.27, .165, uBlue)), 2.6)); gl_FragColor = vec4(c * uK * in_ * cone * step(q.y, 0.) * smoothstep(uLong, uLong * .35, down), 1.);
+      }` }), 5, mark);
+  const spark = () => add(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uG: { value: 1 }, uK: { value: V(.6, .92, 1) } },
     vertexShader: 'varying vec2 q; void main() { q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'precision highp float; varying vec2 q; uniform float uG; uniform vec3 uK; void main() { float r = length(q), f = smoothstep(1., .2, r); gl_FragColor = vec4((vec3(1.) * 9. * exp(-r * r * 260.) + uK * .16 / (.02 + r * r * 14.) * f * f) * uG, 1.); }',
-  }), scene, 9);
-  const sat = spark(), rocket = spark(), far = spark();
-  const beam = add(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uG: { value: 1 } },
-    vertexShader: 'varying vec2 q; void main() { q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'precision highp float; varying vec2 q; uniform float uG; void main() { float y = q.y * .5 + .5, x = abs(q.x); gl_FragColor = vec4((vec3(1.) * exp(-x * x * 90.) * 3. + vec3(.2, .75, 1.) * .35 * exp(-x * 5.) * (1. - x)) * pow(y, 2.2) * smoothstep(1., .985, y) * uG, 1.); }',
-  }), scene, 7);
+    fragmentShader: 'precision highp float; varying vec2 q; uniform float uG; uniform vec3 uK; void main() { float r = length(q), f = smoothstep(1., .2, r); gl_FragColor = vec4((vec3(1.) * 5. * exp(-r * r * 900.) + uK * .10 / (.02 + r * r * 22.) * f * f) * uG, 1.); }' }), 9, sheet);
+  const rocket = spark(), sat = spark();
+  // the name
+  if (tall) { const cx = (2313.8 - C[0]) / 100, cy = (C[1] - 1015.5) / 100; word.scale.setScalar(WS); word.position.set(-cx * WS, -5.15 - cy * WS, 0); }
+  const letters = logo.word.map(l => { const n = l.d.match(/-?\d*\.?\d+/g).map(Number).filter((_, i) => i % 2 === 0), m = add(flat(l.d, { map: at }), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { uC: { value: WHITE }, uMove: { value: new THREE.Vector2() }, uEdge: { value: 0 }, uSoft: { value: 1 }, uHot: { value: 0 } },
+    vertexShader: 'varying vec2 vQ; uniform vec2 uMove; void main() { vQ = position.xy + uMove; gl_Position = projectionMatrix * modelViewMatrix * vec4(vQ, 0., 1.); }',
+    fragmentShader: `precision highp float; varying vec2 vQ; uniform vec3 uC; uniform float uEdge, uSoft, uHot; void main() { gl_FragColor = vec4(uC + vec3(.10, .62, .95) * uHot, smoothstep(uEdge, uEdge + uSoft, ${tall ? '-vQ.y' : 'vQ.x'})); }` }), 7, word); return { m, x: (Math.min(...n) + Math.max(...n)) / 200 - C[0] / 100 }; });
 
-  // ---------- quiet orbit lines behind the finished logo ----------
-  const thin = (rx, ry, tilt, hw) => {
-    const p = [], q = [], ix = [], n = 720, ct = Math.cos(tilt), st = Math.sin(tilt);
-    for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, nx = Math.cos(t) * ry, ny = Math.sin(t) * rx, l = Math.hypot(nx, ny); for (const s of [-hw, hw]) { const x = Math.cos(t) * rx + nx / l * s, y = Math.sin(t) * ry + ny / l * s; p.push(x * ct - y * st, x * st + y * ct, 0); q.push(i / n, s); } if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(q, 2)); g.setIndex(ix); return g;
+  const FOV = 30, D = 40, H = 2 * D * Math.tan(FOV * RAD / 2);
+  const load = (s, name, place, gain) => { const r = reels[name]; s.a.value = r.a; s.b.value = r.b; s.k.value = r.k; s.kind.value = KIND[name]; s.ar.value = ASP[name]; s.gain.value = gain; if (place) s.at.value.set(...place); };
+  const ringAt = s => { const a = ringA - .06 + s; return [(rc[0] + Math.cos(a) * 3.06) * M, (rc[1] + Math.sin(a) * .716) * M]; }, CLIMB = bezier(.50, 0, .20, 1), CURL = bezier(.58, 0, .20, 1), OUT = bezier(.22, .82, .24, 1);
+
+  // ---------- where the camera stands in each scene ----------
+  const shots = {
+    fire: t => { const up = smooth(span(t, .7, 1.8)), z = (tall ? .82 : .60) * lerp(1, .90, smooth(span(t, 0, 1.8))); return [[tall ? lerp(.655, .765, smooth(span(t, 0, 1.6))) : .497, lerp(tall ? .42 : .33, .47, up), z, lerp(.012, -.006, smooth(span(t, 0, 1.8)))], lerp(2.5, 1.02, smooth(span(t, .1, 1.1)))]; },
+    heavy: t => { const [u, v] = from(where.heavy, heavyAt(t)), q = E.settle(span(t, 1.36, 2.7)), z = lerp(.36, tall ? .98 : .95, q), y = lerp(.10, -.115, q) + .12 * E.in(span(t, 2.3, 2.86)); return [[u, 1 - v - y * z, z, lerp(-.03, .015, q)], 1.12, [0, y]]; },
+    clouds: t => { const [u, , top] = from(where.clouds, cloudsAt(t)), q = E.settle(span(t, 2.46, 3.7)), z = lerp(.50, tall ? .92 : .90, q), y = lerp(.02, .05, q); return [[u, 1 - top - y * z, z, lerp(.03, -.01, q)], 1.2, [0, y - .05]]; },
+    moon: t => { const q = smooth(span(t, 3.3, 4.7)), z = lerp(tall ? .80 : .725, tall ? .74 : .66, q); return [[lerp(.5, tall ? .47 : .495, q), tall ? lerp(.415, .43, q) : lerp(.475, .495, q), z, lerp(.05, -.03, q)], 1.18, [-.02, .22]]; },
+    earth: () => [null, 1.1],
   };
-  const lineMat = c => new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uC: { value: c }, uLen: { value: 0 }, uG: { value: 1 }, uHead: { value: -1 }, uHg: { value: 0 } },
-    vertexShader: 'attribute vec2 q; varying vec2 vQ; void main() { vQ = q; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'precision highp float; varying vec2 vQ; uniform vec3 uC; uniform float uLen, uG, uHead, uHg; void main() { if (vQ.x > uLen) discard; float d = mod(uHead - vQ.x, 1.); gl_FragColor = vec4(uC * uG + vec3(.45, .85, 1.) * exp(-d * 26.) * uHg, 1.); }',
-  });
-  const O = tall ? { rx: 5.5, ry: 9.2, tilt: 8 * RAD } : { rx: 14.6, ry: 5.3, tilt: 9 * RAD }, CR = tall ? 8.6 : 10.37;
-  const orbit = add(thin(O.rx, O.ry, O.tilt, .0085), lineMat(V(.024, .040, .052)), scene, 1), circle = add(thin(CR, CR, 0, .0085), lineMat(V(.005, .026, .046)), scene, 1);
-  orbit.position.set(END.x, END.y, 0); circle.position.set(END.x, END.y, 0);
 
-  // ---------- the name: outlines light up, then fill ----------
-  const word = new THREE.Group(); scene.add(word);
-  if (L.word) { const cx = (2313.8 - C[0]) / 100, cy = (C[1] - 1015.5) / 100; word.scale.setScalar(L.word.s); word.position.set(L.word.x - cx * L.word.s, L.word.y - cy * L.word.s, 0); }
-  const ribbon = (d, hw) => {
-    const p = [], q = [], ix = [];
-    for (const l of loops(d, at, 1)) {
-      const n = l.length, len = [0]; for (let i = 0; i < n; i++) len.push(len[i] + l[i].distanceTo(l[(i + 1) % n]));
-      for (let i = 0; i < n; i++) {
-        const a = l[i], b = l[(i + 1) % n], dx = (b.x - a.x), dy = (b.y - a.y), m = Math.hypot(dx, dy) || 1, ux = dx / m * hw, uy = dy / m * hw, k = p.length / 3;
-        for (const [pt, e, s, t] of [[a, -1, -1, len[i]], [a, -1, 1, len[i]], [b, 1, 1, len[i + 1]], [b, 1, -1, len[i + 1]]]) { p.push(pt.x + ux * e * .6 - uy * s, pt.y + uy * e * .6 + ux * s, 0); q.push(t / len[n], s); }
-        ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
-      }
+  function pose(t, i = 0) {
+    for (const m of [rocket, sat]) m.visible = false; U.uJit.value.set((i * .7548776662 % 1 - .5) / h, (i * .5698402910 % 1 - .5) / h);
+    // which scene is on, and which one opens out of it
+    const plan = t < T.heavy[1] ? ['fire', 'heavy', T.heavy] : t < T.clouds[1] ? ['heavy', 'clouds', T.clouds] : t < T.moon[1] ? ['clouds', 'moon', T.moon] : t < T.dawn[1] ? ['moon', 'earth', T.dawn] : ['earth', null, [99, 100]];
+    const [now, next, when] = plan, j = span(t, ...when), a = shots[now](t); load(S, now, a[0], a[1]); let light = a[2];
+    if (next && j > 0) { const b = shots[next](t); load(N, next, b[0], b[1]); light = light && b[2] ? light.map((v, n) => lerp(v, b[2][n], smooth(j))) : b[2] ?? light; }
+    U.uJoin.value = next && j > 0 ? lerp(j, smooth(j), .6) : 0; U.uHold.value = { heavy: .10, clouds: -.36, moon: .05 }[next] ?? 0; if (light) U.uLight.value.set(...light);
+    // one slow swell of light at each join, never a flash
+    const swell = next && next !== 'earth' ? Math.sin(Math.PI * span(t, when[0] - .10, when[1] + .06)) ** 2 : 0; U.uSwell.value = (next === 'heavy' ? .30 : .12) * swell;
+    // the dust closes over the camera, and the next light is the sun
+    const dust = smooth(span(t, ...T.dust)), dawn = smooth(span(t, T.dawn[0] - .08, T.dawn[1] + .2)), solidGround = smooth(span(t, 5.66, 6.44));
+    U.uDust.value = now === 'moon' ? dust : 0; if (now === 'earth') S.gain.value *= lerp(.55, 1, dawn); if (next === 'earth') N.gain.value *= .55 * dawn;
+
+    // ---------- the Earth curls up into the circle of the mark ----------
+    const pull = CURL(span(t, ...T.pull)), pan = E.glide(span(t, T.word - .42, T.word + .98)), Hs = Math.exp(lerp(Math.log(lockH), Math.log(END.h), pan)) * lerp(1, .988, smooth(span(t, T.end - 1.1, T.end))), k = H / Hs;
+    const home = [-lerp(0, END.x, pan) / Hs, -lerp(tall ? -.2 : 0, END.y, pan) / Hs], z0 = lerp(.90, .98, smooth(span(t, 4.4, 5.6))), r1 = R * M / Hs, r = Math.exp(lerp(Math.log(R0 / z0), Math.log(r1), pull)), low = [lerp((rx - earthAsp * .5) / z0 * (tall ? .2 : 1), home[0], pull), lerp((ry - R0 - .5) / z0 + (tall ? -.02 : 0), home[1] - r1, pull)];
+    U.uGlobe.value.set(low[0], low[1] + r, r, Math.exp(lerp(Math.log(z0), Math.log(tall ? 2.7 : 3.1), pull))); U.uTurn.value = .045 * pull; U.uBall.value = smooth(span(pull, .05, .5));
+    U.uReal.value = 1 - smooth(span(t, 5.72, 6.34)); U.uAir.value = smooth(span(t, 5.2, 5.8)) * (1 - smooth(span(t, 6.0, 6.9))); U.uGround.value = solidGround; U.uC.value.set(home[0] * (1 - pan), home[1] * (1 - pan));
+
+    // ---------- the mark ----------
+    sheet.visible = t > T.pull[0]; sheet.position.set(home[0] * H, home[1] * H, -D); sheet.scale.setScalar(k);
+    if (sheet.visible) {
+      const cg = smooth(span(t, 5.68, 6.34)), cu = cyan.material.uniforms, grow = r * Hs / (R * M);   // while the planet is still larger than the mark its light stays with the planet
+      cyan.visible = cg > 0 && grow < 1.02; cu.uHead.value = 7; cu.uW.value = lerp(.012, .215, cg); cu.uHot.value = 2.0 * (1 - smooth(span(t, 5.9, 6.8))); cu.uTip.value = 0; cu.uShow.value = smooth(span(t, 5.68, 5.94));
+      for (const m of [arcL, arcR]) { const p = E.soft(span(t, T.arcs, T.arcs + .95)), v = m.material.uniforms; m.visible = p > 0 && grow < 1.02; v.uHead.value = p * 1.75; v.uW.value = lerp(.02, .22, smooth(span(t, T.arcs + .1, T.arcs + .9))); v.uTip.value = 1 - smooth(span(t, T.arcs + .5, T.arcs + 1.15)); v.uHot.value = .8 * (1 - smooth(span(t, T.arcs + .4, T.arcs + 1.3))); }
+      // the launch: the light leaves the edge of the Earth and climbs through the circle, its fan of blue below it
+      const c = CLIMB(span(t, ...T.climb)), y = lerp(-R, 2.97, c), up = smooth(span(t, T.climb[0], T.climb[0] + .16)), tight = E.soft(span(t, T.climb[1] - .24, T.solid + .52)), out = 1 - smooth(span(t, T.solid + .10, T.solid + .72)), f = fan.material.uniforms;
+      fan.visible = up * out > 0; fan.position.set(0, y, 0); f.uK.value = 2.0 * up * out; f.uTight.value = lerp(1.25, 1.95, tight); f.uBlue.value = lerp(.25, 1, tight); f.uLong.value = lerp(1.2, 7.2, smooth(span(t, T.climb[0], T.climb[1] - .04)));
+      rocket.visible = up * out > 0; rocket.position.set(0, y * M, 0); rocket.scale.setScalar(Hs * .085 * lerp(1, .75, tight)); rocket.material.uniforms.uG.value = up * (1 - smooth(span(t, T.solid + .02, T.solid + .5)));
+      const hard = E.soft(span(t, T.solid, T.solid + .62)); for (const m of [blue, white]) { const v = m.material.uniforms; m.visible = hard > 0; v.uY.value = lerp(3.0, -4.6, hard); v.uSoft.value = 1.6; v.uTip.value = 1 - smooth(span(t, T.solid + .30, T.solid + .85)); v.uHot.value = .9 * (1 - smooth(span(t, T.solid + .15, T.solid + 1.0))); }
+      // a second light, a satellite's, draws the ring
+      const rp = E.soft(span(t, T.ring, T.ring + 1.1)), sweep = 5.55 * rp, [sx, sy] = ringAt(sweep), lead = smooth(span(t, T.ring - .2, T.ring)), hid = sy > rc[1] * M && sweep > 3 ? 1 - smooth(span(Math.abs(sx) / M, 1.75, 2.25)) : 0;
+      for (const m of [ringL, ringR]) { const v = m.material.uniforms; m.visible = rp > 0; v.uHead.value = sweep; v.uTip.value = 1 - smooth(span(t, T.ring + .75, T.ring + 1.4)); v.uHot.value = .9 * (1 - smooth(span(t, T.ring + .5, T.ring + 1.5))); v.uGlint.value.set(lerp(-.6, 6.4, smooth(span(t, 6.85, 7.75))), .7); }
+      sat.position.set(sx, sy, 0); sat.scale.setScalar(Hs * .07); sat.material.uniforms.uG.value = .9 * lead * (1 - hid) * (1 - smooth(span(t, T.ring + .92, T.ring + 1.2))); sat.visible = sat.material.uniforms.uG.value > 0;
+      // the name glides out from behind the mark, still glowing like a tube of neon
+      letters.forEach((L, i) => { const u = L.m.material.uniforms, o = tall ? Math.abs(i - 1.5) * .05 : (letters.length - 1 - i) * .065, p = (tall ? E.settle : OUT)(span(t, T.word + o, T.word + o + 1.05)); L.m.visible = p > 0;
+        if (tall) { u.uMove.value.set(0, (1 - p) * 2.6); u.uEdge.value = -1.45; u.uSoft.value = .7; } else { u.uMove.value.set(lerp(1.4, L.x, p) - L.x, 0); u.uEdge.value = 3.15; u.uSoft.value = 1.25; }
+        u.uHot.value = 1.1 * (1 - smooth(span(t, T.word + o + .35, T.word + o + 1.2)));  });
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(q, 2)); g.setIndex(ix); return g;
-  };
-  const tube = () => new THREE.ShaderMaterial({
-    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { uLen: { value: 0 }, uG: { value: 1 } },
-    vertexShader: 'attribute vec2 q; varying vec2 vQ; void main() { vQ = q; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'precision highp float; varying vec2 vQ; uniform float uLen, uG; void main() { float s = min(vQ.x, 1. - vQ.x) * 2.; if (s > uLen) discard; gl_FragColor = vec4((vec3(.42, .93, 1.) + vec3(1.) * 2.2 * exp(-(uLen - s) * 9.)) * uG, 1.); }',
-  });
-  const letters = logo.word.map(l => ({ line: add(ribbon(l.d, .019), tube(), word, 10), fill: add(flat(l.d, { map: at }), ink(WHITE, { transparent: true, depthWrite: false }), word, 9) }));
-  const tag = tagline({ scene, type, words: type.neon, color: TAG, dotColor: TAG, scale: L.tag.s, x: L.tag.x, y: L.tag.y });
-  const cmat = new THREE.MeshBasicMaterial({ color: new THREE.Color(.075, .090, .108), side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false });
-  const place = cornerMarks({ scene, material: cmat, half: HALF, height: END.h });
-
-  // ---------- movement ----------
-  const T = { arcs: 1.62, ring: 1.78, rise: 2.42, word: 3.1, tag: 3.85 };
-  const A0 = -56 * RAD;
-  const zoom = track([[0, Math.log(tall ? .95 : .62)], [.85, Math.log(tall ? 1.25 : .86)], [2.35, Math.log(tall ? 14.5 : 9.6)], [3.95, Math.log(END.h * .988)], [6.2, Math.log(END.h)]]);
-  const roll = track([[0, -122], [.85, -112], [2.45, 0]]);
-  const ringAt = s => { const a = ringA - .06 + s; return [(rc[0] + Math.cos(a) * 3.06) * M, (rc[1] + Math.sin(a) * .716) * M]; };
-
-  function pose(t) {
-    const H = Math.exp(zoom(t)), ro = roll(t) * RAD, pull = E.glide(span(t, .8, 2.3)), pan = E.glide(span(t, 2.75, 4.0));
-    const lx = lerp(Math.cos(A0) * R * M * 1.012, 0, pull), ly = lerp(Math.sin(A0) * R * M * 1.012, 0, pull);
-    const look = V(lerp(lx, END.x, pan), lerp(ly, END.y, pan), 0), dist = H / 2 / Math.tan(12 * RAD);
-    const camera = { eye: look.clone().setZ(dist), look, fov: 24, up: V(-Math.sin(ro), Math.cos(ro), 0), focus: dist, aperture: 0, near: dist * .2, far: dist * 3 };
-    u.uView.value.set(look.x, look.y, H, ro);
-    u.uStar.value.set(look.x * .012, look.y * .012, lerp(.86, 1.06, smooth(span(t, 0, 4))), 0);
-
-    // sunrise, then the light settles along the lower edge
-    const sunA = lerp(A0, -Math.PI / 2, E.glide(span(t, .95, 2.35))), rise = track([[0, .965], [.5, 1.0], [.95, 1.013], [1.75, .93]])(t), on = smooth(span(t, .2, .75)) * (1 - smooth(span(t, 1.1, 1.75)));
-    u.uSunA.value = sunA; u.uSun.value.set(Math.cos(sunA) * R * M * rise, Math.sin(sunA) * R * M * rise, 0, on);
-    u.uSpread.value = lerp(lerp(.07, .155, smooth(span(t, 0, .9))), .80, smooth(span(t, .95, 2.2)));
-    u.uAir.value = lerp(.35, 1.25, smooth(span(t, .05, .8))) * (1 - smooth(span(t, 2.0, 3.2))); u.uBody.value = 1 - smooth(span(t, 1.9, 2.8));
-    u.uStars.value = lerp(.5, 1, smooth(span(t, .0, 1.2))) * lerp(1, .20, smooth(span(t, 2.3, 3.9))); u.uDeep.value = smooth(span(t, 1.8, 3.6));
-
-    // the lit edge thickens into the cyan arc; light climbs both sides of the circle
-    const cg = smooth(span(t, 1.45, 2.5)), cu = cyan.material.uniforms;
-    cyan.visible = cg > 0; cu.uA0.value = -Math.PI; cu.uHead.value = 7; cu.uW.value = lerp(.004, .21, cg); cu.uHot.value = 2.6 * (1 - smooth(span(t, 1.7, 3.0))); cu.uTip.value = 0; cu.uShow.value = smooth(span(t, 1.45, 1.8));
-    for (const m of [arcL, arcR]) { const p = E.soft(span(t, T.arcs, T.arcs + 1.0)), v = m.material.uniforms; m.visible = p > 0; v.uHead.value = p * 1.75; v.uW.value = lerp(.02, .22, smooth(span(t, T.arcs + .1, T.arcs + .95))); v.uTip.value = 1 - smooth(span(t, T.arcs + .55, T.arcs + 1.25)); v.uHot.value = .8 * (1 - smooth(span(t, T.arcs + .4, T.arcs + 1.4))); }
-
-    // a satellite's light draws the ring, passes behind the planet and leaves along the wide orbit
-    const rp = E.soft(span(t, T.ring, T.ring + 1.25)), sweep = 5.55 * rp, [sx, sy] = ringAt(sweep), lead = smooth(span(t, T.ring - .25, T.ring));
-    for (const m of [ringL, ringR]) { const v = m.material.uniforms; m.visible = rp > 0; v.uHead.value = sweep; v.uTip.value = 1 - smooth(span(t, T.ring + .85, T.ring + 1.6)); v.uHot.value = .9 * (1 - smooth(span(t, T.ring + .6, T.ring + 1.7))); v.uGlint.value.set(lerp(-.6, 6.4, smooth(span(t, 4.35, 5.75))), .95); }
-    sat.position.set(sx, sy, 0); sat.scale.setScalar(H * .085); const hid = sy > rc[1] * M && sweep > 3 ? 1 - smooth(span(Math.abs(sx) / M, 1.75, 2.25)) : 0;
-    sat.material.uniforms.uG.value = lead * (1 - hid) * (1 - smooth(span(t, T.ring + 1.05, T.ring + 1.35))); sat.visible = sat.material.uniforms.uG.value > 0;
-
-    // launch: a streak climbs the centre line, then the two halves of the needle open from it
-    const sky = lerp(-4.6, 15, CLIMB(span(t, T.rise, T.rise + .95))) * M, hy = Math.min(sky, 2.97 * M), open = E.settle(span(t, T.rise + .46, T.rise + 1.4)), openW = E.settle(span(t, T.rise + .52, T.rise + 1.5)), fade = 1 - smooth(span(t, T.rise + .55, T.rise + .95));
-    for (const [m, p] of [[blue, open], [white, openW]]) { m.visible = t > T.rise + .04; m.scale.x = lerp(.035, 1, p); const v = m.material.uniforms; v.uY.value = hy / M; v.uTip.value = 1 - smooth(span(t, T.rise + .4, T.rise + 1.2)); v.uHot.value = 1.5 * (1 - smooth(span(t, T.rise + .3, T.rise + 1.25))); }
-    beam.visible = t > T.rise && fade > 0; beam.position.set(0, sky - 2.6 * M, 0); beam.scale.set(.34 * M, 2.6 * M, 1); beam.material.uniforms.uG.value = fade * smooth(span(t, T.rise, T.rise + .12));
-    rocket.position.set(0, sky, 0); rocket.scale.setScalar(H * .11); rocket.material.uniforms.uG.value = fade * smooth(span(t, T.rise, T.rise + .15)); rocket.visible = t > T.rise && fade > 0;
-
-    // the name
-    letters.forEach(({ line, fill }, i) => {
-      const a = T.word + i * .11, p = E.soft(span(t, a, a + .85)), f = smooth(span(t, a + .5, a + 1.1));
-      line.visible = p > 0 && t < a + 1.9; line.material.uniforms.uLen.value = p * 1.001; line.material.uniforms.uG.value = 1.5 * (1 - smooth(span(t, a + .75, a + 1.5)));
-      fill.visible = f > 0; fill.material.uniforms.uAlpha.value = f; fill.material.uniforms.uGlow.value.set(.25, .75, .9).multiplyScalar(.9 * Math.sin(Math.PI * smooth(span(t, a + .45, a + 1.5))));
-    });
-    tag(t, T.tag);
-
-    // quiet lines and one small light that keeps travelling
-    const ol = E.glide(span(t, 3.0, 4.7)), go = lerp(.02, .30, span(t, 3.2, 6.6));
-    for (const m of [orbit, circle]) { m.material.uniforms.uLen.value = ol; m.visible = ol > 0; }
-    orbit.material.uniforms.uHead.value = go; orbit.material.uniforms.uHg.value = .5 * smooth(span(t, 4.0, 5.0));
-    const oa = go * Math.PI * 2, ox = Math.cos(oa) * O.rx, oy = Math.sin(oa) * O.ry; far.position.set(END.x + ox * Math.cos(O.tilt) - oy * Math.sin(O.tilt), END.y + ox * Math.sin(O.tilt) + oy * Math.cos(O.tilt), 0);
-    far.scale.setScalar(.42); far.material.uniforms.uG.value = .8 * smooth(span(t, 4.0, 4.9)); far.visible = t > 4.0;
-    cmat.opacity = corners ? smooth(span(t, 2.9, 3.8)) : 0; place(lerp(lx, END.x, pan), lerp(ly, END.y, pan), E.glide(span(t, 2.6, 4.0)), corners && t > 2.9);
-
-    const g = V(END.x, END.y - .3, 0); space.userData.g = g;
-    return { scene, camera, bloom: lerp(.11, .035, smooth(span(t, 2.6, 4.4))), cut: .85, spread: .92, fade: 1 - smooth(span(t, 0, .5)), fadeTo: V(.0012, .0020, .0042) };
+    return { scene, camera: { eye: V(0, 0, 0), look: V(0, 0, -1), up: V(0, 1, 0), fov: FOV, focus: D, aperture: 0, near: 1, far: 100 }, photo: 0, grain: .016 * (1 - solidGround), bloom: lerp(.10, .04, smooth(span(t, 6.1, 7.2))), cut: .9, spread: .88, fade: 1 - smooth(span(t, 0, .40)), fadeTo: GROUND };
   }
-  return {
-    duration: 6.2, shutter: .62, pose, quality: track([[0, 1.2], [.8, 1.4], [1.3, 3], [2.3, 3], [2.8, 2], [3.9, 1.6], [4.6, 1]]),
-    before: (_, cam) => { const p = space.userData.g.clone().project(cam); u.uC.value.set(p.x, p.y); },
-  };
+  const need = { fire: [0, T.heavy[1]], heavy: [T.heavy[0], T.clouds[1]], clouds: [T.clouds[0], T.moon[1]], moon: [T.moon[0], T.dawn[1]], earth: [T.dawn[0], 6.5] }, AT = { fire: fireAt, heavy: heavyAt, clouds: cloudsAt, moon: moonAt, earth: earthAt };
+  return { duration: T.end, shutter: .55, even: true, pose, prepare: t => Promise.all(Object.entries(need).map(([n, [a, b]]) => (t > a - .05 && t < b + .05 ? reels[n].show(AT[n](t)) : 0))), quality: track([[0, .5], [4.3, .5], [4.45, 1.3], [5.0, 1.3], [5.2, 2.4], [5.6, 2.4], [6.0, 1.5], [7.0, 1.2], [7.8, .7]]) };
 }

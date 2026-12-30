@@ -7,8 +7,8 @@ import ffmpeg from 'ffmpeg-static';
 import sharp from 'sharp';
 
 const here = path.dirname(path.dirname(fileURLToPath(import.meta.url))), project = path.join(here, '../..');
-const SECONDS = { meridian: 6.2, novaxis: 6, vxcapital: 6, neon: 6.2, vantage: 6, terra: 6, straton: 7.4 };
-const CRF = { straton: 23 };   // real sea and clouds take far more room than drawn pictures; at 23 no difference can be seen and it stays near 4 MB (see PATIENCE in src/film.js)
+const SECONDS = { meridian: 6.2, novaxis: 6, vxcapital: 6, neon: 7.8, vantage: 6, terra: 6, straton: 7.4 };
+const CRF = { straton: 23, neon: 25 };   // real sea and clouds take far more room than drawn pictures; at 23 no difference can be seen and it stays near 4 MB (see PATIENCE in src/film.js)
 const VERSIONS = {
   web: { size: [1920, 1080], samples: 18, piece: 60, corners: 0, crf: 19, out: f => `public/media/splash/${f}.mp4` },
   phone: { size: [1080, 1920], samples: 18, piece: 60, corners: 0, crf: 19, out: f => `public/media/splash/${f}-phone.mp4` },

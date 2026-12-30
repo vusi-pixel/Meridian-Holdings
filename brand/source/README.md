@@ -8,7 +8,8 @@ Code for the splash films. Each film is drawn frame by frame in Google Chrome an
 | `film/glass.js` | The glass of the Meridian film, calculated ray by ray: how it bends, splits and colours light |
 | `film/novaxis.js` | NovAxis: two axes of light turn into the gold X |
 | `film/vxcapital.js` | VXCapital: a folded crystal opens into the mark |
-| `film/neon.js` | Neon: a sunrise becomes the circle of the logo |
+| `film/neon.js` | Neon: "one light", followed through real footage from the launch pad to the logo. NASA's engines start in the dark, their fire becomes the flame of a Falcon Heavy, then of a Falcon 9 inside the clouds, then the light in which a lander comes down on the Moon. The edge of the Earth curls up into the circle of the mark, a launch climbs through it and hardens into the needle, and the name glides out from behind |
+| `film/footage-neon.mjs` | Prepares the footage of Neon's film and follows the flames and the edge of the Earth through it |
 | `film/vantage.js` | Vantage Properties: "topping out": the V is drawn as a blueprint, built floor by floor in brass, and completed by its spire |
 | `film/terra.js` | Terra Systems: "contour": a white relief of land under a low sun; its contour lines flow into circles, the ring swells out of one of them, the leaf grows through its gaps and the name slides out from behind the ring |
 | `film/straton.js` | Straton Technologies: real footage of F-35s, cut by light. The sun flares in the canopy, two aircraft roll away over the clouds, one climbs into the night on its burner, and the streak of the burner becomes the gold bar of the mark. The name glides out from behind it |
@@ -56,9 +57,9 @@ node film/make.mjs novaxis phone    one version: web, phone or 4k
 
 On a laptop without a separate graphics card, allow about 5 minutes for `web` or `phone` and 10 to 15 for `4k`. Meridian takes about twice as long because its glass is calculated ray by ray. Keep the computer awake and plugged in while it runs.
 
-Films are rendered in short pieces, kept in `pieces/`. If a render stops, run the same command again and it continues. After changing a film, delete its pieces first (`pieces/<film>-*`), or the old ones are used. Keep `pieces/straton-real`.
+Films are rendered in short pieces, kept in `pieces/`. If a render stops, run the same command again and it continues. After changing a film, delete its pieces first (`pieces/<film>-*`), or the old ones are used. Keep `pieces/straton-real` and `pieces/neon-real`: they hold the prepared footage.
 
-The website opens the page at 5.65 seconds of the Meridian film, at 7.05 seconds of Straton's and at 5.2 seconds of the others. Those times are in `site/render.js`. A visitor's connection gets 4 seconds to download the film, so keep each one near 4 MB. `CRF` in `film/make.mjs` sets that for a film with real footage; run the command again after changing it, and the kept pieces are only joined, not rendered.
+The website opens the page at 5.65 seconds of the Meridian film, at 7.05 seconds of Straton's, at 7.4 seconds of Neon's and at 5.2 seconds of the others. Those times are in `site/render.js`. A visitor's connection gets 4 seconds to download the film, so keep each one near 4 MB. `CRF` in `film/make.mjs` sets that for a film with real footage; run the command again after changing it, and the kept pieces are only joined, not rendered.
 
 ## The footage of Straton's film
 
@@ -68,6 +69,28 @@ The film needs a folder with three clips from dvidshub.net, named by their numbe
 node film/footage.mjs <folder with the clips>
 node film/make.mjs straton
 ```
+
+## The footage of Neon's film
+
+All of it comes from NASA's own library (https://images.nasa.gov/details/ followed by the name below), filmed by NASA's own cameras. The addresses of the originals are `https://images-assets.nasa.gov/video/<name>/<name>~orig.mp4`; most are very large, and ffmpeg can fetch only the seconds it needs (`-ss <from> -t <length>` before `-i`).
+
+| Folder | Name in NASA's library | From second, length | What it shows |
+| --- | --- | --- | --- |
+| `artemis` | `KSC-20260401-MH-AJN01-0001-Artemis_II_Launch_Mobile_Launcher_High_Speed-M19183` | 920, 92 | The engines and boosters of NASA's Artemis II start, in high speed |
+| `ucs7` | `KSC-20260830-MH-AJN01-0001-Roman_Space_Telescope_Isolated_Launch_and_Landing_Views-M26246` | 620, 42 | SpaceX's Falcon Heavy climbs with NASA's Roman telescope |
+| `crew2clouds` | `KSC-20210423-MH-AJW01-0001-SpaceX_Crew_2_Isolated_Launch_Views_Broll_String_4K-3273128` | 448, 34 | SpaceX's Falcon 9 with Crew-2 in the clouds, from NASA's Vehicle Assembly Building |
+| `crew2plume` | the same | 524, 60 | The same launch, high above the coast: the blue fan |
+| `moon` | `Final_Out_CRF35` | all | Firefly Aerospace's Blue Ghost comes down on the Moon, seen by NASA's cameras under the lander |
+| `earth` | `jsc2022m000172_Earth_in_4K_Expedition_65_Edition` | 2950, 24 | Cities at night and a sunrise, from the International Space Station |
+
+Put each clip in its own folder as `clip.mp4` (`<folder>/artemis/clip.mp4` and so on). Then:
+
+```
+node film/footage-neon.mjs <folder>
+node film/make.mjs neon
+```
+
+NASA's footage may be used on a commercial site, on conditions (https://www.nasa.gov/nasa-brand-center/images-and-media/): nothing may suggest that NASA supports the company, NASA's logos may not be used, and no recognisable person may appear. So the emblem and the flag on the nose of the Falcon Heavy are painted over, and the credit on Neon's page (`credit` in `site/content.js`) names whose vehicles are shown and says that Neon did not build or launch them. Films that belong to SpaceX, Rocket Lab, Blue Origin or Firefly themselves are not used: their owners have not given permission. "Falcon", "Falcon Heavy" and "Blue Ghost" are names of their makers: have their use checked before launch.
 
 # Straton's page
 
